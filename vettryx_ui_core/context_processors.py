@@ -8,12 +8,12 @@ from django.conf import settings
 from django.http import HttpRequest
 from django.urls import NoReverseMatch, reverse
 
-from vettryx_ui_core.models import BrandTheme
+from vettryx_ui_core.models import resolve_brand_theme
 
 
 def brand_theme(request: HttpRequest) -> dict[str, Any]:
     """Injeta o tema ativo (BrandTheme) e sua paleta em todos os templates."""
-    active_theme = BrandTheme.get_active()
+    active_theme = resolve_brand_theme(request)
     return {
         "brand_theme": active_theme,
         "brand_palette": active_theme.get_palette(),

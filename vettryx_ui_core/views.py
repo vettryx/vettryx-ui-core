@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views import View
@@ -18,7 +20,11 @@ from vettryx_ui_core.color_engine import (
     sanitize_palette,
 )
 from vettryx_ui_core.forms import BrandThemeForm
-from vettryx_ui_core.models import BrandTheme
+from vettryx_ui_core.models import (
+    BrandTheme,
+    is_multitenant_resolver_configured,
+    resolve_brand_theme,
+)
 
 
 class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -30,15 +36,45 @@ class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class ThemeCSSView(View):
-    """Serve o arquivo CSS dinâmico /theme.css com variáveis e classes .bg-brand-c*."""
+    """Serve /theme.css com variáveis dinâmicas, ETag determinístico e Cache-Control."""
 
     http_method_names = ["get", "head"]
 
+    @staticmethod
+    def _etag_matches(if_none_match: str, etag: str) -> bool:
+        if not if_none_match:
+            return False
+        for raw_token in if_none_match.split(","):
+            token = raw_token.strip()
+            if token == "*":
+                return True
+            if token.startswith("W/"):
+                token = token[2:].strip()
+            if token == etag:
+                return True
+        return False
+
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
-        theme = BrandTheme.get_active()
+        theme = resolve_brand_theme(request)
         css_content = theme.to_css()
+
+        digest = hashlib.sha256(css_content.encode("utf-8")).hexdigest()
+        etag = f'"{digest}"'
+
+        raw_max_age = getattr(settings, "VETTRYX_UI_THEME_CSS_MAX_AGE", 300)
+        max_age = max(0, int(raw_max_age))
+        scope = "private" if is_multitenant_resolver_configured() else "public"
+        cache_control = f"{scope}, max-age={max_age}, must-revalidate"
+
+        if self._etag_matches(request.META.get("HTTP_IF_NONE_MATCH", ""), etag):
+            not_modified = HttpResponseNotModified()
+            not_modified["ETag"] = etag
+            not_modified["Cache-Control"] = cache_control
+            return not_modified
+
         response = HttpResponse(css_content, content_type="text/css; charset=utf-8")
-        response["Cache-Control"] = "no-cache"
+        response["ETag"] = etag
+        response["Cache-Control"] = cache_control
         return response
 
 
@@ -48,7 +84,7 @@ class ThemePaletteAPIView(View):
     http_method_names = ["get", "post"]
 
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
-        theme = BrandTheme.get_active()
+        theme = resolve_brand_theme(request)
         tokens = theme.get_tokens()
         return JsonResponse(
             {

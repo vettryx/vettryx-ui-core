@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import importlib
+from collections.abc import Callable
 from typing import Any
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import OperationalError, ProgrammingError, models
+from django.http import HttpRequest
 
 from vettryx_ui_core.color_engine import (
     DEFAULT_VETTRYX_PALETTE,
@@ -200,3 +204,44 @@ class BrandTheme(models.Model):
         if save:
             self.save(update_fields=[field_name, "updated_at"])
         return True
+
+
+def _load_theme_resolver() -> Callable[[HttpRequest], BrandTheme | None] | None:
+    """Carrega o resolvedor multi-tenant configurado em settings.VETTRYX_UI_THEME_RESOLVER."""
+    resolver_setting = getattr(settings, "VETTRYX_UI_THEME_RESOLVER", None)
+    if not resolver_setting:
+        return None
+    if callable(resolver_setting):
+        return resolver_setting
+    if isinstance(resolver_setting, str):
+        module_path, _, attr_name = resolver_setting.rpartition(".")
+        if not module_path or not attr_name:
+            raise ValueError(
+                f"Caminho inválido em VETTRYX_UI_THEME_RESOLVER: '{resolver_setting}'."
+            )
+        module = importlib.import_module(module_path)
+        resolver = getattr(module, attr_name)
+        if not callable(resolver):
+            raise TypeError(
+                f"Objeto '{resolver_setting}' em VETTRYX_UI_THEME_RESOLVER não é callable."
+            )
+        return resolver
+    raise TypeError(
+        "VETTRYX_UI_THEME_RESOLVER deve ser um caminho pontilhado (str) ou um callable."
+    )
+
+
+def is_multitenant_resolver_configured() -> bool:
+    """Retorna True quando VETTRYX_UI_THEME_RESOLVER estiver ativo nas configurações."""
+    return bool(getattr(settings, "VETTRYX_UI_THEME_RESOLVER", None))
+
+
+def resolve_brand_theme(request: HttpRequest | None = None) -> BrandTheme:
+    """Resolve o BrandTheme ativo com suporte nativo a multi-tenant e fallback seguro."""
+    if request is not None:
+        resolver = _load_theme_resolver()
+        if resolver is not None:
+            resolved = resolver(request)
+            if isinstance(resolved, BrandTheme):
+                return resolved
+    return BrandTheme.get_active()

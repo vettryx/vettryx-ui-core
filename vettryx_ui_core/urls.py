@@ -14,6 +14,7 @@ app_name = "vettryx_ui"
 
 urlpatterns = [
     path("theme.css", ThemeCSSView.as_view(), name="theme_css"),
+    path("api/v1/theme/", ThemePaletteAPIView.as_view(), name="theme_api"),
     path("api/theme/palette/", ThemePaletteAPIView.as_view(), name="theme_palette_api"),
     path("settings/theme/", BrandThemeUpdateView.as_view(), name="theme_settings"),
     path("settings/theme/reset/", BrandThemeResetView.as_view(), name="theme_reset"),
