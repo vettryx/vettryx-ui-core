@@ -17,6 +17,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validar formatação Markdown (markdownlint)
+        run: npx --yes markdownlint-cli2 "**/*.md"
+
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
