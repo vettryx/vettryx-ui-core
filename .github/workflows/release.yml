@@ -1,0 +1,87 @@
+name: Release & Publish vettryx-ui-core
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate (Lint, Migrations & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "django>=5.2,<7.0" "pillow>=11.0" "ruff>=0.8.0"
+
+      - name: Run Ruff lint check
+        run: ruff check .
+
+      - name: Verify Django migrations consistency
+        env:
+          PYTHONPATH: .
+        run: python -m django makemigrations --check --dry-run --settings=tests.settings
+
+      - name: Run Django test suite
+        env:
+          PYTHONPATH: .
+        run: python -m django test tests --settings=tests.settings -v 2
+
+  build-and-publish:
+    name: Build, GitHub Release & Optional PyPI Publish
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build & twine
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build twine
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Validate distribution metadata
+        run: twine check dist/*
+
+      - name: Create GitHub Release with distribution artifacts
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+
+      - name: Publish to PyPI / Private VETTRYX PEP 503 Index
+        if: startsWith(github.ref, 'refs/tags/v') && env.TWINE_PASSWORD != ''
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.VETTRYX_PYPI_TOKEN }}
+          TWINE_REPOSITORY_URL: ${{ secrets.VETTRYX_PYPI_REPOSITORY_URL }}
+        run: |
+          if [ -n "$TWINE_REPOSITORY_URL" ]; then
+            twine upload --repository-url "$TWINE_REPOSITORY_URL" dist/*
+          else
+            twine upload dist/*
+          fi
