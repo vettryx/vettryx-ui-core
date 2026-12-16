@@ -5,6 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.1.1] - 2026-12-16
+
+### Alterado
+- Consolidação de regras úteis de reset, tipografia, utilitários de texto (`.text-brand`, `.text-danger`, `.text-success`, `.text-warning`, `.text-muted`, `.accesskey`) e controle de logos em `vettryx_ui_core/static/vettryx_ui/css/tokens.css`.
+
+### Removido
+- Removida a pasta legada duplicada `src/` (`src/css/` e `src/js/`) da raiz do repositório, mantendo todos os assets exclusivamente em `vettryx_ui_core/`.
+
 ## [0.1.0] - 2026-12-16
 
 ### Adicionado

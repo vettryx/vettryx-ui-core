@@ -109,11 +109,23 @@ body {
     color: var(--text-primary);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-primary);
+    margin-top: 0;
 }
 
 a {
     color: var(--cor-brand-primary);
     text-decoration: none;
+    transition: color var(--transition-fast);
 }
 
 a:hover {
@@ -123,6 +135,46 @@ a:hover {
 img {
     max-width: 100%;
     height: auto;
+    display: block;
+}
+
+/* Utilitários de Texto, Acessibilidade e Logos */
+.text-brand {
+    color: var(--cor-brand-primary);
+}
+
+.text-danger {
+    color: var(--cor-status-danger);
+}
+
+.text-success {
+    color: var(--cor-status-success);
+}
+
+.text-warning {
+    color: var(--cor-status-warning);
+}
+
+.text-muted {
+    color: var(--text-secondary);
+}
+
+.accesskey {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--text-secondary);
+    cursor: help;
+}
+
+.logo-dark {
+    display: none;
+}
+
+[data-theme="dark"] .logo-light {
+    display: none;
+}
+
+[data-theme="dark"] .logo-dark {
     display: block;
 }
 

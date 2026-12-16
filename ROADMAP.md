@@ -2,7 +2,12 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v0.1.0 — Fundação White-Label & Design System Core (Atual)
+## v0.1.1 — Higienização e Consolidação de Assets (Atual)
+- [x] Remoção da pasta legada `src/` duplicada na raiz do repositório
+- [x] Incorporação de utilitários de reset, tipografia e acessibilidade em `vettryx_ui_core/static/vettryx_ui/css/tokens.css`
+- [x] Auditoria da raiz do pacote garantindo estrutura limpa voltada exclusivamente a `vettryx_ui_core/`
+
+## v0.1.0 — Fundação White-Label & Design System Core
 - [x] Estrutura de pacote Python/Django com `poetry-core` (`pyproject.toml`)
 - [x] Governança arquitetural estrita: zero `<style>`, `<script>` ou atributos inline (`AGENTS.md`)
 - [x] Motor matemático de cores (`color_engine.py`) com matriz tonal estilo Office (tints/shades, contraste WCAG, derivação Dark Mode)
