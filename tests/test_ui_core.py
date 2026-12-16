@@ -346,3 +346,179 @@ class AntiInlineTemplateAuditTests(TestCase):
                     "",
                     f"Código JS inline dentro de <script> proibido em {rel}",
                 )
+
+
+def _sample_dotted_tenant_resolver(request):
+    """Resolvedor multi-tenant de teste referenciado via caminho pontilhado."""
+    tenant_name = request.headers.get("X-Tenant-Name") or request.GET.get("tenant")
+    if not tenant_name:
+        return None
+    return BrandTheme.objects.filter(name=tenant_name).first()
+
+
+class MultiTenantAndCacheTests(TestCase):
+    """Testes de VETTRYX_UI_THEME_RESOLVER e cache ETag/Cache-Control em /theme.css."""
+
+    def setUp(self) -> None:
+        self.default_theme = BrandTheme.objects.create(
+            name="Padrao VETTRYX",
+            is_active=True,
+            palette=["#023047", "#39E74F"],
+        )
+        self.tenant_theme = BrandTheme.objects.create(
+            name="Tenant Alpha",
+            is_active=False,
+            palette=["#7F1D1D", "#F59E0B"],
+        )
+
+    def test_multitenant_resolver_via_dotted_path_and_fallback(self) -> None:
+        dotted = "tests.test_ui_core._sample_dotted_tenant_resolver"
+        with self.settings(VETTRYX_UI_THEME_RESOLVER=dotted):
+            # Com header X-Tenant-Name resolve o tema do tenant em /theme.css e /api/v1/theme/
+            css_resp = self.client.get(
+                reverse("vettryx_ui:theme_css"),
+                HTTP_X_TENANT_NAME="Tenant Alpha",
+            )
+            self.assertEqual(css_resp.status_code, 200)
+            self.assertIn("--brand-primary: #7F1D1D;", css_resp.content.decode("utf-8"))
+            self.assertIn("private", css_resp["Cache-Control"])
+
+            api_resp = self.client.get(
+                reverse("vettryx_ui:theme_api"),
+                HTTP_X_TENANT_NAME="Tenant Alpha",
+            )
+            self.assertEqual(api_resp.status_code, 200)
+            self.assertEqual(api_resp.json()["name"], "Tenant Alpha")
+
+            # Quando o resolver retorna None, cai no fallback (tema ativo padrão)
+            fallback_resp = self.client.get(reverse("vettryx_ui:theme_api"))
+            self.assertEqual(fallback_resp.status_code, 200)
+            self.assertEqual(fallback_resp.json()["name"], "Padrao VETTRYX")
+
+    def test_multitenant_resolver_via_callable_in_context_processor(self) -> None:
+        from django.test import RequestFactory
+
+        from vettryx_ui_core.context_processors import brand_theme as brand_theme_cp
+
+        def callable_resolver(request):
+            return self.tenant_theme if request.GET.get("t") == "alpha" else None
+
+        factory = RequestFactory()
+        with self.settings(VETTRYX_UI_THEME_RESOLVER=callable_resolver):
+            ctx_tenant = brand_theme_cp(factory.get("/?t=alpha"))
+            self.assertEqual(ctx_tenant["brand_theme"].pk, self.tenant_theme.pk)
+
+            ctx_fallback = brand_theme_cp(factory.get("/"))
+            self.assertEqual(ctx_fallback["brand_theme"].pk, self.default_theme.pk)
+
+    def test_theme_css_etag_cache_control_and_304(self) -> None:
+        url = reverse("vettryx_ui:theme_css")
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("ETag", resp)
+        self.assertEqual(resp["Cache-Control"], "public, max-age=300, must-revalidate")
+
+        etag = resp["ETag"]
+        not_mod = self.client.get(url, HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(not_mod.status_code, 304)
+        self.assertEqual(not_mod["ETag"], etag)
+        self.assertEqual(not_mod["Cache-Control"], "public, max-age=300, must-revalidate")
+
+        with self.settings(VETTRYX_UI_THEME_CSS_MAX_AGE=0):
+            zero_resp = self.client.get(url)
+            self.assertEqual(zero_resp["Cache-Control"], "public, max-age=0, must-revalidate")
+
+
+class TemplateTagsAndDataTableTests(TestCase):
+    """Testes das template tags vettryx_badge, vettryx_kpi, vettryx_field e DataTable."""
+
+    def test_badge_kpi_and_field_template_tags(self) -> None:
+        from django import forms
+        from django.template import Context, Template
+
+        class SampleForm(forms.Form):
+            email = forms.EmailField(label="E-mail", required=True, help_text="Ajuda padrão")
+
+        form = SampleForm(data={"email": "invalido"})
+        form.is_valid()
+
+        tpl = Template(
+            "{% load vettryx_ui %}"
+            "{% vettryx_badge 'Ativo' variant='success' %}"
+            "{% vettryx_badge 'Atenção' variant='warn' %}"
+            "{% vettryx_kpi 'Faturamento' 'R$ 120k' subtitle='Mês atual' "
+            "trend='+12%' trend_variant='ok' %}"
+            "{% vettryx_field form.email help_text='Informe um e-mail corporativo' %}"
+        )
+        html = tpl.render(Context({"form": form}))
+
+        self.assertIn("vx-badge vx-badge--ok", html)
+        self.assertIn("vx-badge vx-badge--warn", html)
+        self.assertIn("vx-kpi-value", html)
+        self.assertIn("R$ 120k", html)
+        self.assertIn("+12%", html)
+        self.assertIn("vx-field-error", html)
+        self.assertIn("Informe um e-mail corporativo", html)
+        self.assertIn("vx-field-required", html)
+        self.assertNotIn("style=", html)
+
+    def test_datatable_template_tag_rendering(self) -> None:
+        from django.template import Context, Template
+
+        columns = [
+            {"key": "name", "label": "Nome", "sortable": True},
+            {"key": "status", "label": "Status", "sortable": True, "filterable": True},
+        ]
+        rows = [
+            {"name": "Alpha", "status": "Ativo"},
+            {"name": "Beta", "status": "Inativo"},
+        ]
+
+        tpl = Template(
+            "{% load vettryx_ui %}"
+            "{% vettryx_datatable 'clientes-tbl' columns rows csv_filename='clientes.csv' %}"
+        )
+        html = tpl.render(Context({"columns": columns, "rows": rows}))
+
+        self.assertIn('id="clientes-tbl"', html)
+        self.assertIn("data-datatable", html)
+        self.assertIn("data-datatable-search", html)
+        self.assertIn("data-datatable-filter", html)
+        self.assertIn('data-datatable-export="csv"', html)
+        self.assertIn('data-datatable-csv-filename="clientes.csv"', html)
+        self.assertIn("Alpha", html)
+        self.assertNotIn("style=", html)
+
+    def test_datatable_mixin_csv_export_and_safe_ordering(self) -> None:
+        from django.test import RequestFactory
+        from django.views.generic import ListView
+
+        from vettryx_ui_core.datatables import VettryxDataTableMixin
+
+        BrandTheme.objects.create(name="Beta Theme", is_active=False)
+        BrandTheme.objects.create(name="Alpha Theme", is_active=True)
+
+        class ThemeListView(VettryxDataTableMixin, ListView):
+            model = BrandTheme
+            csv_filename = "temas.csv"
+            csv_columns = [("name", "Nome"), ("default_mode", "Modo")]
+            allowed_ordering = ("name", "created_at")
+
+        factory = RequestFactory()
+
+        # Exportação CSV com ordenação segura (whitelist)
+        req_csv = factory.get("/temas/?export=csv&order_by=name")
+        resp = ThemeListView.as_view()(req_csv)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("text/csv", resp["Content-Type"])
+        self.assertTrue(resp.content.startswith(b"\xef\xbb\xbf"))
+        decoded = resp.content.decode("utf-8-sig")
+        lines = [line for line in decoded.splitlines() if line]
+        self.assertEqual(lines[0], "Nome;Modo")
+        self.assertTrue(lines[1].startswith("Alpha Theme;"))
+        self.assertTrue(lines[2].startswith("Beta Theme;"))
+
+        # Ordenação fora da whitelist deve ser ignorada com segurança
+        view = ThemeListView()
+        self.assertIsNone(view.get_safe_ordering(factory.get("/?order_by=palette")))
+        self.assertEqual(view.get_safe_ordering(factory.get("/?order_by=-name")), "-name")
