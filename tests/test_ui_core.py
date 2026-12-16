@@ -619,8 +619,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.0.0")
-        self.assertEqual(vettryx_ui_core.__version__, "1.0.0")
+        self.assertEqual(__version__, "1.0.1")
+        self.assertEqual(vettryx_ui_core.__version__, "1.0.1")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -685,3 +685,44 @@ class V1ContractFreezeTests(TestCase):
                 tpl_corpus,
                 f"Atributo contratual {attr} ausente nos templates/HTML renderizados.",
             )
+
+    def test_pick_contrasting_fg_and_fg_tokens_in_theme_css(self) -> None:
+        self.assertEqual(color_engine.pick_contrasting_fg("#39E74F"), "#023047")
+        self.assertEqual(color_engine.pick_contrasting_fg("#00C2FF"), "#023047")
+        self.assertEqual(color_engine.pick_contrasting_fg("#F59E0B"), "#023047")
+        self.assertEqual(color_engine.pick_contrasting_fg("#023047"), "#F8FAFC")
+
+        resp = self.client.get(reverse("vettryx_ui:theme_css"))
+        self.assertEqual(resp.status_code, 200)
+        css = resp.content.decode("utf-8")
+        for token in (
+            "--brand-primary-fg:",
+            "--brand-accent-fg: #023047;",
+            "--brand-secondary-fg:",
+            "--brand-surface-fg:",
+            "--brand-muted-fg:",
+            "--brand-color-1-fg:",
+            "--brand-color-1-100-fg:",
+            "--brand-color-1-700-fg:",
+            "color: var(--brand-color-1-fg);",
+            "color: var(--brand-color-1-1-fg);",
+        ):
+            self.assertIn(token, css)
+
+    def test_theme_css_cache_busting_and_load_order(self) -> None:
+        html = self.client.get(reverse("vettryx_ui_showcase:index")).content.decode("utf-8")
+        self.assertRegex(html, r"/theme\.css\?v=\d+")
+        self.assertLess(html.index("components.css"), html.index("/theme.css?v="))
+
+    def test_vettryx_ui_base_template_context_and_override(self) -> None:
+        from django.test import RequestFactory
+
+        from vettryx_ui_core.context_processors import brand_theme as brand_theme_cp
+
+        factory = RequestFactory()
+        default_ctx = brand_theme_cp(factory.get("/"))
+        self.assertEqual(default_ctx["vettryx_ui_base_template"], "vettryx_ui/base.html")
+
+        with self.settings(VETTRYX_UI_BASE_TEMPLATE="vettryx_ui/auth_base.html"):
+            custom_ctx = brand_theme_cp(factory.get("/"))
+            self.assertEqual(custom_ctx["vettryx_ui_base_template"], "vettryx_ui/auth_base.html")

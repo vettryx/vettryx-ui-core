@@ -17,13 +17,19 @@
     --vtx-black: #121212;
 
     /* 2. Variáveis Funcionais (White-Label --brand-* / --cli-* com fallback VETTRYX) */
+    --brand-primary-fg: #F8FAFC;
+    --brand-accent-fg: #023047;
+    --brand-secondary-fg: #023047;
+    --brand-surface-fg: #023047;
+    --brand-muted-fg: #F8FAFC;
+
     --cor-brand-primary: var(--brand-primary, var(--cli-primary, var(--vtx-deep-blue)));
     --cor-brand-primary-hover: var(--cli-primary-hover, #034565);
-    --cor-brand-primary-contrast: var(--cli-primary-contrast, var(--vtx-white));
+    --cor-brand-primary-contrast: var(--brand-primary-fg, var(--cli-primary-contrast, #F8FAFC));
     --cor-brand-secondary: var(--brand-secondary, var(--cli-secondary, var(--vtx-cyan)));
-    --cor-brand-secondary-contrast: var(--cli-secondary-contrast, #0F172A);
+    --cor-brand-secondary-contrast: var(--brand-secondary-fg, var(--cli-secondary-contrast, #023047));
     --cor-accent: var(--brand-accent, var(--cli-accent, var(--vtx-neon-green)));
-    --cor-accent-contrast: var(--cli-accent-contrast, #0F172A);
+    --cor-accent-contrast: var(--brand-accent-fg, var(--cli-accent-contrast, #023047));
 
     /* 3. Estados Semânticos */
     --cor-status-info: var(--cli-info, var(--vtx-cyan));

@@ -5,6 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-16
+
+### Corrigido
+- Adicionada função `pick_contrasting_fg(bg_hex)` em `color_engine.py` e tokens automáticos `*-fg` (`--brand-primary-fg`, `--brand-accent-fg`, `--brand-secondary-fg`, `--brand-surface-fg`, `--brand-muted-fg`, `--brand-color-{idx}-fg`, `--brand-color-{idx}-{level}-fg`) no `/theme.css`, garantindo contraste WCAG em botões (`.vx-btn--primary`, `.vx-btn--accent`), badges (`.vx-badge--ok`) e matriz tonal Office.
+- Ordem de carregamento em `css_includes.html` ajustada para `/theme.css?v=<timestamp>` após `components.css` com cache-busting automático ao salvar/resetar o tema.
+- Preview ao vivo instantâneo via CSSOM (`document.documentElement.style.setProperty`) em `theme-editor.js` ao alterar, adicionar/remover cores ou selecionar presets.
+- Suporte a `VETTRYX_UI_BASE_TEMPLATE` no context processor `brand_theme` e em `theme_settings.html` para herança transparente do shell do projeto hospedeiro.
+
 ## [1.0.0] - 2026-12-16
 
 ### Adicionado

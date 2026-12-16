@@ -80,13 +80,31 @@
     cursor: not-allowed;
 }
 
-.vtx-btn-primary {
+.vtx-btn-primary,
+.vx-btn--primary {
     background-color: var(--cor-brand-primary);
-    color: var(--cor-brand-primary-contrast);
+    color: var(--brand-primary-fg, var(--cor-brand-primary-contrast));
 }
 
-.vtx-btn-primary:hover {
+.vtx-btn-primary:hover,
+.vx-btn--primary:hover {
     background-color: var(--cor-brand-primary-hover);
+}
+
+.vtx-btn-accent,
+.vx-btn--accent {
+    background-color: var(--cor-accent);
+    color: var(--brand-accent-fg, #023047);
+}
+
+.vtx-btn-accent:hover,
+.vx-btn--accent:hover {
+    opacity: 0.92;
+}
+
+.vx-btn--secondary {
+    background-color: var(--cor-brand-secondary);
+    color: var(--brand-secondary-fg, #023047);
 }
 
 .vtx-btn-secondary {
@@ -577,8 +595,8 @@
 }
 
 .vx-badge--ok {
-    background-color: rgba(57, 231, 79, 0.16);
-    color: #0F7F1D;
+    background-color: var(--brand-accent, var(--vtx-neon-green));
+    color: var(--brand-accent-fg, #023047);
 }
 
 .vx-badge--warn {
@@ -602,7 +620,8 @@
 }
 
 [data-theme="dark"] .vx-badge--ok {
-    color: #76EE85;
+    background-color: var(--brand-accent, var(--vtx-neon-green));
+    color: var(--brand-accent-fg, #023047);
 }
 
 [data-theme="dark"] .vx-badge--warn {

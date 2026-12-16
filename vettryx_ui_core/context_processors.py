@@ -19,6 +19,9 @@ def brand_theme(request: HttpRequest) -> dict[str, Any]:
         "brand_theme": active_theme,
         "brand_palette": active_theme.get_palette(),
         "brand_default_mode": active_theme.default_mode,
+        "vettryx_ui_base_template": getattr(
+            settings, "VETTRYX_UI_BASE_TEMPLATE", "vettryx_ui/base.html"
+        ),
     }
 
 

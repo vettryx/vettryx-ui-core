@@ -1,4 +1,4 @@
-{% extends "vettryx_ui/base.html" %}
+{% extends vettryx_ui_base_template|default:"vettryx_ui/base.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "Personalização de Tema" %} — {{ brand_theme.name }}{% endblock %}

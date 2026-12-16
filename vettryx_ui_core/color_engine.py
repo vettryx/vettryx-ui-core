@@ -175,8 +175,17 @@ def contrast_ratio(color_a: str, color_b: str) -> float:
     return round((lighter + 0.05) / (darker + 0.05), 2)
 
 
-def best_text_color(bg_hex: str, light: str = "#FFFFFF", dark: str = "#0F172A") -> str:
+def pick_contrasting_fg(bg_hex: str) -> str:
+    """Seleciona primeiro plano de alto contraste (#023047 ou #F8FAFC) via luminância WCAG."""
+    if relative_luminance(bg_hex) > 0.30:
+        return "#023047"
+    return "#F8FAFC"
+
+
+def best_text_color(bg_hex: str, light: str = "#F8FAFC", dark: str = "#023047") -> str:
     """Retorna a cor de texto (clara ou escura) com maior contraste WCAG sobre bg_hex."""
+    if light == "#F8FAFC" and dark == "#023047":
+        return pick_contrasting_fg(bg_hex)
     light_norm = normalize_hex(light)
     dark_norm = normalize_hex(dark)
     if contrast_ratio(bg_hex, light_norm) >= contrast_ratio(bg_hex, dark_norm):
@@ -184,13 +193,20 @@ def best_text_color(bg_hex: str, light: str = "#FFFFFF", dark: str = "#0F172A") 
     return dark_norm
 
 
-def adapt_for_dark_mode(hex_color: str, min_lightness: float = 0.56) -> str:
-    """Ajusta uma cor escura para manter boa legibilidade em superfícies Dark Mode."""
+def adapt_for_dark_mode(
+    hex_color: str,
+    min_lightness: float = 0.56,
+    min_luminance: float = 0.34,
+) -> str:
+    """Ajusta uma cor escura para manter legibilidade WCAG em superfícies Dark Mode."""
     h, s, lightness = hex_to_hsl(hex_color)
-    if lightness >= min_lightness:
-        return normalize_hex(hex_color)
     boosted_s = min(1.0, max(s, 0.35))
-    return hsl_to_hex(h, boosted_s, min_lightness)
+    target_l = max(lightness, min_lightness)
+    candidate = hsl_to_hex(h, boosted_s, target_l)
+    while relative_luminance(candidate) < min_luminance and target_l < 0.90:
+        target_l = min(0.90, target_l + 0.04)
+        candidate = hsl_to_hex(h, boosted_s, target_l)
+    return candidate
 
 
 def generate_office_variations(hex_color: str) -> list[dict[str, Any]]:
@@ -278,27 +294,38 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
     surface = colors[3] if len(colors) >= 4 else DEFAULT_VETTRYX_PALETTE[3]
     muted = colors[4] if len(colors) >= 5 else DEFAULT_VETTRYX_PALETTE[4]
 
+    primary_fg = pick_contrasting_fg(primary)
+    accent_fg = pick_contrasting_fg(accent)
+    secondary_fg = pick_contrasting_fg(secondary)
+    surface_fg = pick_contrasting_fg(surface)
+    muted_fg = pick_contrasting_fg(muted)
+
     matrix: list[dict[str, Any]] = []
     light_vars: dict[str, str] = {
         "--brand-primary": primary,
+        "--brand-primary-fg": primary_fg,
         "--brand-accent": accent,
+        "--brand-accent-fg": accent_fg,
         "--brand-secondary": secondary,
+        "--brand-secondary-fg": secondary_fg,
         "--brand-surface": surface,
+        "--brand-surface-fg": surface_fg,
         "--brand-muted": muted,
+        "--brand-muted-fg": muted_fg,
         # Aliases --cli-* para retrocompatibilidade com tokens.css
         "--cli-primary": primary,
         "--cli-primary-hover": shade(primary, 0.18),
-        "--cli-primary-contrast": best_text_color(primary),
+        "--cli-primary-contrast": primary_fg,
         "--cli-secondary": secondary,
-        "--cli-secondary-contrast": best_text_color(secondary),
+        "--cli-secondary-contrast": secondary_fg,
         "--cli-accent": accent,
-        "--cli-accent-contrast": best_text_color(accent),
+        "--cli-accent-contrast": accent_fg,
         "--cli-neutral": muted,
         "--cli-bg-body": surface,
         "--cli-bg-card": "#FFFFFF",
         "--cli-bg-header": "#FFFFFF",
         "--cli-bg-sidebar": primary,
-        "--cli-sidebar-text": best_text_color(primary),
+        "--cli-sidebar-text": primary_fg,
         "--cli-text-main": shade(primary, 0.45) if relative_luminance(primary) > 0.2 else primary,
         "--cli-text-muted": muted,
         "--cli-border-soft": tint(muted, 0.65),
@@ -308,7 +335,7 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
 
     for idx, base_hex in enumerate(colors, start=1):
         variations = generate_office_variations(base_hex)
-        base_contrast = best_text_color(base_hex)
+        base_contrast = pick_contrasting_fg(base_hex)
         label = (
             SEMANTIC_SLOT_LABELS[idx - 1]
             if idx <= len(SEMANTIC_SLOT_LABELS)
@@ -316,21 +343,26 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
         )
 
         light_vars[f"--brand-color-{idx}"] = base_hex
+        light_vars[f"--brand-color-{idx}-fg"] = base_contrast
         utility_classes.append(
             f".bg-brand-c{idx} "
-            f"{{ background-color: var(--brand-color-{idx}); color: {base_contrast}; }}"
+            f"{{ background-color: var(--brand-color-{idx}); "
+            f"color: var(--brand-color-{idx}-fg); }}"
         )
 
         tonal_level_map = {1: "100", 2: "200", 3: "300", 4: "500", 5: "700"}
         for var_item in variations:
             level = var_item["level"]
             tonal_level = tonal_level_map[level]
+            var_fg = pick_contrasting_fg(var_item["hex"])
             light_vars[f"--brand-color-{idx}-{level}"] = var_item["hex"]
+            light_vars[f"--brand-color-{idx}-{level}-fg"] = var_fg
             light_vars[f"--brand-color-{idx}-{tonal_level}"] = var_item["hex"]
+            light_vars[f"--brand-color-{idx}-{tonal_level}-fg"] = var_fg
             utility_classes.append(
                 f".bg-brand-c{idx}-v{level} "
                 f"{{ background-color: var(--brand-color-{idx}-{level}); "
-                f"color: {var_item['contrast_text']}; }}"
+                f"color: var(--brand-color-{idx}-{level}-fg); }}"
             )
 
         matrix.append(
@@ -350,18 +382,27 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
             }
         )
 
-    dark_primary = adapt_for_dark_mode(secondary, min_lightness=0.58)
+    dark_primary = adapt_for_dark_mode(secondary, min_lightness=0.65)
     dark_secondary = adapt_for_dark_mode(primary, min_lightness=0.55)
     dark_accent = adapt_for_dark_mode(accent, min_lightness=0.55)
 
+    dark_primary_fg = pick_contrasting_fg(dark_primary)
+    dark_accent_fg = pick_contrasting_fg(dark_accent)
+    dark_secondary_fg = pick_contrasting_fg(dark_secondary)
+
     dark_vars: dict[str, str] = {
         "--brand-primary": dark_primary,
+        "--brand-primary-fg": dark_primary_fg,
         "--brand-accent": dark_accent,
+        "--brand-accent-fg": dark_accent_fg,
         "--brand-secondary": dark_secondary,
+        "--brand-secondary-fg": dark_secondary_fg,
         "--brand-surface": "#0A1014",
+        "--brand-surface-fg": "#F8FAFC",
         "--brand-muted": "#A0AEC0",
+        "--brand-muted-fg": pick_contrasting_fg("#A0AEC0"),
         "--cli-dark-primary": dark_primary,
-        "--cli-dark-primary-contrast": best_text_color(dark_primary),
+        "--cli-dark-primary-contrast": dark_primary_fg,
         "--cli-dark-secondary": dark_secondary,
         "--cli-dark-accent": dark_accent,
         "--cli-dark-bg-body": "#0A1014",
