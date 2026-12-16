@@ -1,0 +1,42 @@
+# AGENTS.md — Regras de Arquitetura e Governança (`vettryx-ui-core`)
+
+Este documento estabelece as regras obrigatórias para qualquer desenvolvedor ou agente de IA atuando neste repositório.
+
+## 1. Regra Inegociável: Zero Código Inline em Templates HTML
+
+É **estritamente proibido** utilizar em qualquer template HTML (`vettryx_ui_core/templates/**/*.html`):
+
+- Tags `<style>` ou `</style>`
+- Tags `<script>` com código inline (apenas `<script src="..." defer></script>` apontando para arquivos estáticos versionados)
+- Atributos de estilo inline: `style="..."`
+- Atributos manipuladores de evento inline: `onclick`, `onchange`, `onsubmit`, `oninput`, `onkeyup`, `onkeydown`, `onload`, `onerror`, etc.
+
+### Onde cada responsabilidade deve viver:
+- **Estilos (CSS):** `vettryx_ui_core/static/vettryx_ui/css/`
+  - `tokens.css`: Variáveis Light/Dark (`[data-theme="dark"]`), escalas tonais e fallbacks semânticos.
+  - `layout.css`: Grid da sidebar colapsável, topbar, containers e responsividade.
+  - `components.css`: Cards, botões, formulários, tabelas, badges semânticos, modais, toasts, paginação e editor de tema.
+  - `auth.css`: Estilos dedicados a telas de autenticação (login, 2FA, recuperação de senha).
+- **Comportamento (JavaScript):** `vettryx_ui_core/static/vettryx_ui/js/`
+  - `theme-switcher.js`: Alternância Claro/Escuro com `localStorage` e leitura de `data-default-mode`.
+  - `modals-and-toasts.js`: Modais declarativos (`data-modal-open`, `data-modal-close`, `data-confirm`) e sistema de toasts.
+  - `theme-editor.js`: Editor dinâmico da grade tonal estilo Office + remoção assíncrona de assets via API.
+  - `input-masks.js`: Máscaras automáticas declarativas (`data-mask="cpf|cnpj|cpf-cnpj|cep|phone|uf"`).
+  - `address-autocomplete.js`: Busca bidirecional `CEP <-> Logradouro` (ViaCEP com fallback BrasilAPI).
+- **Theming Dinâmico (White-Label):**
+  - Servido exclusivamente via endpoint CSS dinâmico (`/theme.css` pela `ThemeCSSView`), injetando CSS Custom Properties (`:root` e `[data-theme="dark"]`) sem nunca recorrer a `<style>` inline nos templates.
+
+> **Auditoria Automatizada:** A suíte de testes (`tests/test_ui_core.py`) contém uma auditoria estática obrigatória que percorre todos os arquivos `.html` do pacote e falha o build imediatamente caso detecte qualquer tag `<style>`, `<script>` inline ou atributo `style=` / `on*=`.
+
+## 2. Convenções do Pacote Django
+
+- **Namespace de URLs:** `vettryx_ui`
+- **AppConfig:** `vettryx_ui_core.apps.VettryxUiCoreConfig` (`name = "vettryx_ui_core"`)
+- **Context Processors:** `vettryx_ui_core.context_processors.brand_theme` e `vettryx_ui_core.context_processors.ui_navigation`
+- **Compatibilidade:** Python `>=3.13,<4.0` e Django `>=5.2,<7.0`.
+- **Qualidade de Código:** Todo código Python deve passar em `ruff check` e na suíte de testes Django (`python -m django test --settings=tests.settings`).
+
+## 3. Commits e Documentação
+
+- Mensagens de commit devem seguir o padrão Conventional Commits em **Português do Brasil (pt-BR)**.
+- Atualize `CHANGELOG.md` e `ROADMAP.md` sempre que novas entregas ou marcos forem concluídos.

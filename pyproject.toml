@@ -1,0 +1,55 @@
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[project]
+name = "vettryx-ui-core"
+version = "0.1.0"
+description = "Pacote oficial de UI, Design System e White-Label da VETTRYX Tech para aplicações Django."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "VETTRYX Tech", email = "contato@vettryx.com.br" },
+]
+requires-python = ">=3.13,<4.0"
+dependencies = [
+    "django>=5.2,<7.0",
+    "pillow>=11.0",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: User Interfaces",
+]
+
+[tool.poetry]
+packages = [{ include = "vettryx_ui_core" }]
+include = [
+    { path = "vettryx_ui_core/templates/**/*", format = ["sdist", "wheel"] },
+    { path = "vettryx_ui_core/static/**/*", format = ["sdist", "wheel"] },
+]
+
+[tool.poetry.group.dev.dependencies]
+ruff = ">=0.8.0"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+exclude = [
+    "vettryx_ui_core/migrations",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
