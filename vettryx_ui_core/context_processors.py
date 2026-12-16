@@ -7,6 +7,7 @@ from typing import Any
 from django.conf import settings
 from django.http import HttpRequest
 from django.urls import NoReverseMatch, reverse
+from django.utils.translation import gettext_lazy as _
 
 from vettryx_ui_core.models import resolve_brand_theme
 
@@ -39,7 +40,7 @@ def ui_navigation(request: HttpRequest) -> dict[str, Any]:
     if configured is None:
         raw_items: list[dict[str, Any]] = [
             {
-                "label": "Personalização",
+                "label": _("Personalização"),
                 "url_name": "vettryx_ui:theme_settings",
                 "icon": "palette",
                 "staff_only": True,

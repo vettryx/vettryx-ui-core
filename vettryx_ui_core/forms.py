@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from vettryx_ui_core.color_engine import (
     DEFAULT_VETTRYX_PALETTE,
@@ -45,7 +46,7 @@ class BrandThemeForm(forms.ModelForm):
             "tagline": forms.TextInput(
                 attrs={
                     "class": "vtx-input",
-                    "placeholder": "Subtítulo opcional exibido no cabeçalho ou login",
+                    "placeholder": _("Subtítulo opcional exibido no cabeçalho ou login"),
                 }
             ),
             "default_mode": forms.Select(
@@ -87,10 +88,14 @@ class BrandThemeForm(forms.ModelForm):
         try:
             parsed = json.loads(raw)
         except ValueError as exc:
-            raise forms.ValidationError("Formato JSON inválido para a paleta de cores.") from exc
+            raise forms.ValidationError(
+                _("Formato JSON inválido para a paleta de cores.")
+            ) from exc
 
         if not isinstance(parsed, list):
-            raise forms.ValidationError("A paleta deve ser uma lista de cores hexadecimais.")
+            raise forms.ValidationError(
+                _("A paleta deve ser uma lista de cores hexadecimais.")
+            )
 
         if not (MIN_PALETTE_COLORS <= len(parsed) <= MAX_PALETTE_COLORS):
             raise forms.ValidationError(

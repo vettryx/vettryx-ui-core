@@ -1,0 +1,229 @@
+# VETTRYX UI Core — Catálogo Español (es)
+msgid ""
+msgstr ""
+"Project-Id-Version: vettryx-ui-core 0.3.0\n"
+"Report-Msgid-Bugs-To: contato@vettryx.com.br\n"
+"POT-Creation-Date: 2026-12-16 10:50-0300\n"
+"PO-Revision-Date: 2026-12-16 10:50-0300\n"
+"Last-Translator: VETTRYX Tech <contato@vettryx.com.br>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Claro"
+msgstr "Claro"
+
+msgid "Escuro"
+msgstr "Oscuro"
+
+msgid "Sistema"
+msgstr "Sistema"
+
+msgid "Nome da Marca"
+msgstr "Nombre de la Marca"
+
+msgid "Slogan / Subtítulo"
+msgstr "Eslogan / Subtítulo"
+
+msgid "Ativo"
+msgstr "Activo"
+
+msgid "Modo Padrão"
+msgstr "Modo Predeterminado"
+
+msgid "Paleta de Cores"
+msgstr "Paleta de Colores"
+
+msgid "Logo (Tema Claro)"
+msgstr "Logo (Tema Claro)"
+
+msgid "Logo (Tema Escuro)"
+msgstr "Logo (Tema Oscuro)"
+
+msgid "Favicon"
+msgstr "Favicon"
+
+msgid "Criado em"
+msgstr "Creado el"
+
+msgid "Atualizado em"
+msgstr "Actualizado el"
+
+msgid "Tema de Marca"
+msgstr "Tema de Marca"
+
+msgid "Temas de Marca"
+msgstr "Temas de Marca"
+
+msgid "A paleta deve ser uma lista JSON de cores hexadecimais."
+msgstr "La paleta debe ser una lista JSON de colores hexadecimales."
+
+msgid "Subtítulo opcional exibido no cabeçalho ou login"
+msgstr "Subtítulo opcional mostrado en el encabezado o inicio de sesión"
+
+msgid "Formato JSON inválido para a paleta de cores."
+msgstr "Formato JSON inválido para la paleta de colores."
+
+msgid "A paleta deve ser uma lista de cores hexadecimais."
+msgstr "La paleta debe ser una lista de colores hexadecimales."
+
+msgid "Permissão negada."
+msgstr "Permiso denegado."
+
+msgid "Payload JSON inválido."
+msgstr "Carga útil JSON inválida."
+
+msgid "Tema de marca atualizado com sucesso."
+msgstr "Tema de marca actualizado con éxito."
+
+msgid "Verifique os campos destacados antes de salvar o tema."
+msgstr "Revise los campos resaltados antes de guardar el tema."
+
+msgid "Tema restaurado para o padrão VETTRYX Tech."
+msgstr "Tema restaurado a los valores predeterminados de VETTRYX Tech."
+
+msgid "Asset removido com sucesso."
+msgstr "Recurso eliminado con éxito."
+
+msgid "Nenhum arquivo estava associado a este campo."
+msgstr "Ningún archivo estaba asociado a este campo."
+
+msgid "Nenhum registro encontrado."
+msgstr "No se encontraron registros."
+
+msgid "Personalização"
+msgstr "Personalización"
+
+msgid "Pular para o conteúdo principal"
+msgstr "Saltar al contenido principal"
+
+msgid "Menu principal"
+msgstr "Menú principal"
+
+msgid "Navegação lateral"
+msgstr "Navegación lateral"
+
+msgid "Alternar menu lateral"
+msgstr "Alternar menú lateral"
+
+msgid "Painel"
+msgstr "Panel"
+
+msgid "Alternar tema"
+msgstr "Cambiar tema"
+
+msgid "Fechar notificação"
+msgstr "Cerrar notificación"
+
+msgid "Acesso"
+msgstr "Acceso"
+
+msgid "Confirmar ação"
+msgstr "Confirmar acción"
+
+msgid "Fechar"
+msgstr "Cerrar"
+
+msgid "Deseja realmente continuar com esta operação?"
+msgstr "¿Realmente desea continuar con esta operación?"
+
+msgid "Cancelar"
+msgstr "Cancelar"
+
+msgid "Confirmar"
+msgstr "Confirmar"
+
+msgid "Paginação"
+msgstr "Paginación"
+
+msgid "Página anterior"
+msgstr "Página anterior"
+
+msgid "Próxima página"
+msgstr "Página siguiente"
+
+msgid "Selecionar idioma"
+msgstr "Seleccionar idioma"
+
+msgid "Aplicar"
+msgstr "Aplicar"
+
+msgid "Buscar na tabela..."
+msgstr "Buscar en la tabla..."
+
+msgid "Buscar registros"
+msgstr "Buscar registros"
+
+msgid "Todos"
+msgstr "Todos"
+
+msgid "Limpar filtros"
+msgstr "Limpiar filtros"
+
+msgid "Exportar CSV"
+msgstr "Exportar CSV"
+
+msgid "Personalização de Tema"
+msgstr "Personalización de Tema"
+
+msgid "Personalização White-Label"
+msgstr "Personalización White-Label"
+
+msgid "Identidade da Marca"
+msgstr "Identidad de la Marca"
+
+msgid "Defina o nome exibido, subtítulo e modo visual inicial."
+msgstr "Defina el nombre mostrado, el subtítulo y el modo visual inicial."
+
+msgid "Paleta de Cores & Matriz Tonal estilo Office"
+msgstr "Paleta de Colores y Matriz Tonal estilo Office"
+
+msgid "Configure de 1 a 20 cores base. As 5 variações tonais de cada cor são geradas automaticamente."
+msgstr "Configure de 1 a 20 colores base. Las 5 variaciones tonales de cada color se generan automáticamente."
+
+msgid "+ Adicionar cor"
+msgstr "+ Agregar color"
+
+msgid "Presets de paleta"
+msgstr "Ajustes preestablecidos"
+
+msgid "Logotipos e Favicon"
+msgstr "Logotipos y Favicon"
+
+msgid "Envie imagens otimizadas (SVG/PNG). A remoção ocorre instantaneamente via confirmação modal."
+msgstr "Suba imágenes optimizadas (SVG/PNG). La eliminación ocurre al instante mediante confirmación modal."
+
+msgid "Remover"
+msgstr "Eliminar"
+
+msgid "Nenhum arquivo configurado"
+msgstr "Ningún archivo configurado"
+
+msgid "Salvar Tema"
+msgstr "Guardar Tema"
+
+msgid "Restaurar Padrão VETTRYX Tech"
+msgstr "Restaurar Predeterminados de VETTRYX Tech"
+
+msgid "Reverte todas as cores e o modo padrão para os tokens oficiais da VETTRYX Tech."
+msgstr "Revierte todos los colores y el modo predeterminado a los tokens oficiales de VETTRYX Tech."
+
+msgid "Deseja restaurar a paleta de cores e o modo padrão para os valores oficiais da VETTRYX Tech?"
+msgstr "¿Desea restaurar la paleta de colores y el modo predeterminado a los valores oficiales de VETTRYX Tech?"
+
+msgid "Restaurar tema padrão"
+msgstr "Restaurar tema predeterminado"
+
+msgid "Restaurar"
+msgstr "Restaurar"
+
+msgid "Restaurar Padrões"
+msgstr "Restaurar Predeterminados"
+
+msgid "%(counter)s registro"
+msgid_plural "%(counter)s registros"
+msgstr[0] "%(counter)s registro"
+msgstr[1] "%(counter)s registros"

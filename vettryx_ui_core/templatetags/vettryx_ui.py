@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from django import template
+from django.utils.translation import gettext_lazy as _
 
 register = template.Library()
 
@@ -131,13 +132,16 @@ def vettryx_datatable(
     table_id: str,
     columns: list[Any],
     rows: list[Any],
-    empty_message: str = "Nenhum registro encontrado.",
+    empty_message: Any = None,
     searchable: bool = True,
     exportable: bool = True,
     csv_filename: str = "dados.csv",
     filters: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Renderiza DataTable declarativa com busca, filtros, ordenação e exportação CSV."""
+    resolved_empty = (
+        empty_message if empty_message is not None else _("Nenhum registro encontrado.")
+    )
     norm_columns = _normalize_columns(columns)
     norm_rows = _normalize_rows(rows, norm_columns)
 
@@ -166,7 +170,7 @@ def vettryx_datatable(
         "columns": norm_columns,
         "rows": norm_rows,
         "total_rows": len(norm_rows),
-        "empty_message": empty_message,
+        "empty_message": resolved_empty,
         "searchable": bool(searchable),
         "exportable": bool(exportable),
         "csv_filename": csv_filename,

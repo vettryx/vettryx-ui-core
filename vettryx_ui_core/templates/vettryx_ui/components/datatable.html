@@ -1,3 +1,4 @@
+{% load i18n %}
 <section
     id="{{ table_id }}"
     class="vx-datatable"
@@ -11,8 +12,8 @@
                     <input
                         type="search"
                         class="vtx-input vx-datatable-search"
-                        placeholder="Buscar na tabela..."
-                        aria-label="Buscar registros"
+                        placeholder="{% trans 'Buscar na tabela...' %}"
+                        aria-label="{% trans 'Buscar registros' %}"
                         data-datatable-search
                     >
                 {% endif %}
@@ -20,10 +21,10 @@
                 {% for flt in column_filters %}
                     <select
                         class="vtx-select vx-datatable-filter"
-                        aria-label="Filtrar por {{ flt.label }}"
+                        aria-label="{% blocktrans with label=flt.label %}Filtrar por {{ label }}{% endblocktrans %}"
                         data-datatable-filter="{{ flt.column_index }}"
                     >
-                        <option value="">{{ flt.label }}: Todos</option>
+                        <option value="">{{ flt.label }}: {% trans "Todos" %}</option>
                         {% for opt in flt.options %}
                             <option value="{{ opt }}">{{ opt }}</option>
                         {% endfor %}
@@ -35,20 +36,20 @@
                         type="button"
                         class="vtx-btn vtx-btn-secondary vtx-btn-sm"
                         data-datatable-reset
-                    >Limpar filtros</button>
+                    >{% trans "Limpar filtros" %}</button>
                 {% endif %}
             </div>
 
             <div class="vx-datatable-meta">
                 <span class="vx-datatable-count" data-datatable-count>
-                    {{ total_rows }} registro{{ total_rows|pluralize }}
+                    {% blocktrans count counter=total_rows %}{{ counter }} registro{% plural %}{{ counter }} registros{% endblocktrans %}
                 </span>
                 {% if exportable %}
                     <button
                         type="button"
                         class="vtx-btn vtx-btn-secondary vtx-btn-sm"
                         data-datatable-export="csv"
-                    >Exportar CSV</button>
+                    >{% trans "Exportar CSV" %}</button>
                 {% endif %}
             </div>
         </div>

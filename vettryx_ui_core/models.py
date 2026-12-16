@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import OperationalError, ProgrammingError, models
 from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
 
 from vettryx_ui_core.color_engine import (
     DEFAULT_VETTRYX_PALETTE,
@@ -40,64 +41,64 @@ class BrandTheme(models.Model):
     MODE_SYSTEM = "system"
 
     MODE_CHOICES = [
-        (MODE_LIGHT, "Claro"),
-        (MODE_DARK, "Escuro"),
-        (MODE_SYSTEM, "Sistema"),
+        (MODE_LIGHT, _("Claro")),
+        (MODE_DARK, _("Escuro")),
+        (MODE_SYSTEM, _("Sistema")),
     ]
 
     ALLOWED_ASSET_FIELDS: tuple[str, ...] = ("logo_light", "logo_dark", "favicon")
 
     name = models.CharField(
-        "Nome da Marca",
+        _("Nome da Marca"),
         max_length=120,
         default="VETTRYX Tech",
     )
     tagline = models.CharField(
-        "Slogan / Subtítulo",
+        _("Slogan / Subtítulo"),
         max_length=200,
         blank=True,
         default="",
     )
     is_active = models.BooleanField(
-        "Ativo",
+        _("Ativo"),
         default=True,
         db_index=True,
     )
     default_mode = models.CharField(
-        "Modo Padrão",
+        _("Modo Padrão"),
         max_length=10,
         choices=MODE_CHOICES,
         default=MODE_LIGHT,
     )
     palette = models.JSONField(
-        "Paleta de Cores",
+        _("Paleta de Cores"),
         default=default_palette_list,
         blank=True,
     )
     logo_light = models.ImageField(
-        "Logo (Tema Claro)",
+        _("Logo (Tema Claro)"),
         upload_to="vettryx_ui/logos/",
         blank=True,
         null=True,
     )
     logo_dark = models.ImageField(
-        "Logo (Tema Escuro)",
+        _("Logo (Tema Escuro)"),
         upload_to="vettryx_ui/logos/",
         blank=True,
         null=True,
     )
     favicon = models.ImageField(
-        "Favicon",
+        _("Favicon"),
         upload_to="vettryx_ui/favicons/",
         blank=True,
         null=True,
     )
-    created_at = models.DateTimeField("Criado em", auto_now_add=True)
-    updated_at = models.DateTimeField("Atualizado em", auto_now=True)
+    created_at = models.DateTimeField(_("Criado em"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Atualizado em"), auto_now=True)
 
     class Meta:
-        verbose_name = "Tema de Marca"
-        verbose_name_plural = "Temas de Marca"
+        verbose_name = _("Tema de Marca")
+        verbose_name_plural = _("Temas de Marca")
         ordering = ["-is_active", "-updated_at"]
 
     def __str__(self) -> str:
@@ -122,7 +123,7 @@ class BrandTheme(models.Model):
             raw_items = list(self.palette)
         else:
             raise ValidationError(
-                {"palette": "A paleta deve ser uma lista JSON de cores hexadecimais."}
+                {"palette": _("A paleta deve ser uma lista JSON de cores hexadecimais.")}
             )
 
         if not (MIN_PALETTE_COLORS <= len(raw_items) <= MAX_PALETTE_COLORS):

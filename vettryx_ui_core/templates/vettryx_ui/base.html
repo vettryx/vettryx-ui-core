@@ -1,6 +1,7 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="pt-br" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
+<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,8 +13,10 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <a class="vx-skip-link" href="#vx-main-content">{% trans "Pular para o conteúdo principal" %}</a>
+
     <div class="vtx-shell" data-vtx-shell>
-        <aside class="vtx-sidebar" aria-label="Menu principal">
+        <aside class="vtx-sidebar" aria-label="{% trans 'Menu principal' %}">
             <div class="vtx-sidebar-header">
                 {% block sidebar_brand %}
                     <a href="{% block brand_url %}/{% endblock %}" class="vtx-brand-link">
@@ -36,7 +39,7 @@
                 {% endblock %}
             </div>
 
-            <nav class="vtx-sidebar-nav">
+            <nav class="vtx-sidebar-nav" aria-label="{% trans 'Navegação lateral' %}">
                 {% block sidebar_nav %}
                     {% for item in ui_navigation %}
                         <a href="{{ item.url }}" class="vtx-nav-item{% if item.active %} is-active{% endif %}">
@@ -62,20 +65,24 @@
         <div class="vtx-main-column">
             <header class="vtx-topbar">
                 <div class="vtx-topbar-left">
-                    <button type="button" class="vtx-btn vtx-btn-ghost vtx-btn-icon" data-sidebar-toggle aria-label="Alternar menu lateral">
-                        &#9776;
-                    </button>
-                    <h1 class="vtx-page-title">{% block page_title %}{{ brand_theme.name|default:"Painel" }}{% endblock %}</h1>
+                    <button
+                        type="button"
+                        class="vtx-btn vtx-btn-ghost vtx-btn-icon"
+                        data-sidebar-toggle
+                        aria-label="{% trans 'Alternar menu lateral' %}"
+                        aria-expanded="true"
+                    >&#9776;</button>
+                    <h1 class="vtx-page-title">{% block page_title %}{{ brand_theme.name|default:_("Painel") }}{% endblock %}</h1>
                 </div>
                 <div class="vtx-topbar-right">
                     {% block topbar_actions %}{% endblock %}
-                    <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-theme-toggle aria-label="Alternar tema">
-                        <span data-theme-toggle-label>Escuro</span>
+                    <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-theme-toggle aria-label="{% trans 'Alternar tema' %}">
+                        <span data-theme-toggle-label>{% trans "Escuro" %}</span>
                     </button>
                 </div>
             </header>
 
-            <main class="vtx-content">
+            <main id="vx-main-content" class="vtx-content" tabindex="-1">
                 {% block content %}{% endblock %}
             </main>
         </div>
@@ -86,7 +93,7 @@
             {% for message in messages %}
                 <div class="vtx-toast is-{{ message.level_tag|default:'info' }}" role="status" data-autohide="5000">
                     <span>{{ message }}</span>
-                    <button type="button" class="vtx-toast-close" aria-label="Fechar notificação">&times;</button>
+                    <button type="button" class="vtx-toast-close" aria-label="{% trans 'Fechar notificação' %}">&times;</button>
                 </div>
             {% endfor %}
         {% endif %}

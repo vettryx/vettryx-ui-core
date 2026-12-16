@@ -1,7 +1,8 @@
 {% extends "vettryx_ui/base.html" %}
+{% load i18n %}
 
-{% block title %}Personalização de Tema — {{ brand_theme.name }}{% endblock %}
-{% block page_title %}Personalização White-Label{% endblock %}
+{% block title %}{% trans "Personalização de Tema" %} — {{ brand_theme.name }}{% endblock %}
+{% block page_title %}{% trans "Personalização White-Label" %}{% endblock %}
 
 {% block content %}
 <div
@@ -16,8 +17,8 @@
         <section class="vtx-card">
             <div class="vtx-card-header">
                 <div>
-                    <h2 class="vtx-card-title">Identidade da Marca</h2>
-                    <p class="vtx-card-subtitle">Defina o nome exibido, subtítulo e modo visual inicial.</p>
+                    <h2 class="vtx-card-title">{% trans "Identidade da Marca" %}</h2>
+                    <p class="vtx-card-subtitle">{% trans "Defina o nome exibido, subtítulo e modo visual inicial." %}</p>
                 </div>
             </div>
             <div class="vtx-card-body">
@@ -52,13 +53,13 @@
         <section class="vtx-card">
             <div class="vtx-card-header">
                 <div>
-                    <h2 class="vtx-card-title">Paleta de Cores &amp; Matriz Tonal estilo Office</h2>
-                    <p class="vtx-card-subtitle">Configure de 1 a 20 cores base. As 5 variações tonais de cada cor são geradas automaticamente.</p>
+                    <h2 class="vtx-card-title">{% trans "Paleta de Cores & Matriz Tonal estilo Office" %}</h2>
+                    <p class="vtx-card-subtitle">{% trans "Configure de 1 a 20 cores base. As 5 variações tonais de cada cor são geradas automaticamente." %}</p>
                 </div>
-                <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-palette-add-color>+ Adicionar cor</button>
+                <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-palette-add-color>{% trans "+ Adicionar cor" %}</button>
             </div>
             <div class="vtx-card-body">
-                <div class="vtx-preset-bar" role="group" aria-label="Presets de paleta">
+                <div class="vtx-preset-bar" role="group" aria-label="{% trans 'Presets de paleta' %}">
                     {% for preset in preset_list %}
                         <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-preset-key="{{ preset.key }}">
                             {{ preset.label }}
@@ -78,7 +79,7 @@
                                 class="vtx-color-input"
                                 value="{{ col.base }}"
                                 data-palette-color-input
-                                aria-label="Cor {{ col.index }} ({{ col.label }})"
+                                aria-label="{% blocktrans with idx=col.index label=col.label %}Cor {{ idx }} ({{ label }}){% endblocktrans %}"
                             >
                             <div class="vtx-color-meta">
                                 <span class="vtx-label">{{ col.label }}</span>
@@ -88,7 +89,7 @@
                                 type="button"
                                 class="vtx-btn vtx-btn-ghost vtx-btn-icon"
                                 data-palette-remove-color
-                                aria-label="Remover cor {{ col.index }}"
+                                aria-label="{% blocktrans with idx=col.index %}Remover cor {{ idx }}{% endblocktrans %}"
                             >&times;</button>
                         </div>
                     {% endfor %}
@@ -122,8 +123,8 @@
         <section class="vtx-card">
             <div class="vtx-card-header">
                 <div>
-                    <h2 class="vtx-card-title">Logotipos e Favicon</h2>
-                    <p class="vtx-card-subtitle">Envie imagens otimizadas (SVG/PNG). A remoção ocorre instantaneamente via confirmação modal.</p>
+                    <h2 class="vtx-card-title">{% trans "Logotipos e Favicon" %}</h2>
+                    <p class="vtx-card-subtitle">{% trans "Envie imagens otimizadas (SVG/PNG). A remoção ocorre instantaneamente via confirmação modal." %}</p>
                 </div>
             </div>
             <div class="vtx-card-body">
@@ -138,7 +139,7 @@
                                         class="vtx-btn vtx-btn-danger vtx-btn-sm"
                                         data-asset-delete-field="{{ asset.field_name }}"
                                         data-asset-label="{{ asset.label }}"
-                                    >Remover</button>
+                                    >{% trans "Remover" %}</button>
                                 {% endif %}
                             </div>
 
@@ -146,7 +147,7 @@
                                 {% if asset.file %}
                                     <img src="{{ asset.file.url }}" alt="{{ asset.label }}">
                                 {% else %}
-                                    <span class="vtx-asset-empty">Nenhum arquivo configurado</span>
+                                    <span class="vtx-asset-empty">{% trans "Nenhum arquivo configurado" %}</span>
                                 {% endif %}
                             </div>
 
@@ -159,7 +160,7 @@
                 </div>
             </div>
             <div class="vtx-card-footer">
-                <button type="submit" class="vtx-btn vtx-btn-primary">Salvar Tema</button>
+                <button type="submit" class="vtx-btn vtx-btn-primary">{% trans "Salvar Tema" %}</button>
             </div>
         </section>
     </form>
@@ -168,18 +169,18 @@
         <div class="vtx-card-body">
             <div class="vtx-actions-row">
                 <div>
-                    <h3 class="vtx-card-title">Restaurar Padrão VETTRYX Tech</h3>
-                    <p class="vtx-card-subtitle">Reverte todas as cores e o modo padrão para os tokens oficiais da VETTRYX Tech.</p>
+                    <h3 class="vtx-card-title">{% trans "Restaurar Padrão VETTRYX Tech" %}</h3>
+                    <p class="vtx-card-subtitle">{% trans "Reverte todas as cores e o modo padrão para os tokens oficiais da VETTRYX Tech." %}</p>
                 </div>
                 <form
                     method="post"
                     action="{% url 'vettryx_ui:theme_reset' %}"
-                    data-confirm="Deseja restaurar a paleta de cores e o modo padrão para os valores oficiais da VETTRYX Tech?"
-                    data-confirm-title="Restaurar tema padrão"
-                    data-confirm-label="Restaurar"
+                    data-confirm="{% trans 'Deseja restaurar a paleta de cores e o modo padrão para os valores oficiais da VETTRYX Tech?' %}"
+                    data-confirm-title="{% trans 'Restaurar tema padrão' %}"
+                    data-confirm-label="{% trans 'Restaurar' %}"
                 >
                     {% csrf_token %}
-                    <button type="submit" class="vtx-btn vtx-btn-danger">Restaurar Padrões</button>
+                    <button type="submit" class="vtx-btn vtx-btn-danger">{% trans "Restaurar Padrões" %}</button>
                 </form>
             </div>
         </div>

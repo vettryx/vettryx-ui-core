@@ -12,6 +12,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import HttpRequest, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 
 from vettryx_ui_core.color_engine import (
@@ -106,11 +107,14 @@ class ThemePaletteAPIView(View):
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
         user = request.user
         if not (user.is_authenticated and (user.is_staff or user.is_superuser)):
-            return JsonResponse({"ok": False, "error": "Permissão negada."}, status=403)
+            return JsonResponse({"ok": False, "error": str(_("Permissão negada."))}, status=403)
         try:
             payload = json.loads(request.body.decode("utf-8") or "{}")
         except (ValueError, UnicodeDecodeError):
-            return JsonResponse({"ok": False, "error": "Payload JSON inválido."}, status=400)
+            return JsonResponse(
+                {"ok": False, "error": str(_("Payload JSON inválido."))},
+                status=400,
+            )
 
         raw_palette = payload.get("palette") if isinstance(payload, dict) else None
         if not isinstance(raw_palette, (list, dict)):
@@ -150,19 +154,19 @@ class BrandThemeUpdateView(StaffRequiredMixin, View):
             "asset_items": [
                 {
                     "field_name": "logo_light",
-                    "label": "Logo (Tema Claro)",
+                    "label": _("Logo (Tema Claro)"),
                     "file": theme.logo_light,
                     "form_field": form["logo_light"],
                 },
                 {
                     "field_name": "logo_dark",
-                    "label": "Logo (Tema Escuro)",
+                    "label": _("Logo (Tema Escuro)"),
                     "file": theme.logo_dark,
                     "form_field": form["logo_dark"],
                 },
                 {
                     "field_name": "favicon",
-                    "label": "Favicon",
+                    "label": _("Favicon"),
                     "file": theme.favicon,
                     "form_field": form["favicon"],
                 },
@@ -179,9 +183,9 @@ class BrandThemeUpdateView(StaffRequiredMixin, View):
         form = BrandThemeForm(request.POST, request.FILES, instance=theme)
         if form.is_valid():
             form.save()
-            messages.success(request, "Tema de marca atualizado com sucesso.")
+            messages.success(request, _("Tema de marca atualizado com sucesso."))
             return redirect(self.success_url)
-        messages.error(request, "Verifique os campos destacados antes de salvar o tema.")
+        messages.error(request, _("Verifique os campos destacados antes de salvar o tema."))
         return render(request, self.template_name, self._build_context(form, theme), status=400)
 
 
@@ -197,12 +201,12 @@ class BrandThemeResetView(StaffRequiredMixin, View):
             return JsonResponse(
                 {
                     "ok": True,
-                    "message": "Tema restaurado para o padrão VETTRYX Tech.",
+                    "message": str(_("Tema restaurado para o padrão VETTRYX Tech.")),
                     "palette": theme.get_palette(),
                     "matrix": theme.get_office_matrix(),
                 }
             )
-        messages.success(request, "Tema restaurado para o padrão VETTRYX Tech.")
+        messages.success(request, _("Tema restaurado para o padrão VETTRYX Tech."))
         return redirect("vettryx_ui:theme_settings")
 
 
@@ -236,10 +240,10 @@ class BrandThemeAssetDeleteAPIView(StaffRequiredMixin, View):
                 "ok": True,
                 "field": field_name,
                 "removed": removed,
-                "message": (
-                    "Asset removido com sucesso."
+                "message": str(
+                    _("Asset removido com sucesso.")
                     if removed
-                    else "Nenhum arquivo estava associado a este campo."
+                    else _("Nenhum arquivo estava associado a este campo.")
                 ),
             }
         )
