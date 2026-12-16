@@ -5,6 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-16
+
+### Adicionado
+- Auditoria WCAG 2.2 AA automatizada (`audit_palette_wcag`) em `color_engine.py`, validando contraste mínimo (`4.5:1` texto normal e `3.0:1` componentes UI) em modos Claro e Escuro.
+- Melhorias estruturais de acessibilidade: skip link `.vx-skip-link` (`#vx-main-content`), foco visível de alto contraste (`:focus-visible`) e atributos ARIA (`aria-expanded`, `role="dialog"`, `aria-modal`, `aria-live`).
+- Internacionalização completa (`pt-BR`, `en`, `es`) em arquivos Python e templates, catálogos compilados `.po`/`.mo` em `vettryx_ui_core/locale/` e componente `vettryx_ui/includes/language_switcher.html`.
+- App opcional de catálogo visual interativo `vettryx_ui_showcase` com demonstração em tempo real de tokens, matriz Office, auditoria WCAG 2.2 AA, botões, badges, KPIs, paginação, formulário com máscaras/CEP, modais, toasts e DataTable.
+
 ## [0.2.0] - 2026-12-16
 
 ### Adicionado

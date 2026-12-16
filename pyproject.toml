@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "vettryx-ui-core"
-version = "0.2.0"
+version = "0.3.0"
 description = "Pacote oficial de UI, Design System e White-Label da VETTRYX Tech para aplicações Django."
 readme = "README.md"
 license = { text = "MIT" }
@@ -30,10 +30,16 @@ classifiers = [
 ]
 
 [tool.poetry]
-packages = [{ include = "vettryx_ui_core" }]
+packages = [
+    { include = "vettryx_ui_core" },
+    { include = "vettryx_ui_showcase" },
+]
 include = [
     { path = "vettryx_ui_core/templates/**/*", format = ["sdist", "wheel"] },
     { path = "vettryx_ui_core/static/**/*", format = ["sdist", "wheel"] },
+    { path = "vettryx_ui_core/locale/**/*", format = ["sdist", "wheel"] },
+    { path = "vettryx_ui_showcase/templates/**/*", format = ["sdist", "wheel"] },
+    { path = "vettryx_ui_showcase/static/**/*", format = ["sdist", "wheel"] },
 ]
 
 [tool.poetry.group.dev.dependencies]

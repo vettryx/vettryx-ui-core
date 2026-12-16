@@ -2,7 +2,12 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v0.2.0 — Componentes Avançados & Multi-Tenant (Atual)
+## v0.3.0 — Acessibilidade, I18n e Storybook Django (Atual)
+- [x] Auditoria WCAG 2.2 AA automatizada nos presets oficiais
+- [x] Internacionalização completa (`pt-BR`, `en`, `es`)
+- [x] App opcional de catálogo visual (`vettryx_ui_showcase`) para visualização de todos os componentes em tempo real
+
+## v0.2.0 — Componentes Avançados & Multi-Tenant
 - [x] Suporte multi-tenant nativo no `BrandTheme` via resolvedor configurável (`VETTRYX_UI_THEME_RESOLVER`)
 - [x] Template tags utilitárias (`vettryx_badge`, `vettryx_kpi`, `vettryx_field`)
 - [x] Componente de DataTable com filtros declarativos e exportação CSV
@@ -23,11 +28,6 @@ Plano de evolução do pacote oficial de UI, Design System e White-Label da **VE
 - [x] Shells base (`base.html`, `auth_base.html`), includes (`css_includes.html`, `js_includes.html`, `pagination.html`, `confirm_modal.html`) e tela `/settings/theme/` (`theme_settings.html`)
 - [x] Assets estáticos organizados: `tokens.css`, `layout.css`, `components.css`, `auth.css`, `theme-switcher.js`, `modals-and-toasts.js`, `theme-editor.js`, `input-masks.js`, `address-autocomplete.js` e `vettryx-logo.svg`
 - [x] Suíte de testes isolada em SQLite em memória com auditoria anti-inline automatizada
-
-## v0.3.0 — Acessibilidade, I18n e Storybook Django
-- [ ] Auditoria WCAG 2.2 AA automatizada nos presets oficiais
-- [ ] Internacionalização completa (`pt-BR`, `en`, `es`)
-- [ ] App opcional de catálogo visual (`vettryx_ui_showcase`) para visualização de todos os componentes em tempo real
 
 ## v1.0.0 — Release Estável
 - [ ] API congelada de tokens CSS e contratos JS (`data-*`)
