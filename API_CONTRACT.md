@@ -11,6 +11,7 @@ Este documento formaliza os contratos públicos estáveis do pacote **`vettryx-u
 Servidos dinamicamente pelo endpoint `/theme.css` (`vettryx_ui:theme_css`) com fallbacks em `vettryx_ui/css/tokens.css`.
 
 ### 1.1 Tokens Semânticos de Marca
+
 - `--brand-primary`
 - `--brand-accent`
 - `--brand-secondary`
@@ -18,15 +19,19 @@ Servidos dinamicamente pelo endpoint `/theme.css` (`vettryx_ui:theme_css`) com f
 - `--brand-muted`
 
 ### 1.2 Tokens Dinâmicos da Matriz Tonal (1 a 20 cores)
+
 Para cada índice `idx` de `1` até `N` (`1 <= N <= 20`):
+
 - Base: `--brand-color-{idx}`
 - Variações tonais oficiais: `--brand-color-{idx}-{level}`, onde `{level}` assume `100`, `200`, `300`, `500`, `700` (e aliases numéricos `1..5` preservados para retrocompatibilidade).
 
 ### 1.3 Classes Utilitárias Anti-Inline da Matriz Office
+
 - `.bg-brand-c{idx}` — cor base do slot `idx` com cor de texto contrastada (WCAG 2.2 AA)
 - `.bg-brand-c{idx}-v{1..5}` — variações tonais `1` a `5` do slot `idx` com cor de texto contrastada
 
 ### 1.4 Classes Estruturais e de Componentes
+
 - Acessibilidade: `.vx-skip-link`, `.vtx-sr-only`, `.vtx-hidden`
 - Badges semânticos: `.vx-badge`, `.vx-badge--ok`, `.vx-badge--warn`, `.vx-badge--danger`, `.vx-badge--info`, `.vx-badge--neutral`
 - Indicadores KPI: `.vx-kpi`, `.vx-kpi-header`, `.vx-kpi-title`, `.vx-kpi-value`, `.vx-kpi-subtitle`
@@ -54,22 +59,26 @@ Todo comportamento interativo é ativado exclusivamente por atributos `data-*` (
 ## 3. Contratos Django
 
 ### 3.1 Blocos Obrigatórios de Templates Base
+
 - **`vettryx_ui/base.html`:** `title`, `page_title`, `extra_css`, `sidebar_brand`, `sidebar_nav`, `topbar_actions`, `content`, `modals`, `extra_js`
 - **`vettryx_ui/auth_base.html`:** `title`, `extra_css`, `auth_title`, `auth_subtitle`, `auth_content`, `auth_footer`, `extra_js`
 
 ### 3.2 Template Tags (`{% load vettryx_ui %}`)
+
 - `{% vettryx_badge label variant="neutral" %}`
 - `{% vettryx_kpi title value subtitle="" trend="" trend_variant="neutral" %}`
 - `{% vettryx_field bound_field help_text="" show_label=True %}`
 - `{% vettryx_datatable table_id columns rows empty_message=... searchable=True exportable=True csv_filename="dados.csv" %}`
 
 ### 3.3 Settings Django Suportadas
+
 - `VETTRYX_UI_THEME_RESOLVER`: caminho pontilhado (`str`) ou `callable(request) -> BrandTheme | None` para resolução multi-tenant.
 - `VETTRYX_UI_THEME_CSS_MAX_AGE`: inteiro em segundos para o header `Cache-Control` do endpoint `/theme.css` (padrão `300`).
 - `VETTRYX_UI_NAVIGATION`: lista de itens da sidebar injetados pelo context processor `ui_navigation`.
 - `VETTRYX_UI_APP_TITLE`: título padrão da aplicação (padrão `"VETTRYX Tech"`).
 
 ### 3.4 Rotas Nomeadas (`app_name = "vettryx_ui"`)
+
 - `vettryx_ui:theme_css` → `/theme.css`
 - `vettryx_ui:theme_api` → `/api/v1/theme/`
 - `vettryx_ui:theme_palette_api` → `/api/theme/palette/`
@@ -79,7 +88,9 @@ Todo comportamento interativo é ativado exclusivamente por atributos `data-*` (
 - `vettryx_ui:theme_asset_delete_json` → `/settings/theme/assets/delete/`
 
 ### 3.5 Exports Python Públicos (`vettryx_ui_core`)
+
 Disponíveis diretamente via `from vettryx_ui_core import ...`:
+
 - `__version__`
 - `BrandTheme`
 - `resolve_brand_theme`

@@ -18,6 +18,7 @@ Consulte [AGENTS.md](AGENTS.md) para regras de governança e [API_CONTRACT.md](A
 ## 1. Instalação
 
 ### Via Git (Tag Estável)
+
 ```bash
 # Poetry
 poetry add "git+https://github.com/vettryx/vettryx-ui-core.git#v1.0.0"
@@ -27,6 +28,7 @@ pip install "git+https://github.com/vettryx/vettryx-ui-core.git@v1.0.0"
 ```
 
 ### Via Wheel da GitHub Release ou Registro Privado PEP 503
+
 ```bash
 pip install vettryx_ui_core-1.0.0-py3-none-any.whl
 # ou via índice privado VETTRYX
@@ -38,6 +40,7 @@ pip install vettryx-ui-core==1.0.0 --extra-index-url https://pypi.vettryx.com.br
 ## 2. Configuração Passo a Passo no Django
 
 ### `settings.py`
+
 ```python
 from pathlib import Path
 
@@ -108,6 +111,7 @@ VETTRYX_UI_NAVIGATION = [
 ```
 
 ### `urls.py`
+
 ```python
 from django.urls import include, path
 
@@ -120,6 +124,7 @@ urlpatterns = [
 ```
 
 Aplique a migração inicial do `BrandTheme`:
+
 ```bash
 python manage.py migrate vettryx_ui_core
 ```
@@ -129,6 +134,7 @@ python manage.py migrate vettryx_ui_core
 ## 3. Guia de Uso dos Componentes
 
 ### Estendendo os Shells Base (`base.html` e `auth_base.html`)
+
 ```django
 {# templates/base.html do projeto consumidor #}
 {% extends "vettryx_ui/base.html" %}
@@ -148,6 +154,7 @@ python manage.py migrate vettryx_ui_core
 Para telas de login, 2FA e recuperação de senha, estenda `vettryx_ui/auth_base.html` e preencha o bloco `{% block auth_content %}`.
 
 ### Template Tags Utilitárias (`{% load vettryx_ui %}`)
+
 ```django
 {% load vettryx_ui %}
 
@@ -171,6 +178,7 @@ Para telas de login, 2FA e recuperação de senha, estenda `vettryx_ui/auth_base
 ```
 
 ### Máscaras Automáticas e Autocomplete Bidirecional de Endereço
+
 ```python
 # Em seu Django Form:
 document = forms.CharField(widget=forms.TextInput(attrs={"class": "vtx-input", "data-mask": "cpf-cnpj"}))
@@ -179,13 +187,16 @@ cep = forms.CharField(widget=forms.TextInput(attrs={"class": "vtx-input", "data-
 street = forms.CharField(widget=forms.TextInput(attrs={"class": "vtx-input", "data-address-street": ""}))
 state = forms.CharField(widget=forms.TextInput(attrs={"class": "vtx-input", "data-mask": "uf", "data-address-state": ""}))
 ```
+
 > Suporta tanto campos simples quanto Django Formsets com prefixo (`addresses-0-cep`, `addresses-0-street`) e nunca consulta nem preenche CEP zerado (`00000-000`).
 
 ### DataTable Declarativa + Exportação CSV Server-Side
+
 ```django
 {% load vettryx_ui %}
 {% vettryx_datatable "clientes-table" columns rows csv_filename="clientes.csv" %}
 ```
+
 ```python
 from django.views.generic import ListView
 from vettryx_ui_core import VettryxDataTableMixin
@@ -197,6 +208,7 @@ class ClientListView(VettryxDataTableMixin, ListView):
     csv_columns = [("name", "Nome"), ("email", "E-mail"), ("status", "Status")]
     allowed_ordering = ("name", "created_at")  # Whitelist segura contra order_by arbitrário
 ```
+
 Acesse `?export=csv&order_by=name` para download imediato em UTF-8 com BOM (`utf-8-sig`) e delimitador `;` pronto para Excel PT-BR.
 
 ---
@@ -204,6 +216,7 @@ Acesse `?export=csv&order_by=name` para download imediato em UTF-8 com BOM (`utf
 ## 4. Multi-Tenant, Cache (`/theme.css`) e Acessibilidade WCAG 2.2 AA
 
 ### Multi-Tenant (`VETTRYX_UI_THEME_RESOLVER`)
+
 ```python
 # meu_projeto/themes.py
 from vettryx_ui_core import BrandTheme
@@ -215,6 +228,7 @@ def resolve_tenant_theme(request):
         return None  # Fallback automático para BrandTheme.get_active()
     return BrandTheme.objects.filter(name=tenant.name).first()
 ```
+
 ```python
 # settings.py
 VETTRYX_UI_THEME_RESOLVER = "meu_projeto.themes.resolve_tenant_theme"
@@ -222,6 +236,7 @@ VETTRYX_UI_THEME_CSS_MAX_AGE = 300  # segundos (ETag SHA-256 + 304 Not Modified;
 ```
 
 ### Auditoria Programática WCAG 2.2 AA
+
 ```python
 from vettryx_ui_core import audit_palette_wcag
 

@@ -3,27 +3,32 @@
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
 ## v1.0.0 — Release Estável (Atual)
+
 - [x] API congelada de tokens CSS e contratos JS (`data-*`)
 - [x] Publicação automatizada no PyPI / registro privado VETTRYX Tech
 - [x] Documentação completa de integração para projetos Django corporativos
 
 ## v0.3.0 — Acessibilidade, I18n e Storybook Django
+
 - [x] Auditoria WCAG 2.2 AA automatizada nos presets oficiais
 - [x] Internacionalização completa (`pt-BR`, `en`, `es`)
 - [x] App opcional de catálogo visual (`vettryx_ui_showcase`) para visualização de todos os componentes em tempo real
 
 ## v0.2.0 — Componentes Avançados & Multi-Tenant
+
 - [x] Suporte multi-tenant nativo no `BrandTheme` via resolvedor configurável (`VETTRYX_UI_THEME_RESOLVER`)
 - [x] Template tags utilitárias (`vettryx_badge`, `vettryx_kpi`, `vettryx_field`)
 - [x] Componente de DataTable com filtros declarativos e exportação CSV
 - [x] Cache configurável com ETag/Cache-Control no endpoint `/theme.css`
 
 ## v0.1.1 — Higienização e Consolidação de Assets
+
 - [x] Remoção da pasta legada `src/` duplicada na raiz do repositório
 - [x] Incorporação de utilitários de reset, tipografia e acessibilidade em `vettryx_ui_core/static/vettryx_ui/css/tokens.css`
 - [x] Auditoria da raiz do pacote garantindo estrutura limpa voltada exclusivamente a `vettryx_ui_core/`
 
 ## v0.1.0 — Fundação White-Label & Design System Core
+
 - [x] Estrutura de pacote Python/Django com `poetry-core` (`pyproject.toml`)
 - [x] Governança arquitetural estrita: zero `<style>`, `<script>` ou atributos inline (`AGENTS.md`)
 - [x] Motor matemático de cores (`color_engine.py`) com matriz tonal estilo Office (tints/shades, contraste WCAG, derivação Dark Mode)
@@ -33,4 +38,3 @@ Plano de evolução do pacote oficial de UI, Design System e White-Label da **VE
 - [x] Shells base (`base.html`, `auth_base.html`), includes (`css_includes.html`, `js_includes.html`, `pagination.html`, `confirm_modal.html`) e tela `/settings/theme/` (`theme_settings.html`)
 - [x] Assets estáticos organizados: `tokens.css`, `layout.css`, `components.css`, `auth.css`, `theme-switcher.js`, `modals-and-toasts.js`, `theme-editor.js`, `input-masks.js`, `address-autocomplete.js` e `vettryx-logo.svg`
 - [x] Suíte de testes isolada em SQLite em memória com auditoria anti-inline automatizada
-

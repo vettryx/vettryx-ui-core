@@ -8,6 +8,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [1.0.1] - 2026-12-16
 
 ### Corrigido
+
 - Adicionada função `pick_contrasting_fg(bg_hex)` em `color_engine.py` e tokens automáticos `*-fg` (`--brand-primary-fg`, `--brand-accent-fg`, `--brand-secondary-fg`, `--brand-surface-fg`, `--brand-muted-fg`, `--brand-color-{idx}-fg`, `--brand-color-{idx}-{level}-fg`) no `/theme.css`, garantindo contraste WCAG em botões (`.vx-btn--primary`, `.vx-btn--accent`), badges (`.vx-badge--ok`) e matriz tonal Office.
 - Ordem de carregamento em `css_includes.html` ajustada para `/theme.css?v=<timestamp>` após `components.css` com cache-busting automático ao salvar/resetar o tema.
 - Preview ao vivo instantâneo via CSSOM (`document.documentElement.style.setProperty`) em `theme-editor.js` ao alterar, adicionar/remover cores ou selecionar presets.
@@ -16,6 +17,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [1.0.0] - 2026-12-16
 
 ### Adicionado
+
 - **Release Estável (`Development Status :: 5 - Production/Stable`)** com contratos públicos congelados da série `v1.x` documentados em `API_CONTRACT.md` e governança SemVer registrada em `AGENTS.md`.
 - Exports públicos lazy em `vettryx_ui_core`: `BrandTheme`, `resolve_brand_theme`, `audit_palette_wcag`, `VettryxDataTableMixin` e `__version__`.
 - Aliases tonais congelados `--brand-color-{idx}-{100,200,300,500,700}` no endpoint `/theme.css` e atributo contratual `data-remove-brand-asset` no editor White-Label.
@@ -26,6 +28,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [0.3.0] - 2026-12-16
 
 ### Adicionado
+
 - Auditoria WCAG 2.2 AA automatizada (`audit_palette_wcag`) em `color_engine.py`, validando contraste mínimo (`4.5:1` texto normal e `3.0:1` componentes UI) em modos Claro e Escuro.
 - Melhorias estruturais de acessibilidade: skip link `.vx-skip-link` (`#vx-main-content`), foco visível de alto contraste (`:focus-visible`) e atributos ARIA (`aria-expanded`, `role="dialog"`, `aria-modal`, `aria-live`).
 - Internacionalização completa (`pt-BR`, `en`, `es`) em arquivos Python e templates, catálogos compilados `.po`/`.mo` em `vettryx_ui_core/locale/` e componente `vettryx_ui/includes/language_switcher.html`.
@@ -34,6 +37,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [0.2.0] - 2026-12-16
 
 ### Adicionado
+
 - Suporte multi-tenant nativo no `BrandTheme` via `resolve_brand_theme(request)` e configuração `VETTRYX_UI_THEME_RESOLVER` (aceita caminho pontilhado importável ou callable), integrado ao context processor `brand_theme`, `ThemeCSSView` e `ThemePaletteAPIView` (`/api/v1/theme/`).
 - Template tags utilitárias em `{% load vettryx_ui %}`: `vettryx_badge`, `vettryx_kpi`, `vettryx_field` e `vettryx_datatable`, com templates zero-inline em `vettryx_ui/components/`.
 - Componente completo de DataTable com controlador declarativo `datatable.js` (busca instantânea, filtros por coluna, ordenação clicável, reset e exportação CSV com BOM UTF-8 e delimitador `;`) e `VettryxDataTableMixin` para exportação server-side (`?export=csv`) e ordenação segura por whitelist (`allowed_ordering`).
@@ -42,14 +46,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [0.1.1] - 2026-12-16
 
 ### Alterado
+
 - Consolidação de regras úteis de reset, tipografia, utilitários de texto (`.text-brand`, `.text-danger`, `.text-success`, `.text-warning`, `.text-muted`, `.accesskey`) e controle de logos em `vettryx_ui_core/static/vettryx_ui/css/tokens.css`.
 
 ### Removido
+
 - Removida a pasta legada duplicada `src/` (`src/css/` e `src/js/`) da raiz do repositório, mantendo todos os assets exclusivamente em `vettryx_ui_core/`.
 
 ## [0.1.0] - 2026-12-16
 
 ### Adicionado
+
 - Estrutura inicial do pacote Python/Django `vettryx_ui_core` com `poetry-core`.
 - Documentação de governança (`AGENTS.md`), planejamento (`ROADMAP.md`) e histórico (`CHANGELOG.md`).
 - Motor matemático de cores (`color_engine.py`) com normalização hexadecimal, validação, cálculo de luminância/contraste WCAG, geração de escalas tonais e matriz estilo Office.

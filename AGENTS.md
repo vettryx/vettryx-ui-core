@@ -11,7 +11,8 @@ Este documento estabelece as regras obrigatórias para qualquer desenvolvedor ou
 - Atributos de estilo inline: `style="..."`
 - Atributos manipuladores de evento inline: `onclick`, `onchange`, `onsubmit`, `oninput`, `onkeyup`, `onkeydown`, `onload`, `onerror`, etc.
 
-### Onde cada responsabilidade deve viver:
+### Onde cada responsabilidade deve viver
+
 - **Estilos (CSS):** `vettryx_ui_core/static/vettryx_ui/css/`
   - `tokens.css`: Variáveis Light/Dark (`[data-theme="dark"]`), escalas tonais e fallbacks semânticos.
   - `layout.css`: Grid da sidebar colapsável, topbar, containers e responsividade.
