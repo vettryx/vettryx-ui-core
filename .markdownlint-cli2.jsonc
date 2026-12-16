@@ -1,0 +1,11 @@
+{
+  "ignores": [
+    ".venv/**",
+    "venv/**",
+    "node_modules/**",
+    "staticfiles/**",
+    "media/**",
+    "dist/**",
+    "build/**"
+  ]
+}
