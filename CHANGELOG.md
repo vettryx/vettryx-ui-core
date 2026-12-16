@@ -5,6 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-12-16
+
+### Adicionado
+- Suporte multi-tenant nativo no `BrandTheme` via `resolve_brand_theme(request)` e configuração `VETTRYX_UI_THEME_RESOLVER` (aceita caminho pontilhado importável ou callable), integrado ao context processor `brand_theme`, `ThemeCSSView` e `ThemePaletteAPIView` (`/api/v1/theme/`).
+- Template tags utilitárias em `{% load vettryx_ui %}`: `vettryx_badge`, `vettryx_kpi`, `vettryx_field` e `vettryx_datatable`, com templates zero-inline em `vettryx_ui/components/`.
+- Componente completo de DataTable com controlador declarativo `datatable.js` (busca instantânea, filtros por coluna, ordenação clicável, reset e exportação CSV com BOM UTF-8 e delimitador `;`) e `VettryxDataTableMixin` para exportação server-side (`?export=csv`) e ordenação segura por whitelist (`allowed_ordering`).
+- Cache configurável no endpoint `/theme.css` via `VETTRYX_UI_THEME_CSS_MAX_AGE` (default `300`), com `ETag` SHA-256 determinístico, resposta `304 Not Modified` para `If-None-Match` e `Cache-Control` (`private` em multi-tenant e `public` em single-tenant).
+
 ## [0.1.1] - 2026-12-16
 
 ### Alterado

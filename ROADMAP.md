@@ -2,7 +2,13 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v0.1.1 — Higienização e Consolidação de Assets (Atual)
+## v0.2.0 — Componentes Avançados & Multi-Tenant (Atual)
+- [x] Suporte multi-tenant nativo no `BrandTheme` via resolvedor configurável (`VETTRYX_UI_THEME_RESOLVER`)
+- [x] Template tags utilitárias (`vettryx_badge`, `vettryx_kpi`, `vettryx_field`)
+- [x] Componente de DataTable com filtros declarativos e exportação CSV
+- [x] Cache configurável com ETag/Cache-Control no endpoint `/theme.css`
+
+## v0.1.1 — Higienização e Consolidação de Assets
 - [x] Remoção da pasta legada `src/` duplicada na raiz do repositório
 - [x] Incorporação de utilitários de reset, tipografia e acessibilidade em `vettryx_ui_core/static/vettryx_ui/css/tokens.css`
 - [x] Auditoria da raiz do pacote garantindo estrutura limpa voltada exclusivamente a `vettryx_ui_core/`
@@ -17,12 +23,6 @@ Plano de evolução do pacote oficial de UI, Design System e White-Label da **VE
 - [x] Shells base (`base.html`, `auth_base.html`), includes (`css_includes.html`, `js_includes.html`, `pagination.html`, `confirm_modal.html`) e tela `/settings/theme/` (`theme_settings.html`)
 - [x] Assets estáticos organizados: `tokens.css`, `layout.css`, `components.css`, `auth.css`, `theme-switcher.js`, `modals-and-toasts.js`, `theme-editor.js`, `input-masks.js`, `address-autocomplete.js` e `vettryx-logo.svg`
 - [x] Suíte de testes isolada em SQLite em memória com auditoria anti-inline automatizada
-
-## v0.2.0 — Componentes Avançados & Multi-Tenant
-- [ ] Suporte multi-tenant nativo no `BrandTheme` via resolvedor configurável (`VETTRYX_UI_THEME_RESOLVER`)
-- [ ] Template tags utilitárias (`vettryx_badge`, `vettryx_kpi`, `vettryx_field`)
-- [ ] Componente de DataTable com filtros declarativos e exportação CSV
-- [ ] Cache configurável com ETag/Cache-Control no endpoint `/theme.css`
 
 ## v0.3.0 — Acessibilidade, I18n e Storybook Django
 - [ ] Auditoria WCAG 2.2 AA automatizada nos presets oficiais
