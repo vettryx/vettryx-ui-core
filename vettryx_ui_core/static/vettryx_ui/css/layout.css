@@ -1,0 +1,251 @@
+/* ============================================================================
+ * VETTRYX UI Core — Layout (Sidebar Colapsável, Topbar, Grid e Responsividade)
+ * Arquivo: vettryx_ui_core/static/vettryx_ui/css/layout.css
+ * ============================================================================ */
+
+.vtx-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    min-height: 100vh;
+    transition: grid-template-columns var(--transition-normal);
+}
+
+.vtx-shell.is-sidebar-collapsed {
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+}
+
+/* Sidebar */
+.vtx-sidebar {
+    background-color: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 30;
+    overflow-x: hidden;
+}
+
+.vtx-sidebar-header {
+    height: var(--topbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 0.75rem;
+}
+
+.vtx-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--text-sidebar);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    min-width: 0;
+}
+
+.vtx-brand-link:hover {
+    text-decoration: none;
+    opacity: 0.92;
+}
+
+.vtx-brand-logo {
+    height: 30px;
+    width: auto;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.vtx-brand-logo-dark {
+    display: none;
+}
+
+[data-theme="dark"] .vtx-brand-logo-light {
+    display: none;
+}
+
+[data-theme="dark"] .vtx-brand-logo-dark {
+    display: block;
+}
+
+.vtx-brand-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vtx-shell.is-sidebar-collapsed .vtx-brand-name,
+.vtx-shell.is-sidebar-collapsed .vtx-nav-label,
+.vtx-shell.is-sidebar-collapsed .vtx-nav-badge,
+.vtx-shell.is-sidebar-collapsed .vtx-sidebar-footer-text {
+    display: none;
+}
+
+.vtx-sidebar-nav {
+    flex: 1;
+    padding: 0.875rem 0.625rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.vtx-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-md);
+    color: var(--text-sidebar);
+    opacity: 0.85;
+    font-size: 0.925rem;
+    font-weight: 500;
+    transition: background-color var(--transition-fast), opacity var(--transition-fast);
+    text-decoration: none;
+}
+
+.vtx-nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    opacity: 1;
+    text-decoration: none;
+}
+
+.vtx-nav-item.is-active {
+    background-color: rgba(255, 255, 255, 0.16);
+    opacity: 1;
+    font-weight: 600;
+}
+
+.vtx-nav-icon {
+    width: 1.25rem;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 0.875rem;
+}
+
+.vtx-nav-badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+    padding: 0.125rem 0.45rem;
+    border-radius: var(--radius-full);
+    background-color: var(--cor-accent);
+    color: var(--cor-accent-contrast);
+    font-weight: 700;
+}
+
+.vtx-sidebar-footer {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
+    opacity: 0.75;
+}
+
+/* Main Area + Topbar */
+.vtx-main-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.vtx-topbar {
+    height: var(--topbar-height);
+    background-color: var(--bg-header);
+    border-bottom: 1px solid var(--borda-suave);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    gap: 1rem;
+}
+
+.vtx-topbar-left,
+.vtx-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.vtx-page-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.vtx-content {
+    flex: 1;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+}
+
+/* Grid utilitário */
+.vtx-grid {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.vtx-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vtx-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vtx-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Sidebar Overlay Mobile */
+.vtx-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 25;
+}
+
+@media (max-width: 960px) {
+    .vtx-shell,
+    .vtx-shell.is-sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vtx-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: var(--sidebar-width);
+        transform: translateX(-100%);
+        transition: transform var(--transition-normal);
+    }
+
+    .vtx-shell.is-mobile-sidebar-open .vtx-sidebar {
+        transform: translateX(0);
+    }
+
+    .vtx-shell.is-mobile-sidebar-open .vtx-sidebar-backdrop {
+        display: block;
+    }
+
+    .vtx-grid-2,
+    .vtx-grid-3,
+    .vtx-grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vtx-content {
+        padding: 1rem;
+    }
+}

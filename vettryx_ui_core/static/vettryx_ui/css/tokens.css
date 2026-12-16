@@ -1,0 +1,143 @@
+/* ============================================================================
+ * VETTRYX UI Core — Design Tokens (Light & Dark)
+ * Arquivo: vettryx_ui_core/static/vettryx_ui/css/tokens.css
+ * ============================================================================ */
+
+:root {
+    /* 1. Paleta Base Oficial VETTRYX Tech */
+    --vtx-deep-blue: #023047;
+    --vtx-neon-green: #39E74F;
+    --vtx-ice-white: #F0F8FF;
+    --vtx-cyan: #00C2FF;
+    --vtx-slate: #64748B;
+    --vtx-red: #E53E3E;
+    --vtx-amber: #D69E2E;
+    --vtx-orange: #DD6B20;
+    --vtx-white: #FFFFFF;
+    --vtx-black: #121212;
+
+    /* 2. Variáveis Funcionais (White-Label --brand-* / --cli-* com fallback VETTRYX) */
+    --cor-brand-primary: var(--brand-primary, var(--cli-primary, var(--vtx-deep-blue)));
+    --cor-brand-primary-hover: var(--cli-primary-hover, #034565);
+    --cor-brand-primary-contrast: var(--cli-primary-contrast, var(--vtx-white));
+    --cor-brand-secondary: var(--brand-secondary, var(--cli-secondary, var(--vtx-cyan)));
+    --cor-brand-secondary-contrast: var(--cli-secondary-contrast, #0F172A);
+    --cor-accent: var(--brand-accent, var(--cli-accent, var(--vtx-neon-green)));
+    --cor-accent-contrast: var(--cli-accent-contrast, #0F172A);
+
+    /* 3. Estados Semânticos */
+    --cor-status-info: var(--cli-info, var(--vtx-cyan));
+    --cor-status-success: var(--cli-success, var(--vtx-neon-green));
+    --cor-status-warning: var(--cli-warning, var(--vtx-amber));
+    --cor-status-danger: var(--cli-danger, var(--vtx-red));
+    --cor-status-neutral: var(--cli-neutral, var(--vtx-slate));
+
+    /* 4. Superfícies, Texto e Bordas (Tema Claro Padrão) */
+    --bg-body: var(--cli-bg-body, #F0F1F4);
+    --bg-card: var(--cli-bg-card, var(--vtx-white));
+    --bg-header: var(--cli-bg-header, var(--vtx-white));
+    --bg-sidebar: var(--cli-bg-sidebar, var(--vtx-deep-blue));
+    --bg-subtle: var(--cli-neutral-50, #F8FAFC);
+    --bg-input: var(--vtx-white);
+
+    --text-primary: var(--cli-text-main, #01283B);
+    --text-secondary: var(--cli-text-muted, #4A5667);
+    --text-sidebar: var(--cli-sidebar-text, var(--vtx-white));
+    --text-inverse: var(--vtx-white);
+
+    --borda-suave: var(--cli-border-soft, #CBD5E1);
+    --sombra-card: 0 4px 12px -2px rgba(2, 48, 71, 0.08), 0 2px 4px -2px rgba(2, 48, 71, 0.05);
+    --sombra-modal: 0 20px 40px -12px rgba(2, 48, 71, 0.28);
+
+    /* 5. Tipografia, Espaçamento e Raios */
+    --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-full: 9999px;
+
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 72px;
+    --topbar-height: 64px;
+
+    --transition-fast: 150ms ease;
+    --transition-normal: 220ms ease;
+}
+
+/* ============================================================================
+ * Overrides do Tema Escuro ([data-theme="dark"])
+ * ============================================================================ */
+[data-theme="dark"] {
+    --cor-brand-primary: var(--cli-dark-primary, var(--vtx-cyan));
+    --cor-brand-primary-hover: var(--cli-secondary-400, #32CEFF);
+    --cor-brand-primary-contrast: var(--cli-dark-primary-contrast, #0F172A);
+    --cor-brand-secondary: var(--cli-dark-secondary, #38B9F9);
+    --cor-accent: var(--cli-dark-accent, var(--vtx-neon-green));
+
+    --bg-body: var(--cli-dark-bg-body, #0A1014);
+    --bg-card: var(--cli-dark-bg-card, #15202B);
+    --bg-header: var(--cli-dark-bg-header, #15202B);
+    --bg-sidebar: var(--cli-dark-bg-sidebar, #111A22);
+    --bg-subtle: #1C2938;
+    --bg-input: #0F1821;
+
+    --text-primary: var(--cli-dark-text-main, #E4E7EB);
+    --text-secondary: var(--cli-dark-text-muted, #A0AEC0);
+    --text-sidebar: var(--cli-dark-sidebar-text, #E4E7EB);
+
+    --borda-suave: var(--cli-dark-border-soft, #2C3E50);
+    --sombra-card: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+    --sombra-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Reset Base */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--cor-brand-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.vtx-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.vtx-hidden {
+    display: none;
+}

@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% if brand_theme.name %}{{ brand_theme.name }}{% else %}{{ ui_app_title|default:'VETTRYX Tech' }}{% endif %}{% endblock %}</title>
+    {% if brand_theme.favicon %}
+        <link rel="icon" href="{{ brand_theme.favicon.url }}">
+    {% endif %}
+    {% include "vettryx_ui/css_includes.html" %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="vtx-shell" data-vtx-shell>
+        <aside class="vtx-sidebar" aria-label="Menu principal">
+            <div class="vtx-sidebar-header">
+                {% block sidebar_brand %}
+                    <a href="{% block brand_url %}/{% endblock %}" class="vtx-brand-link">
+                        {% if brand_theme.logo_light or brand_theme.logo_dark %}
+                            {% if brand_theme.logo_light %}
+                                <img src="{{ brand_theme.logo_light.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-light">
+                            {% elif brand_theme.logo_dark %}
+                                <img src="{{ brand_theme.logo_dark.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-light">
+                            {% endif %}
+                            {% if brand_theme.logo_dark %}
+                                <img src="{{ brand_theme.logo_dark.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-dark">
+                            {% elif brand_theme.logo_light %}
+                                <img src="{{ brand_theme.logo_light.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-dark">
+                            {% endif %}
+                        {% else %}
+                            <img src="{% static 'vettryx_ui/img/vettryx-logo.svg' %}" alt="{{ brand_theme.name|default:'VETTRYX Tech' }}" class="vtx-brand-logo">
+                            <span class="vtx-brand-name">{{ brand_theme.name|default:"VETTRYX Tech" }}</span>
+                        {% endif %}
+                    </a>
+                {% endblock %}
+            </div>
+
+            <nav class="vtx-sidebar-nav">
+                {% block sidebar_nav %}
+                    {% for item in ui_navigation %}
+                        <a href="{{ item.url }}" class="vtx-nav-item{% if item.active %} is-active{% endif %}">
+                            <span class="vtx-nav-icon" aria-hidden="true">&bull;</span>
+                            <span class="vtx-nav-label">{{ item.label }}</span>
+                            {% if item.badge %}
+                                <span class="vtx-nav-badge">{{ item.badge }}</span>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                {% endblock %}
+            </nav>
+
+            <div class="vtx-sidebar-footer">
+                {% block sidebar_footer %}
+                    <span class="vtx-sidebar-footer-text">{{ brand_theme.tagline|default:"VETTRYX UI Core" }}</span>
+                {% endblock %}
+            </div>
+        </aside>
+
+        <div class="vtx-sidebar-backdrop" data-sidebar-backdrop></div>
+
+        <div class="vtx-main-column">
+            <header class="vtx-topbar">
+                <div class="vtx-topbar-left">
+                    <button type="button" class="vtx-btn vtx-btn-ghost vtx-btn-icon" data-sidebar-toggle aria-label="Alternar menu lateral">
+                        &#9776;
+                    </button>
+                    <h1 class="vtx-page-title">{% block page_title %}{{ brand_theme.name|default:"Painel" }}{% endblock %}</h1>
+                </div>
+                <div class="vtx-topbar-right">
+                    {% block topbar_actions %}{% endblock %}
+                    <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-theme-toggle aria-label="Alternar tema">
+                        <span data-theme-toggle-label>Escuro</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="vtx-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <div class="vtx-toast-container" data-vtx-toast-container aria-live="polite">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="vtx-toast is-{{ message.level_tag|default:'info' }}" role="status" data-autohide="5000">
+                    <span>{{ message }}</span>
+                    <button type="button" class="vtx-toast-close" aria-label="Fechar notificação">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% include "vettryx_ui/includes/confirm_modal.html" %}
+    {% block modals %}{% endblock %}
+
+    {% include "vettryx_ui/js_includes.html" %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

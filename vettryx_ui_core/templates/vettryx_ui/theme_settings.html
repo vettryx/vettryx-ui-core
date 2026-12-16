@@ -1,0 +1,188 @@
+{% extends "vettryx_ui/base.html" %}
+
+{% block title %}Personalização de Tema — {{ brand_theme.name }}{% endblock %}
+{% block page_title %}Personalização White-Label{% endblock %}
+
+{% block content %}
+<div
+    data-vtx-theme-editor
+    data-palette-api-url="{% url 'vettryx_ui:theme_palette_api' %}"
+    data-asset-delete-api-url="{% url 'vettryx_ui:theme_asset_delete_json' %}"
+>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ form.palette_json }}
+
+        <section class="vtx-card">
+            <div class="vtx-card-header">
+                <div>
+                    <h2 class="vtx-card-title">Identidade da Marca</h2>
+                    <p class="vtx-card-subtitle">Defina o nome exibido, subtítulo e modo visual inicial.</p>
+                </div>
+            </div>
+            <div class="vtx-card-body">
+                <div class="vtx-grid vtx-grid-3">
+                    <div class="vtx-form-group">
+                        <label class="vtx-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% for err in form.name.errors %}
+                            <span class="vtx-error-text">{{ err }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="vtx-form-group">
+                        <label class="vtx-label" for="{{ form.tagline.id_for_label }}">{{ form.tagline.label }}</label>
+                        {{ form.tagline }}
+                        {% for err in form.tagline.errors %}
+                            <span class="vtx-error-text">{{ err }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="vtx-form-group">
+                        <label class="vtx-label" for="{{ form.default_mode.id_for_label }}">{{ form.default_mode.label }}</label>
+                        {{ form.default_mode }}
+                        {% for err in form.default_mode.errors %}
+                            <span class="vtx-error-text">{{ err }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="vtx-card">
+            <div class="vtx-card-header">
+                <div>
+                    <h2 class="vtx-card-title">Paleta de Cores &amp; Matriz Tonal estilo Office</h2>
+                    <p class="vtx-card-subtitle">Configure de 1 a 20 cores base. As 5 variações tonais de cada cor são geradas automaticamente.</p>
+                </div>
+                <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-palette-add-color>+ Adicionar cor</button>
+            </div>
+            <div class="vtx-card-body">
+                <div class="vtx-preset-bar" role="group" aria-label="Presets de paleta">
+                    {% for preset in preset_list %}
+                        <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-preset-key="{{ preset.key }}">
+                            {{ preset.label }}
+                        </button>
+                    {% endfor %}
+                </div>
+
+                {% for err in form.palette_json.errors %}
+                    <p class="vtx-error-text">{{ err }}</p>
+                {% endfor %}
+
+                <div class="vtx-palette-inputs" data-palette-inputs>
+                    {% for col in office_matrix %}
+                        <div class="vtx-color-field" data-palette-item>
+                            <input
+                                type="color"
+                                class="vtx-color-input"
+                                value="{{ col.base }}"
+                                data-palette-color-input
+                                aria-label="Cor {{ col.index }} ({{ col.label }})"
+                            >
+                            <div class="vtx-color-meta">
+                                <span class="vtx-label">{{ col.label }}</span>
+                                <span class="vtx-color-hex" data-palette-hex-label>{{ col.base }}</span>
+                            </div>
+                            <button
+                                type="button"
+                                class="vtx-btn vtx-btn-ghost vtx-btn-icon"
+                                data-palette-remove-color
+                                aria-label="Remover cor {{ col.index }}"
+                            >&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="vtx-card-body">
+                <div class="vtx-office-matrix" data-vtx-office-matrix>
+                    {% for col in office_matrix %}
+                        <div class="vtx-office-column">
+                            <div class="vtx-office-col-title">{{ col.label }}</div>
+                            <button
+                                type="button"
+                                class="vtx-office-swatch {{ col.bg_class }}"
+                                data-swatch-hex="{{ col.base }}"
+                                title="{{ col.label }} — Base ({{ col.base }})"
+                            >{{ col.base }}</button>
+                            {% for var in col.variations %}
+                                <button
+                                    type="button"
+                                    class="vtx-office-swatch {{ var.bg_class }}"
+                                    data-swatch-hex="{{ var.hex }}"
+                                    title="{{ col.label }} — {{ var.label }} ({{ var.hex }})"
+                                >{{ var.hex }}</button>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="vtx-card">
+            <div class="vtx-card-header">
+                <div>
+                    <h2 class="vtx-card-title">Logotipos e Favicon</h2>
+                    <p class="vtx-card-subtitle">Envie imagens otimizadas (SVG/PNG). A remoção ocorre instantaneamente via confirmação modal.</p>
+                </div>
+            </div>
+            <div class="vtx-card-body">
+                <div class="vtx-asset-grid">
+                    {% for asset in asset_items %}
+                        <div class="vtx-asset-card" data-asset-card="{{ asset.field_name }}">
+                            <div class="vtx-actions-row">
+                                <label class="vtx-label" for="{{ asset.form_field.id_for_label }}">{{ asset.label }}</label>
+                                {% if asset.file %}
+                                    <button
+                                        type="button"
+                                        class="vtx-btn vtx-btn-danger vtx-btn-sm"
+                                        data-asset-delete-field="{{ asset.field_name }}"
+                                        data-asset-label="{{ asset.label }}"
+                                    >Remover</button>
+                                {% endif %}
+                            </div>
+
+                            <div class="vtx-asset-preview" data-asset-preview>
+                                {% if asset.file %}
+                                    <img src="{{ asset.file.url }}" alt="{{ asset.label }}">
+                                {% else %}
+                                    <span class="vtx-asset-empty">Nenhum arquivo configurado</span>
+                                {% endif %}
+                            </div>
+
+                            {{ asset.form_field }}
+                            {% for err in asset.form_field.errors %}
+                                <span class="vtx-error-text">{{ err }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="vtx-card-footer">
+                <button type="submit" class="vtx-btn vtx-btn-primary">Salvar Tema</button>
+            </div>
+        </section>
+    </form>
+
+    <section class="vtx-card">
+        <div class="vtx-card-body">
+            <div class="vtx-actions-row">
+                <div>
+                    <h3 class="vtx-card-title">Restaurar Padrão VETTRYX Tech</h3>
+                    <p class="vtx-card-subtitle">Reverte todas as cores e o modo padrão para os tokens oficiais da VETTRYX Tech.</p>
+                </div>
+                <form
+                    method="post"
+                    action="{% url 'vettryx_ui:theme_reset' %}"
+                    data-confirm="Deseja restaurar a paleta de cores e o modo padrão para os valores oficiais da VETTRYX Tech?"
+                    data-confirm-title="Restaurar tema padrão"
+                    data-confirm-label="Restaurar"
+                >
+                    {% csrf_token %}
+                    <button type="submit" class="vtx-btn vtx-btn-danger">Restaurar Padrões</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

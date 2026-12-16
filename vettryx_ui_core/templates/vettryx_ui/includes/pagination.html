@@ -1,0 +1,33 @@
+{% if page_obj and page_obj.has_other_pages %}
+<nav class="vtx-pagination" aria-label="Paginação">
+    <span class="vtx-help-text">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        ({{ page_obj.paginator.count }} registros)
+    </span>
+    <ul class="vtx-pagination-list">
+        <li>
+            {% if page_obj.has_previous %}
+                <a class="vtx-page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" aria-label="Página anterior">&laquo;</a>
+            {% else %}
+                <span class="vtx-page-link is-disabled" aria-disabled="true">&laquo;</span>
+            {% endif %}
+        </li>
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li><span class="vtx-page-link is-active" aria-current="page">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li><a class="vtx-page-link" href="?page={{ num }}{% if query_string %}&amp;{{ query_string }}{% endif %}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        <li>
+            {% if page_obj.has_next %}
+                <a class="vtx-page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&amp;{{ query_string }}{% endif %}" aria-label="Próxima página">&raquo;</a>
+            {% else %}
+                <span class="vtx-page-link is-disabled" aria-disabled="true">&raquo;</span>
+            {% endif %}
+        </li>
+    </ul>
+</nav>
+{% endif %}

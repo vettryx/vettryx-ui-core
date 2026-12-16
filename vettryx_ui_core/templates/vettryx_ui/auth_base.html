@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Acesso — {% if brand_theme.name %}{{ brand_theme.name }}{% else %}{{ ui_app_title|default:'VETTRYX Tech' }}{% endif %}{% endblock %}</title>
+    {% if brand_theme.favicon %}
+        <link rel="icon" href="{{ brand_theme.favicon.url }}">
+    {% endif %}
+    {% include "vettryx_ui/css_includes.html" %}
+    <link rel="stylesheet" href="{% static 'vettryx_ui/css/auth.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="vtx-auth-body">
+    <div class="vtx-auth-toolbar">
+        <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-theme-toggle aria-label="Alternar tema">
+            <span data-theme-toggle-label>Escuro</span>
+        </button>
+    </div>
+
+    <main class="vtx-auth-wrapper">
+        <section class="vtx-auth-card">
+            <div class="vtx-auth-brand">
+                {% if brand_theme.logo_light or brand_theme.logo_dark %}
+                    {% if brand_theme.logo_light %}
+                        <img src="{{ brand_theme.logo_light.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo-light">
+                    {% elif brand_theme.logo_dark %}
+                        <img src="{{ brand_theme.logo_dark.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo-light">
+                    {% endif %}
+                    {% if brand_theme.logo_dark %}
+                        <img src="{{ brand_theme.logo_dark.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo-dark">
+                    {% elif brand_theme.logo_light %}
+                        <img src="{{ brand_theme.logo_light.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo-dark">
+                    {% endif %}
+                {% else %}
+                    <img src="{% static 'vettryx_ui/img/vettryx-logo.svg' %}" alt="{{ brand_theme.name|default:'VETTRYX Tech' }}">
+                    <h1 class="vtx-auth-title">{% block auth_title %}{{ brand_theme.name|default:"VETTRYX Tech" }}{% endblock %}</h1>
+                {% endif %}
+                {% block auth_subtitle %}
+                    {% if brand_theme.tagline %}
+                        <p class="vtx-auth-subtitle">{{ brand_theme.tagline }}</p>
+                    {% endif %}
+                {% endblock %}
+            </div>
+
+            {% block auth_content %}{% endblock %}
+        </section>
+
+        <footer class="vtx-auth-footer">
+            {% block auth_footer %}
+                <span>&copy; {{ brand_theme.name|default:"VETTRYX Tech" }}</span>
+            {% endblock %}
+        </footer>
+    </main>
+
+    <div class="vtx-toast-container" data-vtx-toast-container aria-live="polite">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="vtx-toast is-{{ message.level_tag|default:'info' }}" role="status" data-autohide="5000">
+                    <span>{{ message }}</span>
+                    <button type="button" class="vtx-toast-close" aria-label="Fechar notificação">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% include "vettryx_ui/includes/confirm_modal.html" %}
+    {% include "vettryx_ui/js_includes.html" %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

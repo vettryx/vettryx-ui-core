@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none" role="img" aria-label="VETTRYX Tech">
+  <rect x="2" y="4" width="40" height="40" rx="10" fill="#023047" />
+  <path d="M12 15L22 33L32 15" stroke="#39E74F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="22" cy="14" r="2.5" fill="#00C2FF" />
+  <text x="54" y="29" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#023047" letter-spacing="1">VETTRYX</text>
+  <text x="55" y="42" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#00C2FF" letter-spacing="2.5">TECH</text>
+</svg>
