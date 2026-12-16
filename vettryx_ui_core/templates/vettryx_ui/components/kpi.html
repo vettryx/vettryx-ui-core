@@ -1,0 +1,12 @@
+<article class="vx-kpi">
+    <div class="vx-kpi-header">
+        <span class="vx-kpi-title">{{ title }}</span>
+        {% if trend %}
+            <span class="vx-badge vx-badge--{{ trend_variant }}">{{ trend }}</span>
+        {% endif %}
+    </div>
+    <div class="vx-kpi-value">{{ value }}</div>
+    {% if subtitle %}
+        <p class="vx-kpi-subtitle">{{ subtitle }}</p>
+    {% endif %}
+</article>

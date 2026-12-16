@@ -1,0 +1,95 @@
+<section
+    id="{{ table_id }}"
+    class="vx-datatable"
+    data-datatable
+    data-datatable-csv-filename="{{ csv_filename }}"
+>
+    {% if searchable or column_filters or exportable %}
+        <div class="vx-datatable-toolbar">
+            <div class="vx-datatable-controls">
+                {% if searchable %}
+                    <input
+                        type="search"
+                        class="vtx-input vx-datatable-search"
+                        placeholder="Buscar na tabela..."
+                        aria-label="Buscar registros"
+                        data-datatable-search
+                    >
+                {% endif %}
+
+                {% for flt in column_filters %}
+                    <select
+                        class="vtx-select vx-datatable-filter"
+                        aria-label="Filtrar por {{ flt.label }}"
+                        data-datatable-filter="{{ flt.column_index }}"
+                    >
+                        <option value="">{{ flt.label }}: Todos</option>
+                        {% for opt in flt.options %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                {% endfor %}
+
+                {% if searchable or column_filters %}
+                    <button
+                        type="button"
+                        class="vtx-btn vtx-btn-secondary vtx-btn-sm"
+                        data-datatable-reset
+                    >Limpar filtros</button>
+                {% endif %}
+            </div>
+
+            <div class="vx-datatable-meta">
+                <span class="vx-datatable-count" data-datatable-count>
+                    {{ total_rows }} registro{{ total_rows|pluralize }}
+                </span>
+                {% if exportable %}
+                    <button
+                        type="button"
+                        class="vtx-btn vtx-btn-secondary vtx-btn-sm"
+                        data-datatable-export="csv"
+                    >Exportar CSV</button>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="vtx-table-wrapper">
+        <table class="vtx-table vx-datatable-table" data-datatable-table>
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                        <th scope="col">
+                            {% if col.sortable %}
+                                <button
+                                    type="button"
+                                    class="vx-datatable-sort-btn"
+                                    data-datatable-sort="{{ col.index }}"
+                                    aria-sort="none"
+                                >
+                                    <span>{{ col.label }}</span>
+                                    <span class="vx-datatable-sort-indicator" aria-hidden="true">&#8597;</span>
+                                </button>
+                            {% else %}
+                                <span>{{ col.label }}</span>
+                            {% endif %}
+                        </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody data-datatable-body>
+                {% for row in rows %}
+                    <tr data-datatable-row>
+                        {% for cell in row %}
+                            <td data-col-key="{{ cell.key }}">{{ cell.value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vx-datatable-empty{% if total_rows > 0 %} vtx-hidden{% endif %}" data-datatable-empty>
+        {{ empty_message }}
+    </div>
+</section>

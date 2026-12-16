@@ -1,0 +1,174 @@
+"""Template tags utilitárias do vettryx_ui_core ({% load vettryx_ui %})."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django import template
+
+register = template.Library()
+
+VARIANT_ALIASES: dict[str, str] = {
+    "ok": "ok",
+    "success": "ok",
+    "warn": "warn",
+    "warning": "warn",
+    "danger": "danger",
+    "error": "danger",
+    "info": "info",
+    "neutral": "neutral",
+}
+
+
+def _normalize_variant(variant: str | None) -> str:
+    if not variant:
+        return "neutral"
+    return VARIANT_ALIASES.get(str(variant).strip().lower(), "neutral")
+
+
+@register.inclusion_tag("vettryx_ui/components/badge.html")
+def vettryx_badge(label: Any, variant: str = "neutral") -> dict[str, Any]:
+    """Renderiza badge semântico (<span class='vx-badge vx-badge--...'>)."""
+    return {
+        "label": label,
+        "variant": _normalize_variant(variant),
+    }
+
+
+@register.inclusion_tag("vettryx_ui/components/kpi.html")
+def vettryx_kpi(
+    title: str,
+    value: Any,
+    subtitle: str = "",
+    trend: str = "",
+    trend_variant: str = "neutral",
+) -> dict[str, Any]:
+    """Renderiza card padronizado de KPI com título, valor, subtítulo e tendência."""
+    return {
+        "title": title,
+        "value": value,
+        "subtitle": subtitle,
+        "trend": trend,
+        "trend_variant": _normalize_variant(trend_variant),
+    }
+
+
+@register.inclusion_tag("vettryx_ui/components/field.html")
+def vettryx_field(
+    bound_field: Any,
+    help_text: str = "",
+    show_label: bool = True,
+) -> dict[str, Any]:
+    """Renderiza campo de formulário Django acessível sem atributos inline."""
+    resolved_help = help_text if help_text else getattr(bound_field, "help_text", "")
+    field_obj = getattr(bound_field, "field", None)
+    is_required = bool(getattr(field_obj, "required", False))
+    return {
+        "field": bound_field,
+        "help_text": resolved_help,
+        "show_label": bool(show_label),
+        "is_required": is_required,
+    }
+
+
+def _normalize_columns(columns: list[Any]) -> list[dict[str, Any]]:
+    normalized: list[dict[str, Any]] = []
+    for idx, col in enumerate(columns or []):
+        if isinstance(col, dict):
+            key = str(col.get("key", idx))
+            label = str(col.get("label", key.title()))
+            normalized.append(
+                {
+                    "index": idx,
+                    "key": key,
+                    "label": label,
+                    "sortable": bool(col.get("sortable", True)),
+                    "filterable": bool(col.get("filterable", False)),
+                }
+            )
+        else:
+            label = str(col)
+            normalized.append(
+                {
+                    "index": idx,
+                    "key": str(idx),
+                    "label": label,
+                    "sortable": True,
+                    "filterable": False,
+                }
+            )
+    return normalized
+
+
+def _normalize_rows(
+    rows: list[Any],
+    columns: list[dict[str, Any]],
+) -> list[list[dict[str, Any]]]:
+    normalized_rows: list[list[dict[str, Any]]] = []
+    for row in rows or []:
+        cells: list[dict[str, Any]] = []
+        if isinstance(row, dict):
+            for col in columns:
+                val = row.get(col["key"], "")
+                cells.append({"key": col["key"], "value": "" if val is None else val})
+        elif isinstance(row, (list, tuple)):
+            for col in columns:
+                idx = col["index"]
+                val = row[idx] if idx < len(row) else ""
+                cells.append({"key": col["key"], "value": "" if val is None else val})
+        else:
+            for col in columns:
+                val = getattr(row, col["key"], "")
+                if callable(val):
+                    val = val()
+                cells.append({"key": col["key"], "value": "" if val is None else val})
+        normalized_rows.append(cells)
+    return normalized_rows
+
+
+@register.inclusion_tag("vettryx_ui/components/datatable.html")
+def vettryx_datatable(
+    table_id: str,
+    columns: list[Any],
+    rows: list[Any],
+    empty_message: str = "Nenhum registro encontrado.",
+    searchable: bool = True,
+    exportable: bool = True,
+    csv_filename: str = "dados.csv",
+    filters: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Renderiza DataTable declarativa com busca, filtros, ordenação e exportação CSV."""
+    norm_columns = _normalize_columns(columns)
+    norm_rows = _normalize_rows(rows, norm_columns)
+
+    column_filters: list[dict[str, Any]] = []
+    if filters:
+        column_filters = list(filters)
+    else:
+        for col in norm_columns:
+            if not col["filterable"]:
+                continue
+            col_idx = col["index"]
+            distinct_vals = sorted(
+                {str(row[col_idx]["value"]).strip() for row in norm_rows if row[col_idx]["value"]}
+            )
+            column_filters.append(
+                {
+                    "column_index": col_idx,
+                    "key": col["key"],
+                    "label": col["label"],
+                    "options": distinct_vals,
+                }
+            )
+
+    return {
+        "table_id": table_id,
+        "columns": norm_columns,
+        "rows": norm_rows,
+        "total_rows": len(norm_rows),
+        "empty_message": empty_message,
+        "searchable": bool(searchable),
+        "exportable": bool(exportable),
+        "csv_filename": csv_filename,
+        "column_filters": column_filters,
+    }

@@ -557,3 +557,245 @@
     gap: 0.75rem;
     flex-wrap: wrap;
 }
+
+/* ============================================================================
+ * Componentes v0.2.0 — Badges Semânticos (.vx-badge), KPI (.vx-kpi),
+ * Field (.vx-field) e DataTable (.vx-datatable)
+ * ============================================================================ */
+
+/* Badges Semânticos (.vx-badge) */
+.vx-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: var(--radius-full);
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.vx-badge--ok {
+    background-color: rgba(57, 231, 79, 0.16);
+    color: #0F7F1D;
+}
+
+.vx-badge--warn {
+    background-color: rgba(214, 158, 46, 0.18);
+    color: #956D1D;
+}
+
+.vx-badge--danger {
+    background-color: rgba(229, 62, 62, 0.16);
+    color: #9D1515;
+}
+
+.vx-badge--info {
+    background-color: rgba(0, 194, 255, 0.16);
+    color: #006C8E;
+}
+
+.vx-badge--neutral {
+    background-color: rgba(100, 116, 139, 0.16);
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .vx-badge--ok {
+    color: #76EE85;
+}
+
+[data-theme="dark"] .vx-badge--warn {
+    color: #F6EBD4;
+}
+
+[data-theme="dark"] .vx-badge--danger {
+    color: #F8D2D2;
+}
+
+[data-theme="dark"] .vx-badge--info {
+    color: #65DAFF;
+}
+
+/* KPI Card (.vx-kpi) */
+.vx-kpi {
+    background-color: var(--bg-card);
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--sombra-card);
+    padding: 1.125rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.vx-kpi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.vx-kpi-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+}
+
+.vx-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-primary);
+}
+
+.vx-kpi-subtitle {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+/* Form Field (.vx-field) */
+.vx-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.vx-field-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.vx-field-required {
+    color: var(--cor-status-danger);
+    font-weight: 700;
+}
+
+.vx-field--invalid .vtx-input,
+.vx-field--invalid .vtx-select,
+.vx-field--invalid .vtx-textarea,
+.vx-field--invalid input,
+.vx-field--invalid select,
+.vx-field--invalid textarea {
+    border-color: var(--cor-status-danger);
+}
+
+.vx-field-errors {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.vx-field-error {
+    font-size: 0.8rem;
+    color: var(--cor-status-danger);
+    font-weight: 500;
+}
+
+.vx-field-help {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+/* DataTable (.vx-datatable) */
+.vx-datatable {
+    background-color: var(--bg-card);
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--sombra-card);
+    overflow: hidden;
+}
+
+.vx-datatable-toolbar {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--borda-suave);
+    background-color: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.vx-datatable-controls,
+.vx-datatable-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.vx-datatable-search {
+    min-width: 220px;
+    width: auto;
+}
+
+.vx-datatable-filter {
+    min-width: 160px;
+    width: auto;
+}
+
+.vx-datatable-count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.vx-datatable-sort-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.vx-datatable-sort-btn:hover {
+    color: var(--cor-brand-primary);
+}
+
+.vx-datatable-sort-indicator {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.vx-datatable-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+    .vx-datatable-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .vx-datatable-search,
+    .vx-datatable-filter {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .vx-datatable-meta {
+        justify-content: space-between;
+    }
+}
