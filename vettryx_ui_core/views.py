@@ -1,0 +1,219 @@
+"""Views do pacote vettryx_ui_core (CSS dinâmico, API de paleta e editor de tema)."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
+from django.views import View
+
+from vettryx_ui_core.color_engine import (
+    PRESET_PALETTES,
+    build_theme_tokens,
+    sanitize_palette,
+)
+from vettryx_ui_core.forms import BrandThemeForm
+from vettryx_ui_core.models import BrandTheme
+
+
+class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Restringe acesso de edição de tema a usuários staff/superusuários."""
+
+    def test_func(self) -> bool:
+        user = self.request.user
+        return bool(user.is_authenticated and (user.is_staff or user.is_superuser))
+
+
+class ThemeCSSView(View):
+    """Serve o arquivo CSS dinâmico /theme.css com variáveis e classes .bg-brand-c*."""
+
+    http_method_names = ["get", "head"]
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        theme = BrandTheme.get_active()
+        css_content = theme.to_css()
+        response = HttpResponse(css_content, content_type="text/css; charset=utf-8")
+        response["Cache-Control"] = "no-cache"
+        return response
+
+
+class ThemePaletteAPIView(View):
+    """API JSON para consulta da paleta ativa, presets e pré-visualização da matriz Office."""
+
+    http_method_names = ["get", "post"]
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
+        theme = BrandTheme.get_active()
+        tokens = theme.get_tokens()
+        return JsonResponse(
+            {
+                "name": theme.name,
+                "tagline": theme.tagline,
+                "default_mode": theme.default_mode,
+                "palette": tokens["colors"],
+                "semantic": tokens["semantic"],
+                "matrix": tokens["matrix"],
+                "presets": PRESET_PALETTES,
+                "assets": {
+                    "logo_light": theme.logo_light.url if theme.logo_light else None,
+                    "logo_dark": theme.logo_dark.url if theme.logo_dark else None,
+                    "favicon": theme.favicon.url if theme.favicon else None,
+                },
+            }
+        )
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
+        user = request.user
+        if not (user.is_authenticated and (user.is_staff or user.is_superuser)):
+            return JsonResponse({"ok": False, "error": "Permissão negada."}, status=403)
+        try:
+            payload = json.loads(request.body.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({"ok": False, "error": "Payload JSON inválido."}, status=400)
+
+        raw_palette = payload.get("palette") if isinstance(payload, dict) else None
+        if not isinstance(raw_palette, (list, dict)):
+            return JsonResponse(
+                {"ok": False, "error": "Informe 'palette' como lista de cores hexadecimais."},
+                status=400,
+            )
+
+        clean_palette = sanitize_palette(raw_palette)
+        tokens = build_theme_tokens(clean_palette)
+        return JsonResponse(
+            {
+                "ok": True,
+                "palette": tokens["colors"],
+                "semantic": tokens["semantic"],
+                "matrix": tokens["matrix"],
+            }
+        )
+
+
+class BrandThemeUpdateView(StaffRequiredMixin, View):
+    """Tela /settings/theme/ estilo Office para personalização White-Label."""
+
+    template_name = "vettryx_ui/theme_settings.html"
+    success_url = reverse_lazy("vettryx_ui:theme_settings")
+
+    def _build_context(self, form: BrandThemeForm, theme: BrandTheme) -> dict[str, Any]:
+        tokens = theme.get_tokens()
+        return {
+            "form": form,
+            "theme": theme,
+            "office_matrix": tokens["matrix"],
+            "preset_list": [
+                {"key": key, "label": data["label"]}
+                for key, data in PRESET_PALETTES.items()
+            ],
+            "asset_items": [
+                {
+                    "field_name": "logo_light",
+                    "label": "Logo (Tema Claro)",
+                    "file": theme.logo_light,
+                    "form_field": form["logo_light"],
+                },
+                {
+                    "field_name": "logo_dark",
+                    "label": "Logo (Tema Escuro)",
+                    "file": theme.logo_dark,
+                    "form_field": form["logo_dark"],
+                },
+                {
+                    "field_name": "favicon",
+                    "label": "Favicon",
+                    "file": theme.favicon,
+                    "form_field": form["favicon"],
+                },
+            ],
+        }
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        theme = BrandTheme.get_active()
+        form = BrandThemeForm(instance=theme)
+        return render(request, self.template_name, self._build_context(form, theme))
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        theme = BrandTheme.get_active()
+        form = BrandThemeForm(request.POST, request.FILES, instance=theme)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Tema de marca atualizado com sucesso.")
+            return redirect(self.success_url)
+        messages.error(request, "Verifique os campos destacados antes de salvar o tema.")
+        return render(request, self.template_name, self._build_context(form, theme), status=400)
+
+
+class BrandThemeResetView(StaffRequiredMixin, View):
+    """Restaura a paleta e o modo padrão do tema ativo para os padrões VETTRYX."""
+
+    http_method_names = ["post"]
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        theme = BrandTheme.get_active()
+        theme.reset_to_defaults(save=True)
+        if "application/json" in request.headers.get("Accept", ""):
+            return JsonResponse(
+                {
+                    "ok": True,
+                    "message": "Tema restaurado para o padrão VETTRYX Tech.",
+                    "palette": theme.get_palette(),
+                    "matrix": theme.get_office_matrix(),
+                }
+            )
+        messages.success(request, "Tema restaurado para o padrão VETTRYX Tech.")
+        return redirect("vettryx_ui:theme_settings")
+
+
+class BrandThemeAssetDeleteAPIView(StaffRequiredMixin, View):
+    """Remove logo_light, logo_dark ou favicon via POST JSON protegido por staff e CSRF."""
+
+    http_method_names = ["post", "delete"]
+
+    def _extract_asset_field(self, request: HttpRequest, asset_field: str | None) -> str | None:
+        if asset_field:
+            return asset_field
+        try:
+            payload = json.loads(request.body.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError):
+            return None
+        if isinstance(payload, dict):
+            return payload.get("field") or payload.get("asset")
+        return None
+
+    def _delete_asset(self, request: HttpRequest, asset_field: str | None = None) -> JsonResponse:
+        field_name = self._extract_asset_field(request, asset_field)
+        if not field_name or field_name not in BrandTheme.ALLOWED_ASSET_FIELDS:
+            return JsonResponse(
+                {"ok": False, "error": f"Asset inválido: '{field_name}'."},
+                status=400,
+            )
+        theme = BrandTheme.get_active()
+        removed = theme.clear_asset(field_name, save=True)
+        return JsonResponse(
+            {
+                "ok": True,
+                "field": field_name,
+                "removed": removed,
+                "message": (
+                    "Asset removido com sucesso."
+                    if removed
+                    else "Nenhum arquivo estava associado a este campo."
+                ),
+            }
+        )
+
+    def post(
+        self, request: HttpRequest, asset_field: str | None = None, *args: Any, **kwargs: Any
+    ) -> JsonResponse:
+        return self._delete_asset(request, asset_field)
+
+    def delete(
+        self, request: HttpRequest, asset_field: str | None = None, *args: Any, **kwargs: Any
+    ) -> JsonResponse:
+        return self._delete_asset(request, asset_field)

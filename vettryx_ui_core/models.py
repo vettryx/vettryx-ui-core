@@ -1,0 +1,202 @@
+"""Modelos White-Label do pacote vettryx_ui_core."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django.core.exceptions import ValidationError
+from django.db import OperationalError, ProgrammingError, models
+
+from vettryx_ui_core.color_engine import (
+    DEFAULT_VETTRYX_PALETTE,
+    MAX_PALETTE_COLORS,
+    MIN_PALETTE_COLORS,
+    build_theme_tokens,
+    is_valid_hex,
+    normalize_hex,
+    render_theme_css,
+    sanitize_palette,
+)
+
+
+def default_palette_list() -> list[str]:
+    """Callable serializável para o default do JSONField de paleta (1 a 20 cores)."""
+    return list(DEFAULT_VETTRYX_PALETTE)
+
+
+# Alias mantido para compatibilidade com a migração inicial 0001_initial.py
+default_palette_dict = default_palette_list
+
+
+class BrandTheme(models.Model):
+    """Configuração White-Label de identidade visual da aplicação."""
+
+    MODE_LIGHT = "light"
+    MODE_DARK = "dark"
+    MODE_SYSTEM = "system"
+
+    MODE_CHOICES = [
+        (MODE_LIGHT, "Claro"),
+        (MODE_DARK, "Escuro"),
+        (MODE_SYSTEM, "Sistema"),
+    ]
+
+    ALLOWED_ASSET_FIELDS: tuple[str, ...] = ("logo_light", "logo_dark", "favicon")
+
+    name = models.CharField(
+        "Nome da Marca",
+        max_length=120,
+        default="VETTRYX Tech",
+    )
+    tagline = models.CharField(
+        "Slogan / Subtítulo",
+        max_length=200,
+        blank=True,
+        default="",
+    )
+    is_active = models.BooleanField(
+        "Ativo",
+        default=True,
+        db_index=True,
+    )
+    default_mode = models.CharField(
+        "Modo Padrão",
+        max_length=10,
+        choices=MODE_CHOICES,
+        default=MODE_LIGHT,
+    )
+    palette = models.JSONField(
+        "Paleta de Cores",
+        default=default_palette_list,
+        blank=True,
+    )
+    logo_light = models.ImageField(
+        "Logo (Tema Claro)",
+        upload_to="vettryx_ui/logos/",
+        blank=True,
+        null=True,
+    )
+    logo_dark = models.ImageField(
+        "Logo (Tema Escuro)",
+        upload_to="vettryx_ui/logos/",
+        blank=True,
+        null=True,
+    )
+    favicon = models.ImageField(
+        "Favicon",
+        upload_to="vettryx_ui/favicons/",
+        blank=True,
+        null=True,
+    )
+    created_at = models.DateTimeField("Criado em", auto_now_add=True)
+    updated_at = models.DateTimeField("Atualizado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "Tema de Marca"
+        verbose_name_plural = "Temas de Marca"
+        ordering = ["-is_active", "-updated_at"]
+
+    def __str__(self) -> str:
+        status = "ativo" if self.is_active else "inativo"
+        return f"{self.name} ({status})"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.palette = sanitize_palette(self.palette)
+        super().save(*args, **kwargs)
+        if self.is_active:
+            BrandTheme.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
+
+    def clean(self) -> None:
+        super().clean()
+        if self.palette is None or self.palette == [] or self.palette == {}:
+            self.palette = default_palette_list()
+            return
+
+        if isinstance(self.palette, dict):
+            raw_items = list(self.palette.values())
+        elif isinstance(self.palette, list):
+            raw_items = list(self.palette)
+        else:
+            raise ValidationError(
+                {"palette": "A paleta deve ser uma lista JSON de cores hexadecimais."}
+            )
+
+        if not (MIN_PALETTE_COLORS <= len(raw_items) <= MAX_PALETTE_COLORS):
+            raise ValidationError(
+                {
+                    "palette": (
+                        f"A paleta deve conter entre {MIN_PALETTE_COLORS} e "
+                        f"{MAX_PALETTE_COLORS} cores."
+                    )
+                }
+            )
+
+        errors: list[str] = []
+        normalized: list[str] = []
+        for idx, value in enumerate(raw_items, start=1):
+            if not is_valid_hex(value):
+                errors.append(f"Cor inválida na posição {idx}: '{value}'.")
+            else:
+                normalized.append(normalize_hex(value))
+
+        if errors:
+            raise ValidationError({"palette": errors})
+
+        self.palette = normalized
+
+    @property
+    def has_custom_logo(self) -> bool:
+        """Retorna True se houver logo customizada (clara ou escura) configurada."""
+        return bool(self.logo_light or self.logo_dark)
+
+    @classmethod
+    def get_active(cls) -> BrandTheme:
+        """Retorna o tema ativo ou cria um padrão caso ainda não exista no banco."""
+        try:
+            active = cls.objects.filter(is_active=True).first()
+            if active is not None:
+                return active
+            existing = cls.objects.first()
+            if existing is not None:
+                existing.is_active = True
+                existing.save(update_fields=["is_active", "updated_at"])
+                return existing
+            return cls.objects.create(name="VETTRYX Tech", is_active=True)
+        except (OperationalError, ProgrammingError):
+            return cls(name="VETTRYX Tech", is_active=True, palette=default_palette_list())
+
+    def get_palette(self) -> list[str]:
+        """Retorna a lista sanitizada de 1 a 20 cores hexadecimais."""
+        return sanitize_palette(self.palette)
+
+    def get_tokens(self) -> dict[str, Any]:
+        """Retorna todos os tokens, matriz Office e classes utilitárias da paleta atual."""
+        return build_theme_tokens(self.get_palette())
+
+    def get_office_matrix(self) -> list[dict[str, Any]]:
+        """Retorna a matriz tonal estilo Office da paleta atual."""
+        return self.get_tokens()["matrix"]
+
+    def to_css(self) -> str:
+        """Gera a folha de estilo dinâmica para o endpoint /theme.css."""
+        return render_theme_css(self.get_palette())
+
+    def reset_to_defaults(self, save: bool = True) -> None:
+        """Restaura cores e modo padrão para os valores oficiais da VETTRYX Tech."""
+        self.palette = default_palette_list()
+        self.default_mode = self.MODE_LIGHT
+        if save:
+            self.save(update_fields=["palette", "default_mode", "updated_at"])
+
+    def clear_asset(self, field_name: str, save: bool = True) -> bool:
+        """Remove fisicamente e limpa um asset de imagem (logo_light, logo_dark ou favicon)."""
+        if field_name not in self.ALLOWED_ASSET_FIELDS:
+            raise ValueError(f"Campo de asset não permitido: '{field_name}'.")
+        field_file = getattr(self, field_name)
+        if not field_file:
+            return False
+        field_file.delete(save=False)
+        setattr(self, field_name, None)
+        if save:
+            self.save(update_fields=[field_name, "updated_at"])
+        return True

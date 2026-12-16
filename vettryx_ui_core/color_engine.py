@@ -1,0 +1,401 @@
+"""Motor matemático de cores e matriz tonal estilo Office da VETTRYX Tech."""
+
+from __future__ import annotations
+
+import colorsys
+import re
+from typing import Any
+
+HEX_COLOR_RE = re.compile(r"^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
+# Paleta oficial VETTRYX Tech (ordem semântica: primary, accent, secondary, surface, muted)
+DEFAULT_VETTRYX_PALETTE: list[str] = [
+    "#023047",  # 1. Primary (Deep Blue)
+    "#39E74F",  # 2. Accent (Neon Green)
+    "#00C2FF",  # 3. Secondary (Cyan)
+    "#F0F8FF",  # 4. Surface (Ice White)
+    "#64748B",  # 5. Muted (Slate)
+]
+
+MIN_PALETTE_COLORS = 1
+MAX_PALETTE_COLORS = 20
+
+SEMANTIC_SLOT_LABELS: tuple[str, ...] = (
+    "Primária",
+    "Destaque",
+    "Secundária",
+    "Superfície",
+    "Neutra / Muted",
+)
+
+# 5 variações tonais padrão estilo Microsoft Office
+STANDARD_VARIATIONS: tuple[tuple[str, str, float], ...] = (
+    ("Mais claro 80%", "tint", 0.80),
+    ("Mais claro 60%", "tint", 0.60),
+    ("Mais claro 40%", "tint", 0.40),
+    ("Mais escuro 25%", "shade", 0.25),
+    ("Mais escuro 50%", "shade", 0.50),
+)
+
+# Tratamento especial para branco puro (#FFFFFF): 5 tons progressivamente mais escuros
+PURE_WHITE_VARIATIONS: tuple[tuple[str, float], ...] = (
+    ("Mais escuro 5%", 0.05),
+    ("Mais escuro 15%", 0.15),
+    ("Mais escuro 25%", 0.25),
+    ("Mais escuro 35%", 0.35),
+    ("Mais escuro 50%", 0.50),
+)
+
+# Tratamento especial para preto puro (#000000): 5 tons progressivamente mais claros
+PURE_BLACK_VARIATIONS: tuple[tuple[str, float], ...] = (
+    ("Mais claro 50%", 0.50),
+    ("Mais claro 35%", 0.35),
+    ("Mais claro 25%", 0.25),
+    ("Mais claro 15%", 0.15),
+    ("Mais claro 5%", 0.05),
+)
+
+PRESET_PALETTES: dict[str, dict[str, Any]] = {
+    "vettryx": {
+        "label": "VETTRYX Oficial",
+        "palette": list(DEFAULT_VETTRYX_PALETTE),
+    },
+    "ocean": {
+        "label": "Oceano Corporativo",
+        "palette": ["#0F3D5E", "#14B8A6", "#0284C7", "#F1F5F9", "#475569"],
+    },
+    "emerald": {
+        "label": "Esmeralda Tech",
+        "palette": ["#064E3B", "#34D399", "#10B981", "#F3F4F6", "#4B5563"],
+    },
+    "crimson": {
+        "label": "Rubi Executivo",
+        "palette": ["#7F1D1D", "#F59E0B", "#E11D48", "#F5F5F4", "#57534E"],
+    },
+}
+
+
+def is_valid_hex(value: Any) -> bool:
+    """Retorna True se o valor representar uma cor hexadecimal válida (#RGB ou #RRGGBB)."""
+    if not isinstance(value, str):
+        return False
+    return bool(HEX_COLOR_RE.match(value.strip()))
+
+
+def normalize_hex(value: str) -> str:
+    """Valida e normaliza uma cor hexadecimal para o formato '#RRGGBB' em maiúsculas."""
+    if not isinstance(value, str):
+        raise ValueError(f"Cor inválida: esperado str, recebido {type(value).__name__}.")
+    raw = value.strip()
+    if not HEX_COLOR_RE.match(raw):
+        raise ValueError(f"Cor hexadecimal inválida: '{value}'.")
+    digits = raw.lstrip("#")
+    if len(digits) == 3:
+        digits = "".join(ch * 2 for ch in digits)
+    return f"#{digits.upper()}"
+
+
+def hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    """Converte '#RRGGBB' para tupla (R, G, B) no intervalo 0..255."""
+    normalized = normalize_hex(hex_color)
+    return (
+        int(normalized[1:3], 16),
+        int(normalized[3:5], 16),
+        int(normalized[5:7], 16),
+    )
+
+
+def rgb_to_hex(r: int, g: int, b: int) -> str:
+    """Converte inteiros R, G, B (0..255) para '#RRGGBB'."""
+    clamped = [max(0, min(255, int(round(c)))) for c in (r, g, b)]
+    return f"#{clamped[0]:02X}{clamped[1]:02X}{clamped[2]:02X}"
+
+
+def hex_to_hsl(hex_color: str) -> tuple[float, float, float]:
+    """Converte '#RRGGBB' para (H [0..360], S [0..1], L [0..1])."""
+    r, g, b = hex_to_rgb(hex_color)
+    h, lightness, s = colorsys.rgb_to_hls(r / 255.0, g / 255.0, b / 255.0)
+    return (h * 360.0, s, lightness)
+
+
+def hsl_to_hex(h: float, s: float, lightness: float) -> str:
+    """Converte (H [0..360], S [0..1], L [0..1]) para '#RRGGBB'."""
+    h_norm = (h % 360.0) / 360.0
+    s_norm = max(0.0, min(1.0, s))
+    l_norm = max(0.0, min(1.0, lightness))
+    r, g, b = colorsys.hls_to_rgb(h_norm, l_norm, s_norm)
+    return rgb_to_hex(round(r * 255), round(g * 255), round(b * 255))
+
+
+def mix_colors(color_a: str, color_b: str, weight: float = 0.5) -> str:
+    """Mistura linearmente duas cores hexadecimais (weight=0 -> color_a, weight=1 -> color_b)."""
+    w = max(0.0, min(1.0, float(weight)))
+    ra, ga, ba = hex_to_rgb(color_a)
+    rb, gb, bb = hex_to_rgb(color_b)
+    return rgb_to_hex(
+        round(ra + (rb - ra) * w),
+        round(ga + (gb - ga) * w),
+        round(ba + (bb - ba) * w),
+    )
+
+
+def tint(hex_color: str, factor: float) -> str:
+    """Clareia uma cor misturando-a com branco (#FFFFFF)."""
+    return mix_colors(hex_color, "#FFFFFF", factor)
+
+
+def shade(hex_color: str, factor: float) -> str:
+    """Escurece uma cor misturando-a com preto (#000000)."""
+    return mix_colors(hex_color, "#000000", factor)
+
+
+def _linearize_channel(channel_8bit: int) -> float:
+    srgb = channel_8bit / 255.0
+    if srgb <= 0.03928:
+        return srgb / 12.92
+    return ((srgb + 0.055) / 1.055) ** 2.4
+
+
+def relative_luminance(hex_color: str) -> float:
+    """Calcula a luminância relativa WCAG 2.1 no intervalo [0.0, 1.0]."""
+    r, g, b = hex_to_rgb(hex_color)
+    return (
+        0.2126 * _linearize_channel(r)
+        + 0.7152 * _linearize_channel(g)
+        + 0.0722 * _linearize_channel(b)
+    )
+
+
+def contrast_ratio(color_a: str, color_b: str) -> float:
+    """Calcula a razão de contraste WCAG 2.1 entre duas cores (1.0 a 21.0)."""
+    lum_a = relative_luminance(color_a)
+    lum_b = relative_luminance(color_b)
+    lighter = max(lum_a, lum_b)
+    darker = min(lum_a, lum_b)
+    return round((lighter + 0.05) / (darker + 0.05), 2)
+
+
+def best_text_color(bg_hex: str, light: str = "#FFFFFF", dark: str = "#0F172A") -> str:
+    """Retorna a cor de texto (clara ou escura) com maior contraste WCAG sobre bg_hex."""
+    light_norm = normalize_hex(light)
+    dark_norm = normalize_hex(dark)
+    if contrast_ratio(bg_hex, light_norm) >= contrast_ratio(bg_hex, dark_norm):
+        return light_norm
+    return dark_norm
+
+
+def adapt_for_dark_mode(hex_color: str, min_lightness: float = 0.56) -> str:
+    """Ajusta uma cor escura para manter boa legibilidade em superfícies Dark Mode."""
+    h, s, lightness = hex_to_hsl(hex_color)
+    if lightness >= min_lightness:
+        return normalize_hex(hex_color)
+    boosted_s = min(1.0, max(s, 0.35))
+    return hsl_to_hex(h, boosted_s, min_lightness)
+
+
+def generate_office_variations(hex_color: str) -> list[dict[str, Any]]:
+    """Gera 5 variações tonais estilo Office para uma cor, tratando branco e preto puros."""
+    base = normalize_hex(hex_color)
+    variations: list[dict[str, Any]] = []
+
+    if base == "#FFFFFF":
+        for level, (label, factor) in enumerate(PURE_WHITE_VARIATIONS, start=1):
+            swatch = shade(base, factor)
+            variations.append(
+                {
+                    "level": level,
+                    "label": label,
+                    "hex": swatch,
+                    "contrast_text": best_text_color(swatch),
+                }
+            )
+        return variations
+
+    if base == "#000000":
+        for level, (label, factor) in enumerate(PURE_BLACK_VARIATIONS, start=1):
+            swatch = tint(base, factor)
+            variations.append(
+                {
+                    "level": level,
+                    "label": label,
+                    "hex": swatch,
+                    "contrast_text": best_text_color(swatch),
+                }
+            )
+        return variations
+
+    for level, (label, op, factor) in enumerate(STANDARD_VARIATIONS, start=1):
+        swatch = tint(base, factor) if op == "tint" else shade(base, factor)
+        variations.append(
+            {
+                "level": level,
+                "label": label,
+                "hex": swatch,
+                "contrast_text": best_text_color(swatch),
+            }
+        )
+    return variations
+
+
+def sanitize_palette(raw_palette: list[Any] | dict[str, Any] | None) -> list[str]:
+    """Normaliza uma paleta para uma lista de 1 a 20 cores hexadecimais válidas."""
+    if not raw_palette:
+        return list(DEFAULT_VETTRYX_PALETTE)
+
+    if isinstance(raw_palette, dict):
+        ordered_keys = ("primary", "accent", "secondary", "surface", "muted")
+        candidates = [raw_palette[k] for k in ordered_keys if k in raw_palette]
+        candidates.extend(v for k, v in raw_palette.items() if k not in ordered_keys)
+    elif isinstance(raw_palette, (list, tuple)):
+        candidates = list(raw_palette)
+    else:
+        return list(DEFAULT_VETTRYX_PALETTE)
+
+    normalized: list[str] = []
+    for item in candidates:
+        if len(normalized) >= MAX_PALETTE_COLORS:
+            break
+        if is_valid_hex(item):
+            normalized.append(normalize_hex(item))
+
+    return normalized or list(DEFAULT_VETTRYX_PALETTE)
+
+
+def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dict[str, Any]:
+    """Constrói tokens semânticos, escalas Office (1..20 cores) e variáveis Light/Dark."""
+    colors = sanitize_palette(palette)
+
+    primary = colors[0]
+    accent = colors[1] if len(colors) >= 2 else DEFAULT_VETTRYX_PALETTE[1]
+    secondary = colors[2] if len(colors) >= 3 else tint(primary, 0.25)
+    surface = colors[3] if len(colors) >= 4 else DEFAULT_VETTRYX_PALETTE[3]
+    muted = colors[4] if len(colors) >= 5 else DEFAULT_VETTRYX_PALETTE[4]
+
+    matrix: list[dict[str, Any]] = []
+    light_vars: dict[str, str] = {
+        "--brand-primary": primary,
+        "--brand-accent": accent,
+        "--brand-secondary": secondary,
+        "--brand-surface": surface,
+        "--brand-muted": muted,
+        # Aliases --cli-* para retrocompatibilidade com tokens.css
+        "--cli-primary": primary,
+        "--cli-primary-hover": shade(primary, 0.18),
+        "--cli-primary-contrast": best_text_color(primary),
+        "--cli-secondary": secondary,
+        "--cli-secondary-contrast": best_text_color(secondary),
+        "--cli-accent": accent,
+        "--cli-accent-contrast": best_text_color(accent),
+        "--cli-neutral": muted,
+        "--cli-bg-body": surface,
+        "--cli-bg-card": "#FFFFFF",
+        "--cli-bg-header": "#FFFFFF",
+        "--cli-bg-sidebar": primary,
+        "--cli-sidebar-text": best_text_color(primary),
+        "--cli-text-main": shade(primary, 0.45) if relative_luminance(primary) > 0.2 else primary,
+        "--cli-text-muted": muted,
+        "--cli-border-soft": tint(muted, 0.65),
+    }
+
+    utility_classes: list[str] = []
+
+    for idx, base_hex in enumerate(colors, start=1):
+        variations = generate_office_variations(base_hex)
+        base_contrast = best_text_color(base_hex)
+        label = (
+            SEMANTIC_SLOT_LABELS[idx - 1]
+            if idx <= len(SEMANTIC_SLOT_LABELS)
+            else f"Cor {idx}"
+        )
+
+        light_vars[f"--brand-color-{idx}"] = base_hex
+        utility_classes.append(
+            f".bg-brand-c{idx} "
+            f"{{ background-color: var(--brand-color-{idx}); color: {base_contrast}; }}"
+        )
+
+        for var_item in variations:
+            level = var_item["level"]
+            light_vars[f"--brand-color-{idx}-{level}"] = var_item["hex"]
+            utility_classes.append(
+                f".bg-brand-c{idx}-v{level} "
+                f"{{ background-color: var(--brand-color-{idx}-{level}); "
+                f"color: {var_item['contrast_text']}; }}"
+            )
+
+        matrix.append(
+            {
+                "index": idx,
+                "label": label,
+                "base": base_hex,
+                "contrast_text": base_contrast,
+                "bg_class": f"bg-brand-c{idx}",
+                "variations": [
+                    {
+                        **v,
+                        "bg_class": f"bg-brand-c{idx}-v{v['level']}",
+                    }
+                    for v in variations
+                ],
+            }
+        )
+
+    dark_primary = adapt_for_dark_mode(secondary, min_lightness=0.58)
+    dark_secondary = adapt_for_dark_mode(primary, min_lightness=0.55)
+    dark_accent = adapt_for_dark_mode(accent, min_lightness=0.55)
+
+    dark_vars: dict[str, str] = {
+        "--brand-primary": dark_primary,
+        "--brand-accent": dark_accent,
+        "--brand-secondary": dark_secondary,
+        "--brand-surface": "#0A1014",
+        "--brand-muted": "#A0AEC0",
+        "--cli-dark-primary": dark_primary,
+        "--cli-dark-primary-contrast": best_text_color(dark_primary),
+        "--cli-dark-secondary": dark_secondary,
+        "--cli-dark-accent": dark_accent,
+        "--cli-dark-bg-body": "#0A1014",
+        "--cli-dark-bg-card": "#15202B",
+        "--cli-dark-bg-header": "#15202B",
+        "--cli-dark-bg-sidebar": "#111A22",
+        "--cli-dark-sidebar-text": "#E4E7EB",
+        "--cli-dark-text-main": "#E4E7EB",
+        "--cli-dark-text-muted": "#A0AEC0",
+        "--cli-dark-border-soft": "#2C3E50",
+    }
+
+    return {
+        "colors": colors,
+        "semantic": {
+            "primary": primary,
+            "accent": accent,
+            "secondary": secondary,
+            "surface": surface,
+            "muted": muted,
+        },
+        "matrix": matrix,
+        "light_vars": light_vars,
+        "dark_vars": dark_vars,
+        "utility_classes": utility_classes,
+    }
+
+
+def render_theme_css(palette: list[Any] | dict[str, Any] | None = None) -> str:
+    """Renderiza :root, [data-theme='dark'] e classes .bg-brand-c* para /theme.css."""
+    tokens = build_theme_tokens(palette)
+    light_lines = [f"    {k}: {v};" for k, v in tokens["light_vars"].items()]
+    dark_lines = [f"    {k}: {v};" for k, v in tokens["dark_vars"].items()]
+    utility_lines = tokens["utility_classes"]
+
+    return (
+        "/* VETTRYX UI Core — Dynamic White-Label Theme */\n"
+        ":root {\n"
+        + "\n".join(light_lines)
+        + "\n}\n\n"
+        + '[data-theme="dark"] {\n'
+        + "\n".join(dark_lines)
+        + "\n}\n\n"
+        + "/* Classes utilitárias anti-inline da matriz de cores */\n"
+        + "\n".join(utility_lines)
+        + "\n"
+    )
