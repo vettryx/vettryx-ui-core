@@ -1,0 +1,189 @@
+{% extends "vettryx_ui/base.html" %}
+{% load static i18n vettryx_ui %}
+
+{% block title %}VETTRYX UI Showcase — {{ brand_theme.name }}{% endblock %}
+{% block page_title %}Catálogo Visual — VETTRYX UI Core{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vettryx_ui_showcase/css/showcase.css' %}">
+{% endblock %}
+
+{% block topbar_actions %}
+{% include "vettryx_ui/includes/language_switcher.html" %}
+{% endblock %}
+
+{% block content %}
+<section class="vtx-card vx-showcase-section">
+    <div class="vtx-card-header">
+        <div>
+            <h2 class="vtx-card-title">Tokens Semânticos, Matriz Office &amp; Auditoria WCAG 2.2 AA</h2>
+            <p class="vtx-card-subtitle">Tema ativo: {{ showcase_theme.name }}</p>
+        </div>
+        {% if wcag_audit.passed %}
+            {% vettryx_badge "WCAG 2.2 AA: Aprovado" variant="ok" %}
+        {% else %}
+            {% vettryx_badge "WCAG 2.2 AA: Atenção" variant="warn" %}
+        {% endif %}
+    </div>
+    <div class="vtx-card-body">
+        <div class="vx-showcase-tokens">
+            {% for key, hex_val in semantic_tokens.items %}
+                <div class="vx-token-pill">
+                    <span class="vx-token-name">--brand-{{ key }}</span>
+                    <span class="vx-token-value">{{ hex_val }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="vtx-office-matrix">
+            {% for col in office_matrix %}
+                <div class="vtx-office-column">
+                    <div class="vtx-office-col-title">{{ col.label }}</div>
+                    <button
+                        type="button"
+                        class="vtx-office-swatch {{ col.bg_class }}"
+                        data-swatch-hex="{{ col.base }}"
+                        title="{{ col.label }} — Base ({{ col.base }})"
+                    >{{ col.base }}</button>
+                    {% for var in col.variations %}
+                        <button
+                            type="button"
+                            class="vtx-office-swatch {{ var.bg_class }}"
+                            data-swatch-hex="{{ var.hex }}"
+                            title="{{ col.label }} — {{ var.label }} ({{ var.hex }})"
+                        >{{ var.hex }}</button>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="vx-wcag-list">
+            {% for chk in wcag_audit.checks %}
+                <div class="vx-wcag-item">
+                    <span>{{ chk.label }} ({{ chk.ratio }}:1)</span>
+                    {% if chk.passed %}
+                        {% vettryx_badge "AA OK" variant="ok" %}
+                    {% else %}
+                        {% vettryx_badge "Baixo contraste" variant="danger" %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="vtx-card vx-showcase-section">
+    <div class="vtx-card-header">
+        <h2 class="vtx-card-title">Tipografia, Botões, Badges, KPIs e Paginação</h2>
+    </div>
+    <div class="vtx-card-body">
+        <div class="vtx-grid vtx-grid-4 vx-showcase-section">
+            {% vettryx_kpi "Receita Mensal" "R$ 248.900" subtitle="Últimos 30 dias" trend="+14,2%" trend_variant="ok" %}
+            {% vettryx_kpi "Chamados Abertos" "18" subtitle="SLA dentro do prazo" trend="Estável" trend_variant="info" %}
+            {% vettryx_kpi "Pendências" "4" subtitle="Aguardando revisão" trend="Atenção" trend_variant="warn" %}
+            {% vettryx_kpi "Alertas Críticos" "0" subtitle="Monitoramento 24/7" trend="Seguro" trend_variant="ok" %}
+        </div>
+
+        <div class="vx-showcase-row vx-showcase-section">
+            <button type="button" class="vtx-btn vtx-btn-primary">Botão Primário</button>
+            <button type="button" class="vtx-btn vtx-btn-secondary">Botão Secundário</button>
+            <button type="button" class="vtx-btn vtx-btn-ghost">Botão Ghost</button>
+            <button type="button" class="vtx-btn vtx-btn-danger">Botão Perigo</button>
+        </div>
+
+        <div class="vx-showcase-row vx-showcase-section">
+            {% vettryx_badge "Aprovado" variant="ok" %}
+            {% vettryx_badge "Aguardando" variant="warn" %}
+            {% vettryx_badge "Reprovado" variant="danger" %}
+            {% vettryx_badge "Em andamento" variant="info" %}
+            {% vettryx_badge "Neutro" variant="neutral" %}
+        </div>
+
+        {% include "vettryx_ui/includes/pagination.html" %}
+    </div>
+</section>
+
+<section class="vtx-card vx-showcase-section">
+    <div class="vtx-card-header">
+        <div>
+            <h2 class="vtx-card-title">Formulário, Máscaras Automáticas &amp; Autocomplete CEP</h2>
+            <p class="vtx-card-subtitle">Renderizado via template tag vettryx_field sem nenhum estilo inline.</p>
+        </div>
+    </div>
+    <div class="vtx-card-body">
+        <form method="post" novalidate data-address-group>
+            {% csrf_token %}
+            <div class="vtx-grid vtx-grid-3">
+                {% vettryx_field demo_form.full_name %}
+                {% vettryx_field demo_form.document %}
+                {% vettryx_field demo_form.phone %}
+            </div>
+            <div class="vtx-grid vtx-grid-4">
+                {% vettryx_field demo_form.cep %}
+                {% vettryx_field demo_form.street %}
+                {% vettryx_field demo_form.neighborhood %}
+                {% vettryx_field demo_form.city %}
+            </div>
+            <div class="vtx-grid vtx-grid-4">
+                {% vettryx_field demo_form.state %}
+            </div>
+            <button type="submit" class="vtx-btn vtx-btn-primary">Validar Formulário</button>
+        </form>
+    </div>
+</section>
+
+<section class="vtx-card vx-showcase-section">
+    <div class="vtx-card-header">
+        <h2 class="vtx-card-title">Modais Declarativos &amp; Notificações Toast</h2>
+    </div>
+    <div class="vtx-card-body">
+        <div class="vx-showcase-row">
+            <button type="button" class="vtx-btn vtx-btn-primary" data-modal-open="vx-showcase-demo-modal">Abrir Modal</button>
+            <button
+                type="button"
+                class="vtx-btn vtx-btn-danger"
+                data-confirm="Esta é uma demonstração do modal global de confirmação declarativa."
+                data-confirm-title="Confirmação Declarativa"
+                data-confirm-label="Entendi"
+            >Testar Confirmação</button>
+            <button
+                type="button"
+                class="vtx-btn vtx-btn-secondary"
+                data-showcase-toast="success"
+                data-showcase-toast-message="Operação concluída com sucesso!"
+            >Toast Sucesso</button>
+            <button
+                type="button"
+                class="vtx-btn vtx-btn-secondary"
+                data-showcase-toast="warning"
+                data-showcase-toast-message="Verifique os parâmetros antes de prosseguir."
+            >Toast Alerta</button>
+        </div>
+    </div>
+</section>
+
+<section class="vx-showcase-section">
+    {% vettryx_datatable "showcase-components-table" datatable_columns datatable_rows csv_filename="showcase-componentes.csv" %}
+</section>
+{% endblock %}
+
+{% block modals %}
+<div id="vx-showcase-demo-modal" class="vtx-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="vx-showcase-modal-title">
+    <div class="vtx-modal-dialog">
+        <div class="vtx-modal-header">
+            <h2 id="vx-showcase-modal-title" class="vtx-modal-title">Modal Declarativo VETTRYX</h2>
+            <button type="button" class="vtx-btn vtx-btn-ghost vtx-btn-icon" data-modal-close aria-label="{% trans 'Fechar' %}">&times;</button>
+        </div>
+        <div class="vtx-modal-body">
+            <p>Modal aberto exclusivamente via atributo <code>data-modal-open</code>, sem JavaScript inline.</p>
+        </div>
+        <div class="vtx-modal-footer">
+            <button type="button" class="vtx-btn vtx-btn-primary" data-modal-close>{% trans "Fechar" %}</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vettryx_ui_showcase/js/showcase.js' %}" defer></script>
+{% endblock %}

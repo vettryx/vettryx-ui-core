@@ -1,0 +1,64 @@
+/* ============================================================================
+ * VETTRYX UI Showcase — Estilos do Catálogo Visual
+ * Arquivo: vettryx_ui_showcase/static/vettryx_ui_showcase/css/showcase.css
+ * ============================================================================ */
+
+.vx-showcase-section {
+    margin-bottom: 1.5rem;
+}
+
+.vx-showcase-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.vx-showcase-tokens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.vx-token-pill {
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    background-color: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.vx-token-name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.vx-token-value {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.vx-wcag-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.vx-wcag-item {
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.85rem;
+    background-color: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+}
