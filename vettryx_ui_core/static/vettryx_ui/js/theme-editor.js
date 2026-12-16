@@ -257,10 +257,14 @@
                 return;
             }
 
-            const deleteBtn = event.target.closest("[data-asset-delete-field]");
+            const deleteBtn = event.target.closest(
+                "[data-remove-brand-asset], [data-asset-delete-field]"
+            );
             if (deleteBtn && assetDeleteApiUrl) {
                 event.preventDefault();
-                const fieldName = deleteBtn.getAttribute("data-asset-delete-field");
+                const fieldName =
+                    deleteBtn.getAttribute("data-remove-brand-asset") ||
+                    deleteBtn.getAttribute("data-asset-delete-field");
                 const assetLabel = deleteBtn.getAttribute("data-asset-label") || "este asset";
                 const card = deleteBtn.closest("[data-asset-card]");
 

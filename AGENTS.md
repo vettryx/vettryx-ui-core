@@ -40,3 +40,9 @@ Este documento estabelece as regras obrigatórias para qualquer desenvolvedor ou
 
 - Mensagens de commit devem seguir o padrão Conventional Commits em **Português do Brasil (pt-BR)**.
 - Atualize `CHANGELOG.md` e `ROADMAP.md` sempre que novas entregas ou marcos forem concluídos.
+
+## 4. Estabilidade SemVer (`v1.x`) e Contratos Congelados
+
+- A partir da versão **`1.0.0`**, todos os tokens CSS, atributos `data-*`, blocos de template, template tags, settings, rotas nomeadas e exports Python descritos em `API_CONTRACT.md` estão **congelados** para toda a série `v1.x`.
+- Alterações que quebrem qualquer item de `API_CONTRACT.md` são proibidas em releases `1.x.y` e exigem bump *major* (`v2.0.0`) com nota de migração explícita em `CHANGELOG.md`.
+- Toda alteração deve manter `tests/test_ui_core.py` (incluindo os testes de contrato `v1.0.0` e a auditoria anti-inline) 100% verdes.

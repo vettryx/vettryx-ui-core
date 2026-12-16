@@ -1,0 +1,87 @@
+# API_CONTRACT.md — Contratos Públicos Congelados (`v1.x`)
+
+Este documento formaliza os contratos públicos estáveis do pacote **`vettryx-ui-core`** a partir da versão **`1.0.0`**.
+
+> **Política de Estabilidade (SemVer):** Nenhuma interface listada neste documento pode ser removida, renomeada ou alterada de forma incompatível na série `v1.x`. Qualquer mudança incompatível exige incremento *major* (`v2.0.0`) acompanhado de guia de migração.
+
+---
+
+## 1. Design Tokens CSS (`:root` e `[data-theme="dark"]`)
+
+Servidos dinamicamente pelo endpoint `/theme.css` (`vettryx_ui:theme_css`) com fallbacks em `vettryx_ui/css/tokens.css`.
+
+### 1.1 Tokens Semânticos de Marca
+- `--brand-primary`
+- `--brand-accent`
+- `--brand-secondary`
+- `--brand-surface`
+- `--brand-muted`
+
+### 1.2 Tokens Dinâmicos da Matriz Tonal (1 a 20 cores)
+Para cada índice `idx` de `1` até `N` (`1 <= N <= 20`):
+- Base: `--brand-color-{idx}`
+- Variações tonais oficiais: `--brand-color-{idx}-{level}`, onde `{level}` assume `100`, `200`, `300`, `500`, `700` (e aliases numéricos `1..5` preservados para retrocompatibilidade).
+
+### 1.3 Classes Utilitárias Anti-Inline da Matriz Office
+- `.bg-brand-c{idx}` — cor base do slot `idx` com cor de texto contrastada (WCAG 2.2 AA)
+- `.bg-brand-c{idx}-v{1..5}` — variações tonais `1` a `5` do slot `idx` com cor de texto contrastada
+
+### 1.4 Classes Estruturais e de Componentes
+- Acessibilidade: `.vx-skip-link`, `.vtx-sr-only`, `.vtx-hidden`
+- Badges semânticos: `.vx-badge`, `.vx-badge--ok`, `.vx-badge--warn`, `.vx-badge--danger`, `.vx-badge--info`, `.vx-badge--neutral`
+- Indicadores KPI: `.vx-kpi`, `.vx-kpi-header`, `.vx-kpi-title`, `.vx-kpi-value`, `.vx-kpi-subtitle`
+- Campos de formulário: `.vx-field`, `.vx-field--invalid`, `.vx-field-label`, `.vx-field-required`, `.vx-field-error`, `.vx-field-help`
+- DataTable: `.vx-datatable`, `.vx-datatable-toolbar`, `.vx-datatable-search`, `.vx-datatable-filter`, `.vx-datatable-table`, `.vx-datatable-empty`
+- Componentes base: `.vtx-card`, `.vtx-btn` (`-primary`, `-secondary`, `-ghost`, `-danger`), `.vtx-table`, `.vtx-modal-backdrop`, `.vtx-modal-dialog`, `.vtx-toast`
+
+---
+
+## 2. Contratos Declarativos JavaScript (`data-*`)
+
+Todo comportamento interativo é ativado exclusivamente por atributos `data-*` (zero código inline em templates):
+
+| Domínio | Atributos Congelados | Script Responsável |
+| :--- | :--- | :--- |
+| **Tema e Shell** | `data-default-mode`, `data-theme`, `data-theme-toggle`, `data-sidebar-toggle` | `theme-switcher.js` |
+| **Modais e Confirmações** | `data-modal-open`, `data-modal-close`, `data-confirm`, `data-confirm-title`, `data-confirm-label` | `modals-and-toasts.js` |
+| **Máscaras Automáticas** | `data-mask="cpf-cnpj\|cep\|phone\|uf"` (além de `cpf` e `cnpj`) | `input-masks.js` |
+| **Autocomplete de Endereço** | `data-address-cep`, `data-address-street`, `data-address-group` | `address-autocomplete.js` |
+| **DataTable e CSV** | `data-datatable`, `data-datatable-search`, `data-datatable-filter`, `data-datatable-sort`, `data-datatable-reset`, `data-datatable-export` | `datatable.js` |
+| **Editor White-Label** | `data-remove-brand-asset`, `data-vtx-theme-editor`, `data-preset-key` | `theme-editor.js` |
+
+---
+
+## 3. Contratos Django
+
+### 3.1 Blocos Obrigatórios de Templates Base
+- **`vettryx_ui/base.html`:** `title`, `page_title`, `extra_css`, `sidebar_brand`, `sidebar_nav`, `topbar_actions`, `content`, `modals`, `extra_js`
+- **`vettryx_ui/auth_base.html`:** `title`, `extra_css`, `auth_title`, `auth_subtitle`, `auth_content`, `auth_footer`, `extra_js`
+
+### 3.2 Template Tags (`{% load vettryx_ui %}`)
+- `{% vettryx_badge label variant="neutral" %}`
+- `{% vettryx_kpi title value subtitle="" trend="" trend_variant="neutral" %}`
+- `{% vettryx_field bound_field help_text="" show_label=True %}`
+- `{% vettryx_datatable table_id columns rows empty_message=... searchable=True exportable=True csv_filename="dados.csv" %}`
+
+### 3.3 Settings Django Suportadas
+- `VETTRYX_UI_THEME_RESOLVER`: caminho pontilhado (`str`) ou `callable(request) -> BrandTheme | None` para resolução multi-tenant.
+- `VETTRYX_UI_THEME_CSS_MAX_AGE`: inteiro em segundos para o header `Cache-Control` do endpoint `/theme.css` (padrão `300`).
+- `VETTRYX_UI_NAVIGATION`: lista de itens da sidebar injetados pelo context processor `ui_navigation`.
+- `VETTRYX_UI_APP_TITLE`: título padrão da aplicação (padrão `"VETTRYX Tech"`).
+
+### 3.4 Rotas Nomeadas (`app_name = "vettryx_ui"`)
+- `vettryx_ui:theme_css` → `/theme.css`
+- `vettryx_ui:theme_api` → `/api/v1/theme/`
+- `vettryx_ui:theme_palette_api` → `/api/theme/palette/`
+- `vettryx_ui:theme_settings` → `/settings/theme/`
+- `vettryx_ui:theme_reset` → `/settings/theme/reset/`
+- `vettryx_ui:theme_asset_delete` → `/settings/theme/assets/<asset_field>/delete/`
+- `vettryx_ui:theme_asset_delete_json` → `/settings/theme/assets/delete/`
+
+### 3.5 Exports Python Públicos (`vettryx_ui_core`)
+Disponíveis diretamente via `from vettryx_ui_core import ...`:
+- `__version__`
+- `BrandTheme`
+- `resolve_brand_theme`
+- `audit_palette_wcag`
+- `VettryxDataTableMixin`

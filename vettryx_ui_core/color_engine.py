@@ -321,9 +321,12 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
             f"{{ background-color: var(--brand-color-{idx}); color: {base_contrast}; }}"
         )
 
+        tonal_level_map = {1: "100", 2: "200", 3: "300", 4: "500", 5: "700"}
         for var_item in variations:
             level = var_item["level"]
+            tonal_level = tonal_level_map[level]
             light_vars[f"--brand-color-{idx}-{level}"] = var_item["hex"]
+            light_vars[f"--brand-color-{idx}-{tonal_level}"] = var_item["hex"]
             utility_classes.append(
                 f".bg-brand-c{idx}-v{level} "
                 f"{{ background-color: var(--brand-color-{idx}-{level}); "
