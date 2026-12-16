@@ -193,3 +193,38 @@ img {
 .vtx-hidden {
     display: none;
 }
+
+/* ============================================================================
+ * Acessibilidade Estrutural (WCAG 2.2 AA — Skip Link & Focus Visible)
+ * ============================================================================ */
+.vx-skip-link {
+    position: absolute;
+    top: -120px;
+    left: 1rem;
+    z-index: 1000;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--cor-brand-primary);
+    color: var(--cor-brand-primary-contrast);
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-decoration: none;
+    box-shadow: var(--sombra-modal);
+    transition: top var(--transition-fast);
+}
+
+.vx-skip-link:focus,
+.vx-skip-link:focus-visible {
+    top: 1rem;
+    text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--cor-brand-secondary);
+    outline-offset: 2px;
+}

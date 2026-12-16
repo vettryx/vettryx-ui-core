@@ -55,12 +55,18 @@
         }
 
         document.querySelectorAll("[data-sidebar-toggle]").forEach((btn) => {
+            btn.setAttribute(
+                "aria-expanded",
+                shell.classList.contains("is-sidebar-collapsed") ? "false" : "true"
+            );
             btn.addEventListener("click", () => {
                 if (window.innerWidth <= 960) {
-                    shell.classList.toggle("is-mobile-sidebar-open");
+                    const opened = shell.classList.toggle("is-mobile-sidebar-open");
+                    btn.setAttribute("aria-expanded", opened ? "true" : "false");
                     return;
                 }
                 const collapsed = shell.classList.toggle("is-sidebar-collapsed");
+                btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
                 window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? "1" : "0");
             });
         });

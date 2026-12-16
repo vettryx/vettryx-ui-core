@@ -247,7 +247,14 @@ def sanitize_palette(raw_palette: list[Any] | dict[str, Any] | None) -> list[str
         candidates = [raw_palette[k] for k in ordered_keys if k in raw_palette]
         candidates.extend(v for k, v in raw_palette.items() if k not in ordered_keys)
     elif isinstance(raw_palette, (list, tuple)):
-        candidates = list(raw_palette)
+        candidates = []
+        for item in raw_palette:
+            if isinstance(item, dict):
+                hex_val = item.get("hex") or item.get("base") or item.get("color")
+                if hex_val:
+                    candidates.append(hex_val)
+            else:
+                candidates.append(item)
     else:
         return list(DEFAULT_VETTRYX_PALETTE)
 
@@ -377,6 +384,125 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
         "light_vars": light_vars,
         "dark_vars": dark_vars,
         "utility_classes": utility_classes,
+    }
+
+
+def audit_palette_wcag(
+    palette: list[Any] | dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Audita tokens semânticos da paleta segundo os critérios WCAG 2.2 AA (4.5:1 e 3.0:1)."""
+    tokens = build_theme_tokens(palette)
+    light = tokens["light_vars"]
+    dark = tokens["dark_vars"]
+
+    specs: list[tuple[str, str, str, str, float]] = [
+        (
+            "light_text_on_card",
+            "Texto principal sobre card (Claro)",
+            light["--cli-text-main"],
+            light["--cli-bg-card"],
+            4.5,
+        ),
+        (
+            "light_text_on_surface",
+            "Texto principal sobre superfície (Claro)",
+            light["--cli-text-main"],
+            light["--cli-bg-body"],
+            4.5,
+        ),
+        (
+            "light_muted_on_card",
+            "Texto secundário sobre card (Claro)",
+            light["--cli-text-muted"],
+            light["--cli-bg-card"],
+            4.5,
+        ),
+        (
+            "light_primary_button",
+            "Texto de contraste sobre cor primária (Claro)",
+            light["--cli-primary-contrast"],
+            light["--brand-primary"],
+            4.5,
+        ),
+        (
+            "light_sidebar_text",
+            "Texto sobre fundo da sidebar (Claro)",
+            light["--cli-sidebar-text"],
+            light["--cli-bg-sidebar"],
+            4.5,
+        ),
+        (
+            "light_primary_ui_component",
+            "Componente UI primário sobre card (Claro)",
+            light["--brand-primary"],
+            light["--cli-bg-card"],
+            3.0,
+        ),
+        (
+            "dark_text_on_card",
+            "Texto principal sobre card (Escuro)",
+            dark["--cli-dark-text-main"],
+            dark["--cli-dark-bg-card"],
+            4.5,
+        ),
+        (
+            "dark_text_on_surface",
+            "Texto principal sobre superfície (Escuro)",
+            dark["--cli-dark-text-main"],
+            dark["--cli-dark-bg-body"],
+            4.5,
+        ),
+        (
+            "dark_muted_on_card",
+            "Texto secundário sobre card (Escuro)",
+            dark["--cli-dark-text-muted"],
+            dark["--cli-dark-bg-card"],
+            4.5,
+        ),
+        (
+            "dark_primary_button",
+            "Texto de contraste sobre cor primária (Escuro)",
+            dark["--cli-dark-primary-contrast"],
+            dark["--cli-dark-primary"],
+            4.5,
+        ),
+        (
+            "dark_primary_ui_component",
+            "Componente UI primário sobre card (Escuro)",
+            dark["--cli-dark-primary"],
+            dark["--cli-dark-bg-card"],
+            3.0,
+        ),
+    ]
+
+    checks: list[dict[str, Any]] = []
+    warnings: list[str] = []
+
+    for key, label, fg_hex, bg_hex, min_ratio in specs:
+        ratio = contrast_ratio(fg_hex, bg_hex)
+        ok = ratio >= min_ratio
+        checks.append(
+            {
+                "key": key,
+                "label": label,
+                "fg": fg_hex,
+                "bg": bg_hex,
+                "ratio": ratio,
+                "min_ratio": min_ratio,
+                "passed": ok,
+            }
+        )
+        if not ok:
+            warnings.append(
+                f"{label}: contraste {ratio:.2f}:1 abaixo do mínimo "
+                f"WCAG 2.2 AA ({min_ratio:.1f}:1)."
+            )
+
+    return {
+        "passed": len(warnings) == 0,
+        "standard": "WCAG 2.2 AA",
+        "checks": checks,
+        "warnings": warnings,
     }
 
 
