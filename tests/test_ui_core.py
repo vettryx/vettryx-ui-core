@@ -303,7 +303,11 @@ class ViewsAndTemplatesTests(TestCase):
 class AntiInlineTemplateAuditTests(TestCase):
     """Auditoria estática obrigatória: zero <style>, <script> inline ou atributos inline."""
 
-    TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "vettryx_ui_core" / "templates"
+    REPO_ROOT = Path(__file__).resolve().parent.parent
+    TEMPLATE_DIRS = (
+        REPO_ROOT / "vettryx_ui_core" / "templates",
+        REPO_ROOT / "vettryx_ui_showcase" / "templates",
+    )
 
     STYLE_TAG_RE = re.compile(r"<\s*style\b", re.IGNORECASE)
     INLINE_STYLE_ATTR_RE = re.compile(r"\bstyle\s*=", re.IGNORECASE)
@@ -314,12 +318,16 @@ class AntiInlineTemplateAuditTests(TestCase):
     )
 
     def test_all_templates_have_zero_inline_code(self) -> None:
-        html_files = sorted(self.TEMPLATES_DIR.rglob("*.html"))
+        html_files = sorted(
+            html_file
+            for tpl_dir in self.TEMPLATE_DIRS
+            for html_file in tpl_dir.rglob("*.html")
+        )
         self.assertGreater(len(html_files), 0, "Nenhum template HTML encontrado para auditoria.")
 
         for html_file in html_files:
             content = html_file.read_text(encoding="utf-8")
-            rel = html_file.relative_to(self.TEMPLATES_DIR)
+            rel = html_file.relative_to(self.REPO_ROOT)
 
             self.assertIsNone(
                 self.STYLE_TAG_RE.search(content),
@@ -522,3 +530,73 @@ class TemplateTagsAndDataTableTests(TestCase):
         view = ThemeListView()
         self.assertIsNone(view.get_safe_ordering(factory.get("/?order_by=palette")))
         self.assertEqual(view.get_safe_ordering(factory.get("/?order_by=-name")), "-name")
+
+
+class AccessibilityI18nAndShowcaseTests(TestCase):
+    """Testes de auditoria WCAG 2.2 AA, internacionalização (pt-BR/en/es) e showcase."""
+
+    def test_wcag_contrast_and_official_presets_pass_aa(self) -> None:
+        self.assertEqual(color_engine.contrast_ratio("#000000", "#FFFFFF"), 21.0)
+        self.assertGreaterEqual(color_engine.contrast_ratio("#023047", "#FFFFFF"), 12.0)
+
+        default_audit = color_engine.audit_palette_wcag(color_engine.DEFAULT_VETTRYX_PALETTE)
+        self.assertTrue(default_audit["passed"], default_audit["warnings"])
+        self.assertEqual(default_audit["warnings"], [])
+
+        for preset_key, preset_data in color_engine.PRESET_PALETTES.items():
+            audit = color_engine.audit_palette_wcag(preset_data["palette"])
+            self.assertTrue(
+                audit["passed"],
+                f"Preset '{preset_key}' falhou WCAG 2.2 AA: {audit['warnings']}",
+            )
+
+        # Paleta propositalmente sem contraste deve falhar com avisos claros
+        bad_palette = ["#E2E8F0", "#CBD5E1", "#F1F5F9", "#FFFFFF", "#CBD5E1"]
+        bad_audit = color_engine.audit_palette_wcag(bad_palette)
+        self.assertFalse(bad_audit["passed"])
+        self.assertGreater(len(bad_audit["warnings"]), 0)
+
+    def test_i18n_translations_active_in_pt_br_en_and_es(self) -> None:
+        from django.utils import translation
+        from django.utils.translation import gettext
+
+        with translation.override("pt-br"):
+            self.assertEqual(str(BrandTheme._meta.verbose_name), "Tema de Marca")
+            self.assertEqual(gettext("Exportar CSV"), "Exportar CSV")
+            modal_pt = render_to_string("vettryx_ui/includes/confirm_modal.html")
+            self.assertIn("Confirmar ação", modal_pt)
+
+        with translation.override("en"):
+            self.assertEqual(str(BrandTheme._meta.verbose_name), "Brand Theme")
+            self.assertEqual(gettext("Exportar CSV"), "Export CSV")
+            modal_en = render_to_string("vettryx_ui/includes/confirm_modal.html")
+            self.assertIn("Confirm action", modal_en)
+            self.assertIn("Cancel", modal_en)
+
+        with translation.override("es"):
+            self.assertEqual(str(BrandTheme._meta.verbose_name), "Tema de Marca")
+            self.assertEqual(gettext("Limpar filtros"), "Limpiar filtros")
+            modal_es = render_to_string("vettryx_ui/includes/confirm_modal.html")
+            self.assertIn("Confirmar acción", modal_es)
+            self.assertIn("Cancelar", modal_es)
+
+    def test_showcase_index_renders_components_and_validates_form(self) -> None:
+        url = reverse("vettryx_ui_showcase:index")
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        body = resp.content.decode("utf-8")
+
+        self.assertIn("Catálogo Visual", body)
+        self.assertIn("WCAG 2.2 AA", body)
+        self.assertIn("vx-skip-link", body)
+        self.assertIn("vx-kpi-value", body)
+        self.assertIn("vx-badge", body)
+        self.assertIn("data-datatable", body)
+        self.assertIn('data-mask="cpf-cnpj"', body)
+        self.assertIn("data-address-cep", body)
+        self.assertIn("data-modal-open", body)
+
+        # POST com campos obrigatórios vazios renderiza erros acessíveis via vettryx_field
+        post_resp = self.client.post(url, data={"full_name": "", "document": ""})
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertIn("vx-field-error", post_resp.content.decode("utf-8"))
