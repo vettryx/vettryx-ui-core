@@ -2,7 +2,12 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v0.3.0 — Acessibilidade, I18n e Storybook Django (Atual)
+## v1.0.0 — Release Estável (Atual)
+- [x] API congelada de tokens CSS e contratos JS (`data-*`)
+- [x] Publicação automatizada no PyPI / registro privado VETTRYX Tech
+- [x] Documentação completa de integração para projetos Django corporativos
+
+## v0.3.0 — Acessibilidade, I18n e Storybook Django
 - [x] Auditoria WCAG 2.2 AA automatizada nos presets oficiais
 - [x] Internacionalização completa (`pt-BR`, `en`, `es`)
 - [x] App opcional de catálogo visual (`vettryx_ui_showcase`) para visualização de todos os componentes em tempo real
@@ -29,7 +34,3 @@ Plano de evolução do pacote oficial de UI, Design System e White-Label da **VE
 - [x] Assets estáticos organizados: `tokens.css`, `layout.css`, `components.css`, `auth.css`, `theme-switcher.js`, `modals-and-toasts.js`, `theme-editor.js`, `input-masks.js`, `address-autocomplete.js` e `vettryx-logo.svg`
 - [x] Suíte de testes isolada em SQLite em memória com auditoria anti-inline automatizada
 
-## v1.0.0 — Release Estável
-- [ ] API congelada de tokens CSS e contratos JS (`data-*`)
-- [ ] Publicação automatizada no PyPI / registro privado VETTRYX Tech
-- [ ] Documentação completa de integração para projetos Django corporativos

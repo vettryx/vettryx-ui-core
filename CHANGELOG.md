@@ -5,6 +5,16 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.0] - 2026-12-16
+
+### Adicionado
+- **Release Estável (`Development Status :: 5 - Production/Stable`)** com contratos públicos congelados da série `v1.x` documentados em `API_CONTRACT.md` e governança SemVer registrada em `AGENTS.md`.
+- Exports públicos lazy em `vettryx_ui_core`: `BrandTheme`, `resolve_brand_theme`, `audit_palette_wcag`, `VettryxDataTableMixin` e `__version__`.
+- Aliases tonais congelados `--brand-color-{idx}-{100,200,300,500,700}` no endpoint `/theme.css` e atributo contratual `data-remove-brand-asset` no editor White-Label.
+- Workflow automatizado de release e publicação `.github/workflows/release.yml` (validação com Ruff/migrations/Django tests, build `sdist`/`wheel` com `twine check`, GitHub Release automática com artefatos e publicação condicional via `VETTRYX_PYPI_TOKEN`).
+- Documentação completa de integração para projetos Django corporativos em `README.md`.
+- Suíte dedicada de testes de contrato `v1.0.0` em `tests/test_ui_core.py`.
+
 ## [0.3.0] - 2026-12-16
 
 ### Adicionado
