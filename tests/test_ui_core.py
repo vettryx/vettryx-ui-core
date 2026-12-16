@@ -600,3 +600,88 @@ class AccessibilityI18nAndShowcaseTests(TestCase):
         post_resp = self.client.post(url, data={"full_name": "", "document": ""})
         self.assertEqual(post_resp.status_code, 200)
         self.assertIn("vx-field-error", post_resp.content.decode("utf-8"))
+
+
+class V1ContractFreezeTests(TestCase):
+    """Testes de congelamento dos contratos públicos da série v1.x (API_CONTRACT.md)."""
+
+    REPO_ROOT = Path(__file__).resolve().parent.parent
+
+    def test_public_python_exports_and_version_1_0_0(self) -> None:
+        import vettryx_ui_core
+        from vettryx_ui_core import (
+            BrandTheme as PublicBrandTheme,
+        )
+        from vettryx_ui_core import (
+            VettryxDataTableMixin,
+            __version__,
+            audit_palette_wcag,
+            resolve_brand_theme,
+        )
+
+        self.assertEqual(__version__, "1.0.0")
+        self.assertEqual(vettryx_ui_core.__version__, "1.0.0")
+        self.assertIs(PublicBrandTheme, BrandTheme)
+        self.assertTrue(callable(resolve_brand_theme))
+        self.assertTrue(callable(audit_palette_wcag))
+        self.assertTrue(isinstance(VettryxDataTableMixin, type))
+
+    def test_frozen_css_tokens_and_utility_classes_in_theme_css(self) -> None:
+        resp = self.client.get(reverse("vettryx_ui:theme_css"))
+        self.assertEqual(resp.status_code, 200)
+        css = resp.content.decode("utf-8")
+
+        for token in (
+            "--brand-primary",
+            "--brand-accent",
+            "--brand-secondary",
+            "--brand-surface",
+            "--brand-muted",
+            "--brand-color-1",
+            "--brand-color-1-100",
+            "--brand-color-1-200",
+            "--brand-color-1-300",
+            "--brand-color-1-500",
+            "--brand-color-1-700",
+            ".bg-brand-c1",
+            ".bg-brand-c1-v1",
+            ".bg-brand-c1-v5",
+        ):
+            self.assertIn(token, css, f"Token/classe congelada ausente em /theme.css: {token}")
+
+    def test_frozen_data_attributes_present_in_js_and_templates(self) -> None:
+        js_dir = self.REPO_ROOT / "vettryx_ui_core" / "static" / "vettryx_ui" / "js"
+        tpl_dirs = (
+            self.REPO_ROOT / "vettryx_ui_core" / "templates",
+            self.REPO_ROOT / "vettryx_ui_showcase" / "templates",
+        )
+
+        js_corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(js_dir.glob("*.js")))
+        showcase_html = self.client.get(reverse("vettryx_ui_showcase:index")).content.decode(
+            "utf-8"
+        )
+        tpl_corpus = (
+            showcase_html
+            + "\n"
+            + "\n".join(
+                p.read_text(encoding="utf-8")
+                for d in tpl_dirs
+                for p in sorted(d.rglob("*.html"))
+            )
+        )
+
+        for attr in (
+            "data-mask",
+            "data-address-cep",
+            "data-address-street",
+            "data-datatable",
+            "data-confirm",
+            "data-modal-open",
+            "data-remove-brand-asset",
+        ):
+            self.assertIn(attr, js_corpus, f"Atributo contratual {attr} ausente nos arquivos JS.")
+            self.assertIn(
+                attr,
+                tpl_corpus,
+                f"Atributo contratual {attr} ausente nos templates/HTML renderizados.",
+            )
