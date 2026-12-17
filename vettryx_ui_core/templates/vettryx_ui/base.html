@@ -5,6 +5,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {% if pwa_config.enabled %}
+        {% include "vettryx_ui/includes/pwa_head.html" %}
+    {% endif %}
     <title>{% block title %}{% if brand_theme.name %}{{ brand_theme.name }}{% else %}{{ ui_app_title|default:'VETTRYX Tech' }}{% endif %}{% endblock %}</title>
     {% if brand_theme.favicon %}
         <link rel="icon" href="{{ brand_theme.favicon.url }}">

@@ -25,6 +25,8 @@
 
     function applyTheme(theme) {
         document.documentElement.setAttribute("data-theme", theme);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta?.dataset[theme]) meta.content = meta.dataset[theme];
         const toggleButtons = document.querySelectorAll("[data-theme-toggle]");
         toggleButtons.forEach((btn) => {
             const nextLabel = theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro";

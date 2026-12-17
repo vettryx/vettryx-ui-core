@@ -10,6 +10,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 
 from vettryx_ui_core.models import resolve_brand_theme
+from vettryx_ui_core.pwa import pwa_context
 
 
 def brand_theme(request: HttpRequest) -> dict[str, Any]:
@@ -17,6 +18,16 @@ def brand_theme(request: HttpRequest) -> dict[str, Any]:
     active_theme = resolve_brand_theme(request)
     return {
         "brand_theme": active_theme,
+        "pwa_config": pwa_context(active_theme)
+        if getattr(settings, "VETTRYX_UI_PWA_ENABLED", False)
+        else {
+            "enabled": False,
+            "offline_enabled": False,
+            "scope": "/",
+            "short_name": "",
+            "theme_color": "",
+            "sw_url": "",
+        },
         "brand_palette": active_theme.get_palette(),
         "brand_default_mode": active_theme.default_mode,
         "vettryx_ui_base_template": getattr(
