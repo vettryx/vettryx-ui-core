@@ -5,6 +5,19 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-12-17
+
+### Adicionado
+
+- Paginação compacta até 480px, áreas de toque ampliadas e suporte à preferência por movimento reduzido.
+- Ajustes para recortes de tela, altura dinâmica e autenticação em telas pequenas.
+
+### Corrigido
+
+- O menu móvel mantém os rótulos visíveis mesmo quando a barra lateral foi recolhida no desktop. A barra superior acomoda ações em várias linhas.
+- Modais longos permitem rolar o conteúdo e manter as ações visíveis. O foco retorna ao acionador ao fechar o diálogo.
+- Campos, uploads e indicadores aceitam conteúdo longo em telas estreitas. O editor preserva as opções de tons ao alterar o HEX.
+
 ## [1.2.0] - 2026-12-17
 
 ### Adicionado
