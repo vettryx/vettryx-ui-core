@@ -8,13 +8,19 @@ from typing import Any
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.http import HttpRequest, HttpResponse, HttpResponseNotModified, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.template.loader import render_to_string
+from django.templatetags.static import static
+from django.urls import reverse, reverse_lazy
+from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext_lazy as _
 from django.views import View
+from django.views.decorators.http import require_safe
 
+from vettryx_ui_core import __version__
 from vettryx_ui_core.color_engine import (
     PRESET_PALETTES,
     audit_palette_wcag,
@@ -26,6 +32,13 @@ from vettryx_ui_core.models import (
     BrandTheme,
     is_multitenant_resolver_configured,
     resolve_brand_theme,
+)
+from vettryx_ui_core.pwa import (
+    ICON_SIZES,
+    STATIC_ROOT,
+    build_pwa_manifest,
+    pwa_settings,
+    render_pwa_icon_png,
 )
 
 
@@ -273,3 +286,80 @@ class BrandThemeAssetDeleteAPIView(StaffRequiredMixin, View):
         self, request: HttpRequest, asset_field: str | None = None, *args: Any, **kwargs: Any
     ) -> JsonResponse:
         return self._delete_asset(request, asset_field)
+
+
+def _pwa_response(request, content, mime):
+    etag = '"' + hashlib.sha256(content).hexdigest() + '"'
+    if ThemeCSSView._etag_matches(request.headers.get("If-None-Match", ""), etag):
+        response = HttpResponseNotModified()
+    else:
+        response = HttpResponse(content, content_type=mime)
+    response["ETag"] = etag
+    if is_multitenant_resolver_configured():
+        response["Cache-Control"] = "private, no-cache, must-revalidate"
+        patch_vary_headers(response, ["Cookie", "Authorization"])
+    else:
+        age = max(0, int(getattr(settings, "VETTRYX_UI_THEME_CSS_MAX_AGE", 300)))
+        response["Cache-Control"] = f"public, max-age={age}, must-revalidate"
+    return response
+
+
+@login_not_required
+@require_safe
+def pwa_manifest(request):
+    if not pwa_settings()["enabled"]:
+        raise Http404
+    manifest = build_pwa_manifest(request, resolve_brand_theme(request))
+    content = json.dumps(manifest, ensure_ascii=False).encode()
+    response = _pwa_response(request, content, "application/manifest+json")
+    patch_vary_headers(response, ["Accept-Language"])
+    return response
+
+
+@login_not_required
+@require_safe
+def pwa_icon(request, size, maskable=False):
+    if size not in ICON_SIZES or not pwa_settings()["enabled"]:
+        raise Http404
+    data = render_pwa_icon_png(resolve_brand_theme(request), size, maskable)
+    return _pwa_response(request, data, "image/png")
+
+
+@login_not_required
+@require_safe
+def pwa_service_worker(request):
+    config = pwa_settings()
+    if not config["offline_enabled"]:
+        raise Http404
+    worker = (STATIC_ROOT / "js/service-worker.js").read_text(encoding="utf8")
+    assets = [
+        static("vettryx_ui/" + name)
+        for name in ("css/tokens.css", "css/auth.css", "css/components.css", "js/offline.js")
+    ]
+    options = json.dumps(
+        {
+            "prefix": config["cache_prefix"],
+            "scope": config["scope"],
+            "offline": reverse("vettryx_ui:pwa_offline"),
+            "assets": assets,
+            "version": __version__,
+        }
+    )
+    response = HttpResponse(
+        worker.replace("/* PWA_CONFIG */ null", options, 1),
+        content_type="application/javascript",
+    )
+    response["Service-Worker-Allowed"] = config["scope"]
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+@login_not_required
+@require_safe
+def pwa_offline(request):
+    if not pwa_settings()["offline_enabled"]:
+        raise Http404
+    # Sem RequestContext para não resolver tema, usuário ou mensagens.
+    response = HttpResponse(render_to_string("vettryx_ui/offline.html"))
+    response["X-Vettryx-Offline"] = "1"
+    return response

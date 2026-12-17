@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Sem conexão</title>
+    <link rel="stylesheet" href="{% static 'vettryx_ui/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'vettryx_ui/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'vettryx_ui/css/auth.css' %}">
+    <script src="{% static 'vettryx_ui/js/offline.js' %}" defer></script>
+</head>
+<body class="vtx-auth-body">
+    <main class="vtx-auth-wrapper">
+        <section class="vtx-auth-card">
+            <h1 class="vtx-auth-title">Sem conexão</h1>
+            <p>Verifique sua conexão com a internet e tente abrir a página novamente.</p>
+            <button class="vtx-btn vtx-btn-primary" type="button" data-pwa-retry>Tentar novamente</button>
+        </section>
+    </main>
+</body>
+</html>

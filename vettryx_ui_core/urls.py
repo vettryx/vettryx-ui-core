@@ -8,11 +8,25 @@ from vettryx_ui_core.views import (
     BrandThemeUpdateView,
     ThemeCSSView,
     ThemePaletteAPIView,
+    pwa_icon,
+    pwa_manifest,
+    pwa_offline,
+    pwa_service_worker,
 )
 
 app_name = "vettryx_ui"
 
 urlpatterns = [
+    path("manifest.webmanifest", pwa_manifest, name="pwa_manifest"),
+    path("pwa/icons/<int:size>.png", pwa_icon, name="pwa_icon"),
+    path(
+        "pwa/icons/maskable-512.png",
+        pwa_icon,
+        {"size": 512, "maskable": True},
+        name="pwa_icon_maskable",
+    ),
+    path("sw.js", pwa_service_worker, name="pwa_service_worker"),
+    path("offline/", pwa_offline, name="pwa_offline"),
     path("theme.css", ThemeCSSView.as_view(), name="theme_css"),
     path("api/v1/theme/", ThemePaletteAPIView.as_view(), name="theme_api"),
     path("api/theme/palette/", ThemePaletteAPIView.as_view(), name="theme_palette_api"),
