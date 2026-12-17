@@ -48,13 +48,20 @@
         return toast;
     }
 
-    function openModal(modalId) {
+    const returnFocus = new WeakMap();
+
+    function openModal(modalId, trigger = document.activeElement) {
         const modal = document.getElementById(modalId);
         if (!modal) {
             return;
         }
+        if (!modal.classList.contains("is-open")) returnFocus.set(modal, trigger);
+        document.documentElement.classList.add("has-open-modal");
         modal.classList.add("is-open");
         modal.setAttribute("aria-hidden", "false");
+        const dialog = modal.querySelector(".vtx-modal-dialog") || modal;
+        dialog.tabIndex = -1;
+        (dialog.querySelector("[autofocus], [data-modal-close]:not(:disabled)") || dialog).focus();
     }
 
     function closeModal(modal) {
@@ -62,6 +69,12 @@
             return;
         }
         modal.classList.remove("is-open");
+        const trigger = returnFocus.get(modal);
+        returnFocus.delete(modal);
+        if (!document.querySelector(".vtx-modal-backdrop.is-open")) {
+            document.documentElement.classList.remove("has-open-modal");
+        }
+        if (trigger?.isConnected) trigger.focus();
         modal.setAttribute("aria-hidden", "true");
     }
 
@@ -91,7 +104,7 @@
         }
 
         pendingConfirmCallback = typeof options.onConfirm === "function" ? options.onConfirm : null;
-        openModal("vtx-confirm-modal");
+        openModal("vtx-confirm-modal", options.trigger);
     }
 
     function initModals() {
@@ -99,7 +112,7 @@
             const openTrigger = event.target.closest("[data-modal-open]");
             if (openTrigger) {
                 event.preventDefault();
-                openModal(openTrigger.getAttribute("data-modal-open"));
+                openModal(openTrigger.getAttribute("data-modal-open"), openTrigger);
                 return;
             }
 
@@ -138,6 +151,7 @@
                 const href = confirmBtn.getAttribute("href");
 
                 confirmAction({
+                    trigger: confirmBtn,
                     title,
                     message,
                     confirmLabel,
@@ -164,6 +178,7 @@
             }
             event.preventDefault();
             confirmAction({
+                trigger: event.submitter || document.activeElement,
                 title: form.getAttribute("data-confirm-title") || "Confirmar ação",
                 message,
                 confirmLabel: form.getAttribute("data-confirm-label") || "Confirmar",

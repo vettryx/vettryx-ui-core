@@ -18,6 +18,7 @@
 }
 
 .vtx-card-header {
+    flex-wrap: wrap;
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--borda-suave);
     display: flex;
@@ -299,6 +300,7 @@
 }
 
 .vtx-pagination-list {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 0.35rem;
@@ -341,13 +343,16 @@
 
 /* Modais */
 .vtx-modal-backdrop {
+    --modal-top: calc(1rem + env(safe-area-inset-top, 0px));
+    --modal-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     position: fixed;
     inset: 0;
     background-color: rgba(2, 18, 28, 0.62);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: var(--modal-top) calc(1rem + env(safe-area-inset-right, 0px))
+        var(--modal-bottom) calc(1rem + env(safe-area-inset-left, 0px));
     z-index: 60;
 }
 
@@ -356,6 +361,12 @@
 }
 
 .vtx-modal-dialog {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-wrap: anywhere;
     background-color: var(--bg-card);
     border: 1px solid var(--borda-suave);
     border-radius: var(--radius-lg);
@@ -379,13 +390,23 @@
     font-weight: 700;
 }
 
+.vtx-modal-header,
+.vtx-modal-footer {
+    flex: none;
+}
+
 .vtx-modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex: 1 1 auto;
     padding: 1.25rem;
     color: var(--text-secondary);
     font-size: 0.925rem;
 }
 
 .vtx-modal-footer {
+    flex-wrap: wrap;
     padding: 0.875rem 1.25rem;
     border-top: 1px solid var(--borda-suave);
     background-color: var(--bg-subtle);
@@ -397,14 +418,17 @@
 /* Toasts */
 .vtx-toast-container {
     position: fixed;
-    top: 1rem;
-    right: 1rem;
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
     z-index: 80;
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
     max-width: 380px;
-    width: calc(100% - 2rem);
+    width: calc(100% - 2rem - env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px));
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-wrap: anywhere;
 }
 
 .vtx-toast {
@@ -436,6 +460,9 @@
 }
 
 .vtx-toast-close {
+    min-width: 40px;
+    min-height: 40px;
+    flex: none;
     background: transparent;
     border: none;
     color: var(--text-secondary);
@@ -532,7 +559,7 @@
 
 .vtx-asset-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 1rem;
 }
 
@@ -649,6 +676,7 @@
 }
 
 .vx-kpi-header {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1012,4 +1040,88 @@
 
 [data-sample="muted"] {
     background-color: var(--brand-muted);
+}
+
+.vtx-asset-card,
+.vx-kpi,
+.vx-kpi-value,
+.vx-field,
+.vtx-form-group {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vx-kpi-header .vx-badge {
+    white-space: normal;
+}
+
+.vx-field-control,
+.vx-field-control :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+.vtx-form-group :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+.vtx-asset-card input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.vtx-asset-card input[type="file"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vtx-pagination-current {
+    display: none;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    .vtx-btn,
+    .vx-btn,
+    .vtx-btn-sm,
+    .vtx-btn-icon,
+    [data-sidebar-toggle],
+    [data-theme-toggle],
+    .vtx-office-swatch,
+    .vtx-page-link,
+    .vx-datatable-sort-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .vtx-color-input {
+        width: 44px;
+        height: 44px;
+    }
+
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea,
+    .vtx-input,
+    .vtx-select,
+    .vtx-textarea,
+    .vx-lang-select,
+    .vtx-color-meta input {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .vtx-pagination > .vtx-help-text,
+    .vtx-pagination-number {
+        display: none;
+    }
+
+    .vtx-pagination-current {
+        display: block;
+        flex: 1;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .vtx-pagination-list {
+        width: 100%;
+    }
+
+    .vtx-card-header > div {
+        flex-basis: 100%;
+    }
 }

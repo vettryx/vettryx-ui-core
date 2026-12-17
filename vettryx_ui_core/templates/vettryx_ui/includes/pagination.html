@@ -13,11 +13,14 @@
             {% endif %}
         </li>
 
+        <li class="vtx-pagination-current" aria-current="page">
+            {% blocktrans with current=page_obj.number total_pages=page_obj.paginator.num_pages %}Página {{ current }} de {{ total_pages }}{% endblocktrans %}
+        </li>
         {% for num in page_obj.paginator.page_range %}
             {% if page_obj.number == num %}
-                <li><span class="vtx-page-link is-active" aria-current="page">{{ num }}</span></li>
+                <li class="vtx-pagination-number"><span class="vtx-page-link is-active" aria-current="page">{{ num }}</span></li>
             {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                <li><a class="vtx-page-link" href="?page={{ num }}{% if query_string %}&amp;{{ query_string }}{% endif %}">{{ num }}</a></li>
+                <li class="vtx-pagination-number"><a class="vtx-page-link" href="?page={{ num }}{% if query_string %}&amp;{{ query_string }}{% endif %}">{{ num }}</a></li>
             {% endif %}
         {% endfor %}
 
