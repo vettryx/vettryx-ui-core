@@ -234,6 +234,7 @@
             sheet.replaceSync(rules.join("\n"));
         }
 
+        let optionLabels = [];
         let revision = 0;
         function preview() {
             const current = ++revision;
@@ -254,10 +255,16 @@
                 const index = legacy && i < 3 && palette[i] ? i :
                     palette.findIndex(item => item.id === ref?.color_id);
                 const tone = Math.max(0, levels.indexOf(ref?.level));
-                control.options.length = 1;
-                matrix.forEach((col, n) => levels.forEach((level, t) => {
-                    control.add(new Option(col.label + " · " + (t ? level : "Base"), n + "-" + t));
-                }));
+                if (matrix.length !== optionLabels.length) control.options.length = 1;
+                matrix.forEach((col, n) => {
+                    if (matrix.length === optionLabels.length && col.label === optionLabels[n]) return;
+                    levels.forEach((level, t) => {
+                        const label = col.label + " · " + (t ? level : "Base");
+                        const option = control.options[1 + n * levels.length + t];
+                        if (option) option.text = label;
+                        else control.add(new Option(label, n + "-" + t));
+                    });
+                });
                 control.value = index < 0 ? "default" : index + "-" + tone;
                 const color = index < 0 ? DEFAULT_PALETTE[i] :
                     tone ? matrix[index].variations[tone - 1].hex : matrix[index].base;
@@ -268,6 +275,7 @@
                     vars["--brand-" + role + "-fg"] = vars[prefix + alias + "-contrast"] = pickContrastingFg(hex);
                 }
             });
+            optionLabels = matrix.map(col => col.label);
             light["--cli-bg-sidebar"] = light["--brand-primary"];
             light["--cli-sidebar-text"] = light["--brand-primary-fg"];
             applySheet(light, dark, matrix);
@@ -434,6 +442,7 @@
                         title: "Remover asset de marca",
                         message: `Deseja remover permanentemente ${assetLabel}?`,
                         confirmLabel: "Remover",
+                        trigger: deleteBtn,
                         onConfirm: performDelete,
                     });
                 } else {
