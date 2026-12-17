@@ -2,7 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v1.4.1 — Tema e navegação móvel (Atual)
+## v1.5.0 — Painel BI (Atual)
+
+- [x] Grade responsiva, preferências por painel, detalhamento de gráficos e exportação CSV.
+
+## v1.4.1 — Tema e navegação móvel
 
 - [x] Tema inicial pelo cookie, seletor sol/lua, barra móvel em uma linha e contraste dos ícones PWA.
 

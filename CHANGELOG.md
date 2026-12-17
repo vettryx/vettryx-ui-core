@@ -5,6 +5,10 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.5.0] - 2026-12-17
+
+- Painel BI personalizável com gráficos por período, consulta de registros por segmento e exportação CSV.
+
 ## [1.4.1] - 2026-12-17
 
 - O painel e a autenticação aplicam o tema do cookie antes da primeira pintura.
