@@ -11,7 +11,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template.loader import render_to_string
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils.safestring import SafeString
 from PIL import Image
@@ -939,3 +939,145 @@ class MobileLayoutTests(SimpleTestCase):
         self.assertIn("Página 2 de 3", page)
         self.assertIn("?page=1&amp;q=abc", page)
         self.assertIn("?page=3&amp;q=abc", page)
+
+
+class PwaTests(TestCase):
+    def setUp(self):
+        self.theme = BrandTheme.objects.create(
+            name="Marca Teste",
+            tagline="Portal",
+            is_active=True,
+            palette=[{"id": "blue", "hex": "#123456"}, {"id": "paper", "hex": "#FAFAFA"}],
+            role_map={"primary": {"color_id": "blue"}, "surface": {"color_id": "paper"}},
+        )
+
+    def shells(self):
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/")
+        for name in ("base", "auth_base"):
+            yield render_to_string(f"vettryx_ui/{name}.html", request=request)
+
+    def test_disabled(self):
+        for page in self.shells():
+            for marker in (
+                "manifest.webmanifest",
+                "theme-color",
+                "apple-touch-icon",
+                "mobile-web-app",
+                "pwa-register.js",
+            ):
+                self.assertNotIn(marker, page)
+        for url in ("/manifest.webmanifest", "/sw.js", "/offline/", "/pwa/icons/192.png"):
+            self.assertEqual(self.client.get(url).status_code, 404)
+
+    @override_settings(VETTRYX_UI_PWA_ENABLED=True)
+    def test_manifest_and_install_only(self):
+        for page in self.shells():
+            self.assertIn('rel="manifest"', page)
+            self.assertIn('name="theme-color" content="#123456"', page)
+            self.assertIn('rel="apple-touch-icon"', page)
+            self.assertNotIn("pwa-register.js", page)
+        response = self.client.get("/manifest.webmanifest")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/manifest+json")
+        data = json.loads(response.content)
+        self.assertEqual(data["name"], self.theme.name)
+        self.assertEqual(data["short_name"], self.theme.name)
+        self.assertEqual(data["description"], "Portal")
+        self.assertEqual(data["theme_color"], "#123456")
+        self.assertEqual(data["background_color"], "#FAFAFA")
+        self.assertEqual(data["display"], "standalone")
+        self.assertEqual(
+            [i["src"] for i in data["icons"]],
+            ["/pwa/icons/192.png", "/pwa/icons/512.png", "/pwa/icons/maskable-512.png"],
+        )
+        self.assertEqual(data["icons"][-1]["purpose"], "maskable")
+        cached = self.client.get("/manifest.webmanifest", HTTP_IF_NONE_MATCH=response["ETag"])
+        self.assertEqual(cached.status_code, 304)
+        self.assertEqual(self.client.get("/sw.js").status_code, 404)
+
+    @override_settings(VETTRYX_UI_PWA_ENABLED=True)
+    def test_fallback_icons(self):
+        for name in ("180", "192", "512", "maskable-512"):
+            response = self.client.get(f"/pwa/icons/{name}.png")
+            size = int(name.split("-")[-1])
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response["Content-Type"], "image/png")
+            with Image.open(io.BytesIO(response.content)) as image:
+                self.assertEqual(image.format, "PNG")
+                self.assertEqual(image.size, (size, size))
+                image.verify()
+        self.assertEqual(self.client.get("/pwa/icons/2048.png").status_code, 404)
+
+    def test_invalid_media_and_logo_fallback(self):
+        from unittest.mock import patch
+
+        from vettryx_ui_core.pwa import render_pwa_icon_png
+
+        fallback = render_pwa_icon_png(self.theme, 192)
+        self.theme.favicon = "missing.png"
+        self.theme.logo_light = "broken.png"
+        with patch.object(
+            self.theme.favicon.storage,
+            "open",
+            side_effect=[FileNotFoundError(), io.BytesIO(b"broken")],
+        ):
+            self.assertEqual(render_pwa_icon_png(self.theme, 192), fallback)
+        with patch.object(
+            self.theme.favicon.storage,
+            "open",
+            side_effect=[io.BytesIO(b"broken"), _make_test_png()],
+        ):
+            png = render_pwa_icon_png(self.theme, 512, maskable=True)
+            with Image.open(io.BytesIO(png)) as icon:
+                self.assertEqual(icon.getpixel((256, 256)), (2, 48, 71))
+                self.assertNotEqual(icon.getpixel((0, 0)), (2, 48, 71))
+
+    @override_settings(
+        VETTRYX_UI_PWA_ENABLED=True,
+        VETTRYX_UI_PWA_OFFLINE_ENABLED=True,
+        VETTRYX_UI_PWA_SCOPE="/portal/",
+        VETTRYX_UI_PWA_START_URL="/portal/",
+        VETTRYX_UI_PWA_APP_ID="/portal/",
+        VETTRYX_UI_PWA_SHORT_NAME="App",
+        VETTRYX_UI_PWA_CACHE_PREFIX="Portal Teste",
+    )
+    def test_public_offline_and_worker(self):
+        for page in self.shells():
+            self.assertIn("pwa-register.js", page)
+            self.assertIn('data-sw-scope="/portal/"', page)
+        response = self.client.get("/sw.js")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/javascript")
+        self.assertEqual(response["Service-Worker-Allowed"], "/portal/")
+        self.assertEqual(response["Cache-Control"], "no-cache")
+        self.assertContains(response, "portal-teste-")
+        self.assertNotContains(response, "/* PWA_CONFIG */")
+        self.assertEqual(self.client.post("/sw.js").status_code, 405)
+        manifest = json.loads(self.client.get("/manifest.webmanifest").content)
+        self.assertEqual(manifest["short_name"], "App")
+        self.assertEqual(manifest["scope"], "/portal/")
+        page = self.client.get("/offline/")
+        self.assertContains(page, "Tentar novamente")
+        self.assertNotContains(page, "theme.css")
+        self.assertNotContains(page, self.theme.name)
+        self.assertNotContains(page, "data-vtx-shell")
+
+    @override_settings(VETTRYX_UI_PWA_ENABLED=True)
+    def test_tenant_revalidation(self):
+        other = BrandTheme(name="Outra marca", palette=["#DDEEFF"])
+
+        def resolve(request):
+            return other if request.headers.get("X-Tenant") else self.theme
+
+        with self.settings(VETTRYX_UI_THEME_RESOLVER=resolve):
+            first = self.client.get("/manifest.webmanifest")
+            second = self.client.get(
+                "/manifest.webmanifest", HTTP_X_TENANT="other", HTTP_IF_NONE_MATCH=first["ETag"]
+            )
+            self.assertEqual(second.status_code, 200)
+            self.assertEqual(json.loads(second.content)["name"], other.name)
+            self.assertIn("private", second["Cache-Control"])
+            self.assertIn("no-cache", second["Cache-Control"])
+            self.assertNotEqual(first["ETag"], second["ETag"])
