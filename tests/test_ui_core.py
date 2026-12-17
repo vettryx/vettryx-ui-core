@@ -11,11 +11,13 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template.loader import render_to_string
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils.safestring import SafeString
 from PIL import Image
 
 from vettryx_ui_core import color_engine
+from vettryx_ui_core.markdown import render_release_inline, render_release_notes
 from vettryx_ui_core.models import BrandTheme
 
 User = get_user_model()
@@ -726,3 +728,53 @@ class V1ContractFreezeTests(TestCase):
         with self.settings(VETTRYX_UI_BASE_TEMPLATE="vettryx_ui/auth_base.html"):
             custom_ctx = brand_theme_cp(factory.get("/"))
             self.assertEqual(custom_ctx["vettryx_ui_base_template"], "vettryx_ui/auth_base.html")
+
+
+class ReleaseMarkdownTests(SimpleTestCase):
+    def test_blocks_and_links(self):
+        html = render_release_notes(
+            "### Novidades\n#### API\n- **Busca**\n* `GET`\n> Atenção\n"
+            "Veja [docs](https://example.org) e http://example.org/a?x=1&y=2."
+        )
+        for fragment in (
+            '<h3 class="ui-md-h3">Novidades</h3>',
+            '<h4 class="ui-md-h4">API</h4>',
+            '<ul class="ui-md-list"><li><strong>Busca</strong></li>'
+            '<li><code class="ui-md-code">GET</code></li></ul>',
+            '<blockquote class="ui-md-quote">Atenção</blockquote>',
+            '<p class="ui-md-p">Veja ',
+            'href="https://example.org"',
+            'href="http://example.org/a?x=1&amp;y=2"',
+        ):
+            self.assertIn(fragment, html)
+        self.assertEqual(html.count('target="_blank" rel="noopener noreferrer"'), 2)
+
+    def test_untrusted_input(self):
+        raw = SafeString(
+            '<script>x</script><img onerror="x"> [a](JaVaScript:alert(1)) '
+            '[b](data:text/html,x) [c](vbscript:x) [d](https://example.org/" style="x)'
+        )
+        for render in (render_release_notes, render_release_inline):
+            html = render(raw)
+            self.assertIn("&lt;script&gt;", html)
+            self.assertIn("&lt;img onerror=", html)
+            self.assertNotRegex(html, r"<(?:script|img|a\b)|style=|javascript:|data:|vbscript:")
+
+    def test_template_filters(self):
+        from django.template import Context, Template
+
+        template = Template(
+            "{% load vettryx_ui %}{{ text|render_release_notes }}{{ text|render_release_inline }}"
+        )
+        self.assertEqual(
+            template.render(Context({"text": "**API**"})),
+            '<div class="ui-md-content"><p class="ui-md-p"><strong>API</strong></p></div>'
+            "<strong>API</strong>",
+        )
+
+    def test_empty(self):
+        for render in (render_release_notes, render_release_inline):
+            for value in (None, ""):
+                result = render(value)
+                self.assertIsInstance(result, SafeString)
+                self.assertEqual(result, "")

@@ -7,7 +7,11 @@ from typing import Any
 from django import template
 from django.utils.translation import gettext_lazy as _
 
+from vettryx_ui_core.markdown import render_release_inline, render_release_notes
+
 register = template.Library()
+register.filter(render_release_inline)
+register.filter(render_release_notes)
 
 VARIANT_ALIASES: dict[str, str] = {
     "ok": "ok",
