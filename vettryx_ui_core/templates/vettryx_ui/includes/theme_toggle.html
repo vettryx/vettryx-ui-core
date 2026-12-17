@@ -1,0 +1,15 @@
+{% load i18n %}
+{% trans "Ativar tema claro" as light_label %}
+{% trans "Ativar tema escuro" as dark_label %}
+<button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-icon" data-theme-toggle
+        data-light-label="{{ light_label }}" data-dark-label="{{ dark_label }}"
+        aria-label="{% if vx_initial_theme == 'dark' %}{{ light_label }}{% else %}{{ dark_label }}{% endif %}"
+        title="{% if vx_initial_theme == 'dark' %}{{ light_label }}{% else %}{{ dark_label }}{% endif %}">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <g class="vtx-sun">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </g>
+        <path class="vtx-moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+    </svg>
+</button>

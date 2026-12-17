@@ -16,7 +16,9 @@ from vettryx_ui_core.pwa import pwa_context
 def brand_theme(request: HttpRequest) -> dict[str, Any]:
     """Injeta o tema ativo (BrandTheme) e sua paleta em todos os templates."""
     active_theme = resolve_brand_theme(request)
+    preference = request.COOKIES.get("vx_theme")
     return {
+        "vx_initial_theme": preference if preference in ("light", "dark") else "light",
         "brand_theme": active_theme,
         "pwa_config": pwa_context(active_theme)
         if getattr(settings, "VETTRYX_UI_PWA_ENABLED", False)

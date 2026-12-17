@@ -9,8 +9,11 @@
     const SIDEBAR_STORAGE_KEY = "vettryx_ui_sidebar_collapsed";
 
     function resolveInitialTheme() {
+        const cookie = document.cookie.match(/(?:^|;\s*)vx_theme=(dark|light)(?:;|$)/);
+        if (cookie) return cookie[1];
         const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
         if (stored === "light" || stored === "dark") {
+            saveThemeCookie(stored);
             return stored;
         }
         const defaultMode = document.documentElement.getAttribute("data-default-mode") || "light";
@@ -29,7 +32,8 @@
         if (meta?.dataset[theme]) meta.content = meta.dataset[theme];
         const toggleButtons = document.querySelectorAll("[data-theme-toggle]");
         toggleButtons.forEach((btn) => {
-            const nextLabel = theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro";
+            const nextLabel = theme === "dark" ? btn.dataset.lightLabel || "Ativar tema claro"
+                : btn.dataset.darkLabel || "Ativar tema escuro";
             btn.setAttribute("aria-label", nextLabel);
             btn.setAttribute("title", nextLabel);
             btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
@@ -40,10 +44,15 @@
         });
     }
 
+    function saveThemeCookie(theme) {
+        document.cookie = `vx_theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+    }
+
     function toggleTheme() {
         const current = document.documentElement.getAttribute("data-theme") || "light";
         const next = current === "dark" ? "light" : "dark";
         window.localStorage.setItem(THEME_STORAGE_KEY, next);
+        saveThemeCookie(next);
         applyTheme(next);
     }
 
@@ -103,6 +112,18 @@
             btn.addEventListener("click", toggleTheme);
         });
         initSidebar();
+        const actions = document.getElementById("vtx-actions");
+        const trigger = document.querySelector(".vtx-actions-toggle");
+        if (actions && trigger && "popover" in actions) {
+            const small = window.matchMedia("(width < 768px)");
+            function syncActions() {
+                const empty = !actions.textContent.trim() && !actions.childElementCount;
+                trigger.hidden = !small.matches || empty;
+                actions.toggleAttribute("popover", !trigger.hidden);
+            }
+            small.addEventListener("change", syncActions);
+            syncActions();
+        }
     }
 
     if (document.readyState === "loading") {

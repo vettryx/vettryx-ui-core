@@ -1,7 +1,7 @@
 {% load static i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
+<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="{{ vx_initial_theme|default:'light' }}" data-default-mode="{{ brand_default_mode|default:'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,9 +20,7 @@
     <a class="vx-skip-link" href="#vx-auth-main">{% trans "Pular para o conteúdo principal" %}</a>
 
     <div class="vtx-auth-toolbar">
-        <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-theme-toggle aria-label="{% trans 'Alternar tema' %}">
-            <span data-theme-toggle-label>{% trans "Escuro" %}</span>
-        </button>
+        {% include "vettryx_ui/includes/theme_toggle.html" %}
     </div>
 
     <main id="vx-auth-main" class="vtx-auth-wrapper" tabindex="-1">

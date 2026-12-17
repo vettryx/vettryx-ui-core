@@ -12,6 +12,8 @@ from django.utils.text import slugify
 from django.utils.translation import get_language
 from PIL import Image, ImageOps
 
+from .color_engine import contrast_ratio
+
 STATIC_ROOT = Path(__file__).parent / "static/vettryx_ui"
 ICON_SIZES = (180, 192, 512)
 
@@ -110,7 +112,14 @@ def render_pwa_icon_png(theme, size, maskable=False):
                 logo = ImageOps.contain(source, (edge, edge), Image.Resampling.LANCZOS)
         except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError):
             continue
-        background = "#0A1014" if field is theme.logo_dark else "#F0F8FF"
+        # A redução RGBA pondera as cores pela opacidade das margens transparentes.
+        r, g, b, _ = logo.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+        foreground = f"#{r:02X}{g:02X}{b:02X}"
+        background = pwa_context(theme)["background_color"]
+        if contrast_ratio(foreground, background) < 3:
+            background = max(
+                ("#0A1014", "#F0F8FF"), key=lambda color: contrast_ratio(foreground, color)
+            )
         canvas = Image.new("RGBA", (size, size), background)
         canvas.alpha_composite(logo, ((size - logo.width) // 2, (size - logo.height) // 2))
         output = BytesIO()

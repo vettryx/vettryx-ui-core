@@ -5,6 +5,12 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.4.1] - 2026-12-17
+
+- O painel e a autenticação aplicam o tema do cookie antes da primeira pintura.
+- O seletor usa sol e lua. Abaixo de 768 px, a barra agrupa ações em um menu e trunca títulos longos.
+- Ícones PNG do PWA recebem fundo contrastante conforme as cores visíveis da marca.
+
 ## [1.4.0] - 2026-12-17
 
 ### Adicionado

@@ -621,8 +621,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.4.0")
-        self.assertEqual(vettryx_ui_core.__version__, "1.4.0")
+        self.assertEqual(__version__, "1.4.1")
+        self.assertEqual(vettryx_ui_core.__version__, "1.4.1")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -951,10 +951,12 @@ class PwaTests(TestCase):
             role_map={"primary": {"color_id": "blue"}, "surface": {"color_id": "paper"}},
         )
 
-    def shells(self):
+    def shells(self, cookie=None):
         from django.test import RequestFactory
 
         request = RequestFactory().get("/")
+        if cookie is not None:
+            request.COOKIES["vx_theme"] = cookie
         for name in ("base", "auth_base"):
             yield render_to_string(f"vettryx_ui/{name}.html", request=request)
 
@@ -992,7 +994,14 @@ class PwaTests(TestCase):
             [i["src"] for i in data["icons"]],
             ["/pwa/icons/192.png", "/pwa/icons/512.png", "/pwa/icons/maskable-512.png"],
         )
-        self.assertEqual(data["icons"][-1]["purpose"], "maskable")
+        self.assertEqual(
+            [(i["sizes"], i["type"], i["purpose"]) for i in data["icons"]],
+            [
+                ("192x192", "image/png", "any"),
+                ("512x512", "image/png", "any"),
+                ("512x512", "image/png", "maskable"),
+            ],
+        )
         cached = self.client.get("/manifest.webmanifest", HTTP_IF_NONE_MATCH=response["ETag"])
         self.assertEqual(cached.status_code, 304)
         self.assertEqual(self.client.get("/sw.js").status_code, 404)
@@ -1009,6 +1018,29 @@ class PwaTests(TestCase):
                 self.assertEqual(image.size, (size, size))
                 image.verify()
         self.assertEqual(self.client.get("/pwa/icons/2048.png").status_code, 404)
+
+    def test_initial_theme(self):
+        for cookie in (None, "invalid", "light", "dark"):
+            expected = "dark" if cookie == "dark" else "light"
+            for page in self.shells(cookie):
+                self.assertIn(f'data-theme="{expected}"', page.split("<head>")[0])
+                self.assertIn("vtx-sun", page)
+                self.assertIn("vtx-moon", page)
+
+    def test_white_logo_contrast(self):
+        from unittest.mock import patch
+
+        from vettryx_ui_core.pwa import render_pwa_icon_png
+
+        self.theme.logo_light = "white.png"
+        for size, maskable in ((192, False), (512, False), (512, True)):
+            stream = io.BytesIO()
+            Image.new("RGBA", (32, 32), "white").save(stream, "PNG")
+            with patch.object(self.theme.logo_light.storage, "open", return_value=stream):
+                png = render_pwa_icon_png(self.theme, size, maskable)
+            with Image.open(io.BytesIO(png)) as icon:
+                self.assertEqual(icon.getpixel((0, 0)), (10, 16, 20))
+                self.assertEqual(icon.getpixel((size // 2, size // 2)), (255, 255, 255))
 
     def test_invalid_media_and_logo_fallback(self):
         from unittest.mock import patch

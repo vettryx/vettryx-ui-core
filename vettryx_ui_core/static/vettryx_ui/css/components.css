@@ -1125,3 +1125,15 @@
         flex-basis: 100%;
     }
 }
+
+.vtx-btn[data-theme-toggle] {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+[data-theme="light"] .vtx-sun,
+[data-theme="dark"] .vtx-moon {
+    display: none;
+}

@@ -1,7 +1,7 @@
 {% load static i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
+<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="{{ vx_initial_theme|default:'light' }}" data-default-mode="{{ brand_default_mode|default:'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -78,10 +78,10 @@
                     <h1 class="vtx-page-title">{% block page_title %}{{ brand_theme.name|default:_("Painel") }}{% endblock %}</h1>
                 </div>
                 <div class="vtx-topbar-right">
-                    {% block topbar_actions %}{% endblock %}
-                    <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-theme-toggle aria-label="{% trans 'Alternar tema' %}">
-                        <span data-theme-toggle-label>{% trans "Escuro" %}</span>
-                    </button>
+                    <button type="button" class="vtx-btn vtx-btn-icon vtx-actions-toggle" hidden
+                            popovertarget="vtx-actions" aria-label="{% trans 'Mais ações' %}">•••</button>
+                    <div id="vtx-actions">{% block topbar_actions %}{% endblock %}</div>
+                    {% include "vettryx_ui/includes/theme_toggle.html" %}
                 </div>
             </header>
 

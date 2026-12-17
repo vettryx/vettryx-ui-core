@@ -2,7 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v1.4.0 — PWA White-Label (Atual)
+## v1.4.1 — Tema e navegação móvel (Atual)
+
+- [x] Tema inicial pelo cookie, seletor sol/lua, barra móvel em uma linha e contraste dos ícones PWA.
+
+## v1.4.0 — PWA White-Label
 
 - [x] Manifesto, ícones e metadados de instalação configuráveis por marca
 - [x] Registro optativo de Service Worker e página pública para falhas de conexão
