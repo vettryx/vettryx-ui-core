@@ -5,6 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.4.0] - 2026-12-17
+
+### Adicionado
+
+- Instalação optativa com manifesto, ícones PNG e metadados derivados da marca. Ative com `VETTRYX_UI_PWA_ENABLED = True`.
+- Página pública de indisponibilidade e Service Worker com cache restrito à página e aos seus estáticos. Para ativar, habilite também `VETTRYX_UI_PWA_OFFLINE_ENABLED = True`.
+- Ambas as opções ficam desativadas por padrão. Consulte [o contrato PWA](API_CONTRACT.md) para configurar identidade, escopo e cache.
+
 ## [1.3.0] - 2026-12-17
 
 ### Adicionado

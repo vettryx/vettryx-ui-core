@@ -2,7 +2,13 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v1.3.0 — Responsividade e acessibilidade móvel (Atual)
+## v1.4.0 — PWA White-Label (Atual)
+
+- [x] Manifesto, ícones e metadados de instalação configuráveis por marca
+- [x] Registro optativo de Service Worker e página pública para falhas de conexão
+- [x] Testes de ativação, isolamento de marca e recuperação de ícones inválidos
+
+## v1.3.0 — Responsividade e acessibilidade móvel
 
 - [x] Navegação móvel independente do desktop e barra superior adaptável
 - [x] Modais com rolagem interna, paginação compacta e controles para toque

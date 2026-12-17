@@ -103,3 +103,33 @@ Disponíveis diretamente via `from vettryx_ui_core import ...`:
 - `BrandTheme.role_map` associa `primary`, `accent`, `secondary`, `surface` e `muted` a `"default"` ou a uma referência como `{"color_id": "oceano", "level": "700"}`. Os tons aceitos são `base`, `100`, `200`, `300`, `500` e `700`.
 - `build_theme_tokens(palette, role_map=None)` mantém a leitura das três primeiras cores quando o mapa está vazio. Fundo e textos secundários permanecem neutros até receberem uma referência explícita. Em mapas preenchidos, papéis ausentes e referências removidas usam os padrões oficiais.
 - `GET /api/v1/theme/` preserva `palette` como lista de HEX. Cada coluna de `matrix` inclui `id` e `label`. A resposta inclui `role_map` e `wcag_audit` com `standard`, `passed`, `checks` e `warnings`. Avisos de contraste permitem salvar o tema.
+
+## Aplicativo instalável e modo offline (v1.4.0)
+
+A instalação e o modo offline são optativos. O processador `brand_theme` expõe `pwa_config` com `enabled`, `offline_enabled`, `short_name`, `theme_color`, `scope` e `sw_url`.
+
+| Setting | Padrão | Uso |
+| --- | --- | --- |
+| `VETTRYX_UI_PWA_ENABLED` | `False` | Habilita manifesto, ícones e metadados |
+| `VETTRYX_UI_PWA_APP_ID` | `"/"` | Identidade estável da instalação |
+| `VETTRYX_UI_PWA_SHORT_NAME` | `""` | Usa até 24 caracteres de `BrandTheme.name` quando vazio |
+| `VETTRYX_UI_PWA_START_URL` | `"/"` | Caminho inicial dentro do escopo |
+| `VETTRYX_UI_PWA_SCOPE` | `"/"` | Escopo do manifesto e do Service Worker |
+| `VETTRYX_UI_PWA_CACHE_PREFIX` | Derivado do ID | Prefixo normalizado com sufixo calculado pelo ID e escopo |
+| `VETTRYX_UI_PWA_OFFLINE_ENABLED` | `False` | Habilita o registro do worker e a página offline quando a instalação está ativa |
+
+Configure ID, URL inicial e escopo como caminhos locais absolutos, sem consulta nem fragmento. Use HTTPS em produção e escopos separados para aplicações na mesma origem.
+
+| Rota no namespace `vettryx_ui` | Caminho padrão | Disponibilidade |
+| --- | --- | --- |
+| `pwa_manifest` | `/manifest.webmanifest` | Instalação |
+| `pwa_icon` | `/pwa/icons/<int:size>.png` | Instalação, com tamanho 180, 192 ou 512 |
+| `pwa_icon_maskable` | `/pwa/icons/maskable-512.png` | Instalação |
+| `pwa_service_worker` | `/sw.js` | Instalação e modo offline |
+| `pwa_offline` | `/offline/` | Instalação e modo offline |
+
+As rotas aceitam GET e HEAD e retornam 404 quando desativadas. O manifesto usa as cores resolvidas do tema. Os ícones priorizam favicon, logo clara, logo escura e PNG oficial, nessa ordem.
+
+O worker armazena apenas a página pública offline e os CSS e JS dela sob `/static/vettryx_ui/` na mesma origem. Sirva esses arquivos publicamente nesse caminho para manter apresentação e botão de nova tentativa sem rede. O fallback atende navegações GET quando a conexão falha. Respostas HTTP de erro são preservadas.
+
+Desativar o registro impede novas instalações do worker. Para retirar um worker já instalado, planeje o cancelamento do registro no mesmo escopo antes de remover o endpoint.
