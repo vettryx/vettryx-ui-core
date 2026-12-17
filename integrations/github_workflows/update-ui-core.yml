@@ -1,0 +1,121 @@
+# Copie para .github/workflows/update-ui-core.yml na branch padrão de cada consumidor.
+# Habilite a criação de PRs pelo GitHub Actions nas configurações do repositório.
+# Para UI Core privado, configure UI_CORE_READ_TOKEN com leitura do repositório de origem.
+name: Atualizar vettryx-ui-core
+
+on:
+  repository_dispatch:
+    types: [ui-core-updated]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag do UI Core (vX.Y.Z)
+        required: true
+        type: string
+      sha:
+        description: SHA completo do commit da tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-ui-core
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.client_payload.tag }}
+      SHA: ${{ inputs.sha || github.event.client_payload.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Atualizar referências Git
+        shell: python
+        run: |
+          import os
+          import re
+          from pathlib import Path
+
+          tag, sha = os.environ["TAG"], os.environ["SHA"]
+          if not re.fullmatch(r"v\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.+-]+)?", tag):
+              raise SystemExit("Tag inválida")
+          if not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise SystemExit("SHA inválido")
+
+          repo = re.escape("https://github.com/vettryx/vettryx-ui-core.git")
+          ref = r"(?:v[\w.+-]+|[0-9a-f]{40})"
+          direct = rf"(vettryx-ui-core\s*@\s*git\+{repo}@)({ref})"
+          poetry = rf'(vettryx-ui-core\s*=\s*\{{.*?{repo}".*?\btag\s*=\s*")({ref})'
+          project = Path("pyproject.toml")
+          text = project.read_text(encoding="utf-8")
+          pattern = direct if re.search(direct, text) else poetry
+          text, count = re.subn(pattern, lambda m: m[1] + tag, text)
+          if count != 1:
+              raise SystemExit("Esperada uma dependência Git vettryx-ui-core")
+          project.write_text(text, encoding="utf-8")
+
+          requirements = Path("requirements.txt")
+          if requirements.exists():
+              text = requirements.read_text(encoding="utf-8")
+              updated = re.sub(direct, lambda m: m[1] + (tag if m[2].startswith("v") else sha), text)
+              if updated != text:
+                  requirements.write_text(updated, encoding="utf-8")
+
+      - name: Instalar Poetry
+        run: pipx install poetry --force
+
+      - name: Resolver a tag, conferir o commit e instalar dependências
+        env:
+          UI_CORE_READ_TOKEN: ${{ secrets.UI_CORE_READ_TOKEN }}
+        run: |
+          if [[ -n "$UI_CORE_READ_TOKEN" ]]; then
+            export POETRY_REPOSITORIES_UI_URL=https://github.com/vettryx/vettryx-ui-core.git
+            export POETRY_HTTP_BASIC_UI_USERNAME=x-access-token
+            export POETRY_HTTP_BASIC_UI_PASSWORD="$UI_CORE_READ_TOKEN"
+          fi
+          poetry lock --no-interaction
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          packages = tomllib.loads(Path("poetry.lock").read_text(encoding="utf-8"))["package"]
+          package, = [p for p in packages if p["name"] == "vettryx-ui-core"]
+          source = package["source"]
+          if (source["reference"], source["resolved_reference"]) != (os.environ["TAG"], os.environ["SHA"]):
+              raise SystemExit("A tag resolvida pelo Poetry não corresponde ao commit recebido")
+          PY
+          poetry install --no-root --no-interaction
+
+      - name: Validar consumidor
+        run: |
+          poetry run ruff check .
+          poetry run python manage.py check
+          poetry run python manage.py test
+
+      - name: Criar ou atualizar PR
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/update-vettryx-ui-core
+          base: ${{ github.event.repository.default_branch }}
+          title: "chore(deps): atualiza vettryx-ui-core para ${{ env.TAG }}"
+          commit-message: "chore(deps): atualiza vettryx-ui-core para ${{ env.TAG }}"
+          body: |
+            Atualiza vettryx-ui-core para ${{ env.TAG }} (commit ${{ env.SHA }}).
+            Ruff, verificações do Django e testes concluídos com sucesso.
+          add-paths: |
+            pyproject.toml
+            poetry.lock
+            ${{ hashFiles('requirements.txt') != '' && 'requirements.txt' || '' }}

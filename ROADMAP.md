@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Integração contínua
+
+- [x] Notificação de releases e template para atualizar a dependência no Hub e no Solutions.
+
 ## v1.5.0 — Painel BI (Atual)
 
 - [x] Grade responsiva, preferências por painel, detalhamento de gráficos e exportação CSV.

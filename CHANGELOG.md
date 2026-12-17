@@ -5,6 +5,10 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+- Releases notificam Hub e Solutions por GitHub Actions. O template dos consumidores valida o SHA antes de abrir o PR.
+
 ## [1.5.0] - 2026-12-17
 
 - Painel BI personalizável com gráficos por período, consulta de registros por segmento e exportação CSV.
