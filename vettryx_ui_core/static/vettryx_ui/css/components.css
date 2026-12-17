@@ -831,3 +831,59 @@
     padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
 }
+
+/* Notas de versão */
+.ui-md-content {
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.ui-md-content > :where(.ui-md-h3, .ui-md-h4, .ui-md-p, .ui-md-list, .ui-md-quote) {
+    margin: 0;
+}
+
+.ui-md-content > * + * {
+    margin-block-start: 0.75rem;
+}
+
+.ui-md-content > * + :is(.ui-md-h3, .ui-md-h4) {
+    margin-block-start: 1.25rem;
+}
+
+.ui-md-list {
+    padding-inline-start: 1.5em;
+}
+
+.ui-md-list li + li {
+    margin-block-start: 0.25rem;
+}
+
+.ui-md-code,
+.ui-md-quote {
+    background: var(--bg-body);
+    color: var(--text-primary);
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-sm);
+}
+
+.ui-md-code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.3em;
+}
+
+.ui-md-quote {
+    padding: 0.5rem 1rem;
+    border-inline-start: 0.25rem solid var(--cor-brand-primary);
+}
+
+.ui-md-link {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.ui-md-link:hover {
+    text-decoration-thickness: 0.15em;
+}
