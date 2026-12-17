@@ -96,3 +96,10 @@ Disponíveis diretamente via `from vettryx_ui_core import ...`:
 - `resolve_brand_theme`
 - `audit_palette_wcag`
 - `VettryxDataTableMixin`
+
+## Papéis da interface (v1.2.0)
+
+- `BrandTheme.palette` aceita de 1 a 20 cores. Cada item salvo tem `id`, `name` e `hex`. Listas de HEX e itens com `role` continuam aceitos. Preserve o ID ao renomear, editar ou reordenar uma cor.
+- `BrandTheme.role_map` associa `primary`, `accent`, `secondary`, `surface` e `muted` a `"default"` ou a uma referência como `{"color_id": "oceano", "level": "700"}`. Os tons aceitos são `base`, `100`, `200`, `300`, `500` e `700`.
+- `build_theme_tokens(palette, role_map=None)` mantém a leitura das três primeiras cores quando o mapa está vazio. Fundo e textos secundários permanecem neutros até receberem uma referência explícita. Em mapas preenchidos, papéis ausentes e referências removidas usam os padrões oficiais.
+- `GET /api/v1/theme/` preserva `palette` como lista de HEX. Cada coluna de `matrix` inclui `id` e `label`. A resposta inclui `role_map` e `wcag_audit` com `standard`, `passed`, `checks` e `warnings`. Avisos de contraste permitem salvar o tema.

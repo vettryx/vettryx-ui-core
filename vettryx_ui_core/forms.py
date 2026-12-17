@@ -9,11 +9,10 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from vettryx_ui_core.color_engine import (
-    DEFAULT_VETTRYX_PALETTE,
     MAX_PALETTE_COLORS,
     MIN_PALETTE_COLORS,
-    is_valid_hex,
-    normalize_hex,
+    palette_items,
+    validate_role_map,
 )
 from vettryx_ui_core.models import BrandTheme
 
@@ -24,6 +23,10 @@ class BrandThemeForm(forms.ModelForm):
     palette_json = forms.CharField(
         required=True,
         widget=forms.HiddenInput(attrs={"data-palette-json-input": ""}),
+    )
+
+    role_map_json = forms.CharField(
+        required=False, widget=forms.HiddenInput(attrs={"data-role-map": ""})
     )
 
     class Meta:
@@ -76,14 +79,17 @@ class BrandThemeForm(forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        current_palette = (
-            self.instance.get_palette()
-            if self.instance and self.instance.pk
-            else list(DEFAULT_VETTRYX_PALETTE)
-        )
-        self.fields["palette_json"].initial = json.dumps(current_palette)
+        self.fields["palette_json"].initial = json.dumps(palette_items(self.instance.palette))
+        self.fields["role_map_json"].initial = json.dumps(self.instance.role_map)
 
-    def clean_palette_json(self) -> list[str]:
+    def clean_role_map_json(self):
+        raw = self.cleaned_data["role_map_json"]
+        try:
+            return validate_role_map(json.loads(raw) if raw else self.instance.role_map)
+        except ValueError as exc:
+            raise forms.ValidationError(_("Mapeamento de papéis inválido.")) from exc
+
+    def clean_palette_json(self):
         raw = self.cleaned_data.get("palette_json", "")
         try:
             parsed = json.loads(raw)
@@ -102,18 +108,15 @@ class BrandThemeForm(forms.ModelForm):
                 f"Informe entre {MIN_PALETTE_COLORS} e {MAX_PALETTE_COLORS} cores."
             )
 
-        normalized: list[str] = []
-        for idx, color in enumerate(parsed, start=1):
-            if not is_valid_hex(color):
-                raise forms.ValidationError(
-                    f"Cor hexadecimal inválida na posição {idx}: '{color}'."
-                )
-            normalized.append(normalize_hex(color))
-        return normalized
+        try:
+            return palette_items(parsed, strict=True)
+        except ValueError as exc:
+            raise forms.ValidationError(str(exc)) from exc
 
     def save(self, commit: bool = True) -> BrandTheme:
         instance: BrandTheme = super().save(commit=False)
         instance.palette = self.cleaned_data["palette_json"]
+        instance.role_map = self.cleaned_data["role_map_json"]
         if commit:
             instance.save()
         return instance

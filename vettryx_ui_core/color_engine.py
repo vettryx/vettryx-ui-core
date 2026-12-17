@@ -253,46 +253,108 @@ def generate_office_variations(hex_color: str) -> list[dict[str, Any]]:
     return variations
 
 
-def sanitize_palette(raw_palette: list[Any] | dict[str, Any] | None) -> list[str]:
-    """Normaliza uma paleta para uma lista de 1 a 20 cores hexadecimais válidas."""
-    if not raw_palette:
-        return list(DEFAULT_VETTRYX_PALETTE)
+ROLES = ("primary", "accent", "secondary", "surface", "muted")
+LEVELS = ("100", "200", "300", "500", "700")
 
-    if isinstance(raw_palette, dict):
-        ordered_keys = ("primary", "accent", "secondary", "surface", "muted")
-        candidates = [raw_palette[k] for k in ordered_keys if k in raw_palette]
-        candidates.extend(v for k, v in raw_palette.items() if k not in ordered_keys)
-    elif isinstance(raw_palette, (list, tuple)):
-        candidates = []
-        for item in raw_palette:
-            if isinstance(item, dict):
-                hex_val = item.get("hex") or item.get("base") or item.get("color")
-                if hex_val:
-                    candidates.append(hex_val)
-            else:
-                candidates.append(item)
-    else:
-        return list(DEFAULT_VETTRYX_PALETTE)
 
-    normalized: list[str] = []
-    for item in candidates:
-        if len(normalized) >= MAX_PALETTE_COLORS:
+def palette_items(raw, *, strict=False):
+    """Conserva IDs salvos e identifica cores legadas pelo HEX, inclusive duplicatas."""
+    if isinstance(raw, dict):
+        raw = [raw[k] for k in dict.fromkeys((*ROLES, *raw)) if k in raw]
+    if not isinstance(raw, (list, tuple)):
+        raw = []
+    if strict and not MIN_PALETTE_COLORS <= len(raw) <= MAX_PALETTE_COLORS:
+        raise ValueError("Informe entre 1 e 20 cores.")
+    items = []
+    ids = set()
+    for index, value in enumerate(raw, 1):
+        item = value if isinstance(value, dict) else {"hex": value}
+        color = item.get("hex") or item.get("base") or item.get("color")
+        if not is_valid_hex(color):
+            if strict:
+                raise ValueError(f"Cor inválida na posição {index}.")
+            continue
+        color = normalize_hex(color)
+        key = item.get("id")
+        name = item.get("name", "")
+        if not isinstance(name, str) or len(name) > 80:
+            if strict:
+                raise ValueError("Nome de cor inválido.")
+            name = ""
+        if not isinstance(key, str) or not key.strip() or len(key) > 100 or key in ids:
+            if strict and "id" in item:
+                raise ValueError("Identificador de cor inválido ou repetido.")
+            key = f"c-{color[1:]}"
+            while key in ids:
+                key += "-"
+        ids.add(key)
+        items.append({"id": key, "name": name.strip() or f"Cor {index}", "hex": color})
+        if len(items) == MAX_PALETTE_COLORS:
             break
-        if is_valid_hex(item):
-            normalized.append(normalize_hex(item))
-
-    return normalized or list(DEFAULT_VETTRYX_PALETTE)
+    return items or palette_items(DEFAULT_VETTRYX_PALETTE)
 
 
-def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dict[str, Any]:
-    """Constrói tokens semânticos, escalas Office (1..20 cores) e variáveis Light/Dark."""
-    colors = sanitize_palette(palette)
+def sanitize_palette(raw_palette):
+    return [item["hex"] for item in palette_items(raw_palette)]
 
-    primary = colors[0]
-    accent = colors[1] if len(colors) >= 2 else DEFAULT_VETTRYX_PALETTE[1]
-    secondary = colors[2] if len(colors) >= 3 else tint(primary, 0.25)
-    surface = colors[3] if len(colors) >= 4 else DEFAULT_VETTRYX_PALETTE[3]
-    muted = colors[4] if len(colors) >= 5 else DEFAULT_VETTRYX_PALETTE[4]
+
+def _preset_roles(palette):
+    items = palette_items(palette)
+    return {
+        "primary": {"color_id": items[0]["id"], "level": "base"},
+        "accent": {"color_id": items[1]["id"], "level": "base"},
+        "secondary": {"color_id": items[2]["id"], "level": "700"},
+        "surface": "default",
+        "muted": "default",
+    }
+
+
+for _preset in PRESET_PALETTES.values():
+    _preset["role_map"] = _preset_roles(_preset["palette"])
+
+
+def validate_role_map(mapping):
+    if not isinstance(mapping, dict) or not mapping.keys() <= set(ROLES):
+        raise ValueError("Mapeamento de papéis inválido.")
+    for ref in mapping.values():
+        if ref == "default":
+            continue
+        if (
+            not isinstance(ref, dict)
+            or not ref.keys() <= {"level", "color_id"}
+            or not isinstance(ref.get("color_id"), str)
+            or not 1 <= len(ref["color_id"].strip()) <= 100
+            or ref.get("level", "base") not in ("base", *LEVELS)
+        ):
+            raise ValueError("Referência de cor ou tom inválida.")
+    return mapping
+
+
+def build_theme_tokens(palette=None, role_map=None) -> dict[str, Any]:
+    items = palette_items(palette)
+    colors = [item["hex"] for item in items]
+    by_id = {item["id"]: item["hex"] for item in items}
+    resolved = dict(zip(ROLES, DEFAULT_VETTRYX_PALETTE, strict=True))
+    mapped = set()
+    if not role_map:
+        resolved.update(zip(ROLES[:3], colors[:3], strict=False))
+        if len(colors) < 3:
+            resolved["secondary"] = tint(colors[0], 0.25)
+    elif isinstance(role_map, dict):
+        for role in ROLES:
+            ref = role_map.get(role)
+            if not isinstance(ref, dict) or not isinstance(ref.get("color_id"), str):
+                continue
+            color = by_id.get(ref["color_id"])
+            level = ref.get("level", "base")
+            if color and level in ("base", *LEVELS):
+                if level != "base":
+                    color = generate_office_variations(color)[LEVELS.index(level)]["hex"]
+                resolved[role] = color
+                mapped.add(role)
+    primary, accent, secondary, surface, muted = (resolved[key] for key in ROLES)
+    dark_surface = surface if "surface" in mapped else "#0A1014"
+    dark_muted = muted if "muted" in mapped else "#94A3B8"
 
     primary_fg = pick_contrasting_fg(primary)
     accent_fg = pick_contrasting_fg(accent)
@@ -336,11 +398,7 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
     for idx, base_hex in enumerate(colors, start=1):
         variations = generate_office_variations(base_hex)
         base_contrast = pick_contrasting_fg(base_hex)
-        label = (
-            SEMANTIC_SLOT_LABELS[idx - 1]
-            if idx <= len(SEMANTIC_SLOT_LABELS)
-            else f"Cor {idx}"
-        )
+        label = items[idx - 1]["name"]
 
         light_vars[f"--brand-color-{idx}"] = base_hex
         light_vars[f"--brand-color-{idx}-fg"] = base_contrast
@@ -368,6 +426,7 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
         matrix.append(
             {
                 "index": idx,
+                "id": items[idx - 1]["id"],
                 "label": label,
                 "base": base_hex,
                 "contrast_text": base_contrast,
@@ -386,6 +445,11 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
     dark_secondary = adapt_for_dark_mode(primary, min_lightness=0.55)
     dark_accent = adapt_for_dark_mode(accent, min_lightness=0.55)
 
+    # Mapeamentos não trocam primária e secundária no modo escuro.
+    if role_map:
+        dark_primary = adapt_for_dark_mode(primary, min_lightness=0.55)
+        dark_secondary = adapt_for_dark_mode(secondary, min_lightness=0.55)
+
     dark_primary_fg = pick_contrasting_fg(dark_primary)
     dark_accent_fg = pick_contrasting_fg(dark_accent)
     dark_secondary_fg = pick_contrasting_fg(dark_secondary)
@@ -397,22 +461,22 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
         "--brand-accent-fg": dark_accent_fg,
         "--brand-secondary": dark_secondary,
         "--brand-secondary-fg": dark_secondary_fg,
-        "--brand-surface": "#0A1014",
-        "--brand-surface-fg": "#F8FAFC",
-        "--brand-muted": "#A0AEC0",
-        "--brand-muted-fg": pick_contrasting_fg("#A0AEC0"),
+        "--brand-surface": dark_surface,
+        "--brand-surface-fg": pick_contrasting_fg(dark_surface),
+        "--brand-muted": dark_muted,
+        "--brand-muted-fg": pick_contrasting_fg(dark_muted),
         "--cli-dark-primary": dark_primary,
         "--cli-dark-primary-contrast": dark_primary_fg,
         "--cli-dark-secondary": dark_secondary,
         "--cli-dark-accent": dark_accent,
-        "--cli-dark-bg-body": "#0A1014",
+        "--cli-dark-bg-body": dark_surface,
         "--cli-dark-bg-card": "#15202B",
         "--cli-dark-bg-header": "#15202B",
         "--cli-dark-bg-sidebar": "#111A22",
         "--cli-dark-sidebar-text": "#E4E7EB",
         "--cli-dark-text-main": "#E4E7EB",
-        "--cli-dark-text-muted": "#A0AEC0",
-        "--cli-dark-border-soft": "#2C3E50",
+        "--cli-dark-text-muted": dark_muted,
+        "--cli-dark-border-soft": shade(muted, 0.55) if "muted" in mapped else "#2C3E50",
     }
 
     return {
@@ -433,9 +497,10 @@ def build_theme_tokens(palette: list[Any] | dict[str, Any] | None = None) -> dic
 
 def audit_palette_wcag(
     palette: list[Any] | dict[str, Any] | None = None,
+    role_map=None,
 ) -> dict[str, Any]:
     """Audita tokens semânticos da paleta segundo os critérios WCAG 2.2 AA (4.5:1 e 3.0:1)."""
-    tokens = build_theme_tokens(palette)
+    tokens = build_theme_tokens(palette, role_map)
     light = tokens["light_vars"]
     dark = tokens["dark_vars"]
 
@@ -519,6 +584,54 @@ def audit_palette_wcag(
         ),
     ]
 
+    for mode, title, variables in (("light", "Claro", light), ("dark", "Escuro", dark)):
+        specs.append(
+            (
+                f"{mode}_primary_surface",
+                f"Primária sobre superfície ({title})",
+                variables["--brand-primary"],
+                variables["--brand-surface"],
+                3.0,
+            )
+        )
+
+        for role, label in (("secondary", "Link"), ("accent", "Destaque")):
+            if not isinstance(role_map, dict) or not isinstance(role_map.get(role), dict):
+                continue
+            color = variables[f"--brand-{role}"]
+            if role == "secondary":
+                specs.append(
+                    (
+                        f"{mode}_link_surface",
+                        f"{label} sobre superfície ({title})",
+                        color,
+                        variables["--brand-surface"],
+                        4.5,
+                    )
+                )
+            else:
+                specs.append(
+                    (
+                        f"{mode}_accent_text",
+                        f"Texto sobre {label} ({title})",
+                        variables["--brand-accent-fg"],
+                        color,
+                        4.5,
+                    )
+                )
+        if isinstance(role_map, dict) and any(
+            isinstance(role_map.get(key), dict) for key in ("muted", "surface")
+        ):
+            specs.append(
+                (
+                    f"{mode}_muted_surface",
+                    f"Texto secundário sobre superfície ({title})",
+                    variables["--brand-muted"],
+                    variables["--brand-surface"],
+                    4.5,
+                )
+            )
+
     checks: list[dict[str, Any]] = []
     warnings: list[str] = []
 
@@ -550,9 +663,9 @@ def audit_palette_wcag(
     }
 
 
-def render_theme_css(palette: list[Any] | dict[str, Any] | None = None) -> str:
+def render_theme_css(palette=None, role_map=None) -> str:
     """Renderiza :root, [data-theme='dark'] e classes .bg-brand-c* para /theme.css."""
-    tokens = build_theme_tokens(palette)
+    tokens = build_theme_tokens(palette, role_map)
     light_lines = [f"    {k}: {v};" for k, v in tokens["light_vars"].items()]
     dark_lines = [f"    {k}: {v};" for k, v in tokens["dark_vars"].items()]
     utility_lines = tokens["utility_classes"]

@@ -14,13 +14,11 @@ from django.utils.translation import gettext_lazy as _
 
 from vettryx_ui_core.color_engine import (
     DEFAULT_VETTRYX_PALETTE,
-    MAX_PALETTE_COLORS,
-    MIN_PALETTE_COLORS,
     build_theme_tokens,
-    is_valid_hex,
-    normalize_hex,
+    palette_items,
     render_theme_css,
     sanitize_palette,
+    validate_role_map,
 )
 
 
@@ -75,6 +73,26 @@ class BrandTheme(models.Model):
         default=default_palette_list,
         blank=True,
     )
+    role_map = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name="Mapeamento de Papéis",
+        help_text="Define explicitamente qual cor (e variação tonal) da paleta "
+        "aplica-se a cada papel da interface.",
+    )
+    primary_color = models.CharField(
+        max_length=7, default=DEFAULT_VETTRYX_PALETTE[0], editable=False
+    )
+    accent_color = models.CharField(
+        max_length=7, default=DEFAULT_VETTRYX_PALETTE[1], editable=False
+    )
+    secondary_color = models.CharField(
+        max_length=7, default=DEFAULT_VETTRYX_PALETTE[2], editable=False
+    )
+    surface_color = models.CharField(
+        max_length=7, default=DEFAULT_VETTRYX_PALETTE[3], editable=False
+    )
+    muted_color = models.CharField(max_length=7, default=DEFAULT_VETTRYX_PALETTE[4], editable=False)
     logo_light = models.ImageField(
         _("Logo (Tema Claro)"),
         upload_to="vettryx_ui/logos/",
@@ -106,48 +124,28 @@ class BrandTheme(models.Model):
         return f"{self.name} ({status})"
 
     def save(self, *args: Any, **kwargs: Any) -> None:
-        self.palette = sanitize_palette(self.palette)
+        fields = kwargs.get("update_fields")
+        if fields is None or {"palette", "role_map"}.intersection(fields):
+            self.palette = palette_items(self.palette or default_palette_list(), strict=True)
+            semantic = self.get_tokens()["semantic"]
+            for role, color in semantic.items():
+                setattr(self, f"{role}_color", color)
+            if fields is not None:
+                kwargs["update_fields"] = set(fields) | {f"{role}_color" for role in semantic}
         super().save(*args, **kwargs)
         if self.is_active:
             BrandTheme.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
 
     def clean(self) -> None:
         super().clean()
-        if self.palette is None or self.palette == [] or self.palette == {}:
-            self.palette = default_palette_list()
-            return
-
-        if isinstance(self.palette, dict):
-            raw_items = list(self.palette.values())
-        elif isinstance(self.palette, list):
-            raw_items = list(self.palette)
-        else:
-            raise ValidationError(
-                {"palette": _("A paleta deve ser uma lista JSON de cores hexadecimais.")}
-            )
-
-        if not (MIN_PALETTE_COLORS <= len(raw_items) <= MAX_PALETTE_COLORS):
-            raise ValidationError(
-                {
-                    "palette": (
-                        f"A paleta deve conter entre {MIN_PALETTE_COLORS} e "
-                        f"{MAX_PALETTE_COLORS} cores."
-                    )
-                }
-            )
-
-        errors: list[str] = []
-        normalized: list[str] = []
-        for idx, value in enumerate(raw_items, start=1):
-            if not is_valid_hex(value):
-                errors.append(f"Cor inválida na posição {idx}: '{value}'.")
-            else:
-                normalized.append(normalize_hex(value))
-
-        if errors:
-            raise ValidationError({"palette": errors})
-
-        self.palette = normalized
+        try:
+            self.palette = palette_items(self.palette or default_palette_list(), strict=True)
+        except ValueError as exc:
+            raise ValidationError({"palette": str(exc)}) from exc
+        try:
+            validate_role_map(self.role_map)
+        except ValueError as exc:
+            raise ValidationError({"role_map": str(exc)}) from exc
 
     @property
     def has_custom_logo(self) -> bool:
@@ -176,7 +174,7 @@ class BrandTheme(models.Model):
 
     def get_tokens(self) -> dict[str, Any]:
         """Retorna todos os tokens, matriz Office e classes utilitárias da paleta atual."""
-        return build_theme_tokens(self.get_palette())
+        return build_theme_tokens(self.palette, self.role_map)
 
     def get_office_matrix(self) -> list[dict[str, Any]]:
         """Retorna a matriz tonal estilo Office da paleta atual."""
@@ -184,14 +182,15 @@ class BrandTheme(models.Model):
 
     def to_css(self) -> str:
         """Gera a folha de estilo dinâmica para o endpoint /theme.css."""
-        return render_theme_css(self.get_palette())
+        return render_theme_css(self.palette, self.role_map)
 
     def reset_to_defaults(self, save: bool = True) -> None:
         """Restaura cores e modo padrão para os valores oficiais da VETTRYX Tech."""
         self.palette = default_palette_list()
+        self.role_map = {}
         self.default_mode = self.MODE_LIGHT
         if save:
-            self.save(update_fields=["palette", "default_mode", "updated_at"])
+            self.save(update_fields=["palette", "role_map", "default_mode", "updated_at"])
 
     def clear_asset(self, field_name: str, save: bool = True) -> bool:
         """Remove fisicamente e limpa um asset de imagem (logo_light, logo_dark ou favicon)."""

@@ -17,8 +17,9 @@ from django.views import View
 
 from vettryx_ui_core.color_engine import (
     PRESET_PALETTES,
+    audit_palette_wcag,
     build_theme_tokens,
-    sanitize_palette,
+    validate_role_map,
 )
 from vettryx_ui_core.forms import BrandThemeForm
 from vettryx_ui_core.models import (
@@ -90,6 +91,8 @@ class ThemePaletteAPIView(View):
         return JsonResponse(
             {
                 "name": theme.name,
+                "role_map": theme.role_map,
+                "wcag_audit": audit_palette_wcag(theme.palette, theme.role_map),
                 "tagline": theme.tagline,
                 "default_mode": theme.default_mode,
                 "palette": tokens["colors"],
@@ -123,11 +126,17 @@ class ThemePaletteAPIView(View):
                 status=400,
             )
 
-        clean_palette = sanitize_palette(raw_palette)
-        tokens = build_theme_tokens(clean_palette)
+        try:
+            roles = validate_role_map(payload.get("role_map", {}))
+        except ValueError as exc:
+            return JsonResponse({"ok": False, "error": str(exc)}, status=400)
+        tokens = build_theme_tokens(raw_palette, roles)
         return JsonResponse(
             {
                 "ok": True,
+                "wcag_audit": audit_palette_wcag(raw_palette, roles),
+                "light_vars": tokens["light_vars"],
+                "dark_vars": tokens["dark_vars"],
                 "palette": tokens["colors"],
                 "semantic": tokens["semantic"],
                 "matrix": tokens["matrix"],
@@ -147,6 +156,13 @@ class BrandThemeUpdateView(StaffRequiredMixin, View):
             "form": form,
             "theme": theme,
             "office_matrix": tokens["matrix"],
+            "roles": {
+                "primary": _("Primária — Ações e Sidebar"),
+                "accent": _("Destaque — CTA Principal"),
+                "secondary": _("Secundária — Links e Foco"),
+                "surface": _("Fundo da Página — Superfície"),
+                "muted": _("Textos Secundários e Bordas — Muted"),
+            },
             "preset_list": [
                 {"key": key, "label": data["label"]}
                 for key, data in PRESET_PALETTES.items()
