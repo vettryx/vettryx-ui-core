@@ -240,3 +240,17 @@ textarea:focus-visible,
     outline: 3px solid var(--cor-brand-secondary);
     outline-offset: 2px;
 }
+
+html:is(.has-mobile-drawer, .has-open-modal),
+html:is(.has-mobile-drawer, .has-open-modal) body {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

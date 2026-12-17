@@ -5,6 +5,7 @@
 
 .vtx-auth-body {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -67,8 +68,8 @@
 
 .vtx-auth-toolbar {
     position: fixed;
-    top: 1rem;
-    right: 1rem;
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
 }
 
 .vtx-otp-input {
@@ -77,4 +78,29 @@
     font-family: var(--font-mono);
     font-size: 1.25rem;
     font-weight: 700;
+}
+
+@media (max-width: 480px), (max-height: 540px) {
+    .vtx-auth-body {
+        justify-content: flex-start;
+        padding: calc(16px + env(safe-area-inset-top, 0px))
+            calc(16px + env(safe-area-inset-right, 0px))
+            calc(16px + env(safe-area-inset-bottom, 0px))
+            calc(16px + env(safe-area-inset-left, 0px));
+    }
+
+    .vtx-auth-toolbar {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: 1rem;
+    }
+
+    .vtx-auth-wrapper {
+        margin-block: auto;
+        overflow-wrap: anywhere;
+    }
+
+    .vtx-auth-card {
+        padding: 18px;
+    }
 }

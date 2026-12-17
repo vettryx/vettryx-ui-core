@@ -4,7 +4,7 @@
 <html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="light" data-default-mode="{{ brand_default_mode|default:'light' }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{% block title %}{% if brand_theme.name %}{{ brand_theme.name }}{% else %}{{ ui_app_title|default:'VETTRYX Tech' }}{% endif %}{% endblock %}</title>
     {% if brand_theme.favicon %}
         <link rel="icon" href="{{ brand_theme.favicon.url }}">
@@ -16,7 +16,7 @@
     <a class="vx-skip-link" href="#vx-main-content">{% trans "Pular para o conteúdo principal" %}</a>
 
     <div class="vtx-shell" data-vtx-shell>
-        <aside class="vtx-sidebar" aria-label="{% trans 'Menu principal' %}">
+        <aside id="vtx-sidebar" class="vtx-sidebar" tabindex="-1" aria-label="{% trans 'Menu principal' %}">
             <div class="vtx-sidebar-header">
                 {% block sidebar_brand %}
                     <a href="{% block brand_url %}/{% endblock %}" class="vtx-brand-link">
@@ -70,7 +70,7 @@
                         class="vtx-btn vtx-btn-ghost vtx-btn-icon"
                         data-sidebar-toggle
                         aria-label="{% trans 'Alternar menu lateral' %}"
-                        aria-expanded="true"
+                        aria-controls="vtx-sidebar" aria-expanded="false"
                     >&#9776;</button>
                     <h1 class="vtx-page-title">{% block page_title %}{{ brand_theme.name|default:_("Painel") }}{% endblock %}</h1>
                 </div>

@@ -50,32 +50,49 @@
         if (!shell) {
             return;
         }
-        if (window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1") {
-            shell.classList.add("is-sidebar-collapsed");
+        const sidebar = shell.querySelector(".vtx-sidebar");
+        if (!sidebar) return;
+        const mobile = window.matchMedia("(max-width: 960px)");
+        const buttons = document.querySelectorAll("[data-sidebar-toggle]");
+        let trigger = null;
+        shell.classList.toggle("is-sidebar-collapsed",
+            window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1");
+
+        function sync(open = false) {
+            const visible = mobile.matches && open;
+            const expanded = mobile.matches ? visible : !shell.classList.contains("is-sidebar-collapsed");
+            shell.classList.toggle("is-mobile-sidebar-open", visible);
+            document.documentElement.classList.toggle("has-mobile-drawer", visible);
+            sidebar.inert = mobile.matches && !visible;
+            buttons.forEach(btn => btn.setAttribute("aria-expanded", String(expanded)));
+            if (visible) {
+                (sidebar.querySelector("a[href], button:not(:disabled)") || sidebar).focus();
+            } else if (trigger) {
+                trigger.focus();
+                trigger = null;
+            }
         }
 
-        document.querySelectorAll("[data-sidebar-toggle]").forEach((btn) => {
-            btn.setAttribute(
-                "aria-expanded",
-                shell.classList.contains("is-sidebar-collapsed") ? "false" : "true"
-            );
-            btn.addEventListener("click", () => {
-                if (window.innerWidth <= 960) {
-                    const opened = shell.classList.toggle("is-mobile-sidebar-open");
-                    btn.setAttribute("aria-expanded", opened ? "true" : "false");
-                    return;
-                }
+        buttons.forEach(btn => btn.addEventListener("click", () => {
+            if (mobile.matches) {
+                trigger = btn;
+                sync(!shell.classList.contains("is-mobile-sidebar-open"));
+            } else {
                 const collapsed = shell.classList.toggle("is-sidebar-collapsed");
-                btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
                 window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? "1" : "0");
-            });
+                sync();
+            }
+        }));
+        shell.querySelectorAll("[data-sidebar-backdrop]").forEach(backdrop => {
+            backdrop.addEventListener("click", () => sync());
         });
-
-        document.querySelectorAll("[data-sidebar-backdrop]").forEach((backdrop) => {
-            backdrop.addEventListener("click", () => {
-                shell.classList.remove("is-mobile-sidebar-open");
-            });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && trigger && !document.querySelector(".vtx-modal-backdrop.is-open")) {
+                sync();
+            }
         });
+        mobile.addEventListener("change", () => sync());
+        sync();
     }
 
     function init() {
