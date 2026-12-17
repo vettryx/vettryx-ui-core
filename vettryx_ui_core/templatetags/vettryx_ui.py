@@ -180,3 +180,50 @@ def vettryx_datatable(
         "csv_filename": csv_filename,
         "column_filters": column_filters,
     }
+
+
+@register.inclusion_tag("vettryx_ui/components/bi_board.html")
+def vettryx_bi_board(
+    board_id: str,
+    metrics_url: str,
+    drilldown_url: str,
+    preferences_url: str,
+    reset_url: str,
+    widgets: list[dict[str, Any]],
+    title: str = "Painel BI",
+) -> dict[str, Any]:
+    """Renderiza o catálogo na ordem das preferências atuais."""
+    charts = {
+        "bar": "Barras",
+        "horizontalBar": "Barras horizontais",
+        "line": "Linha",
+        "doughnut": "Rosca",
+        "pie": "Pizza",
+    }
+    periods = (7, 30, 90, 365)
+    items = []
+    for widget in widgets:
+        chart = widget.get("type", "bar")
+        days = widget.get("days", 30)
+        items.append(
+            {
+                "id": widget["id"],
+                "title": widget.get("title", widget["id"]),
+                "enabled": widget.get("enabled", True),
+                "type": chart if chart in charts else "bar",
+                "days": next((n for n in periods if str(n) == str(days)), 30),
+                "width": "full" if widget.get("width") == "full" else "half",
+            }
+        )
+    return {
+        "board_id": board_id,
+        "title": title,
+        "metrics_url": metrics_url,
+        "drilldown_url": drilldown_url,
+        "preferences_url": preferences_url,
+        "reset_url": reset_url,
+        "widgets": items,
+        "charts": charts,
+        "periods": periods,
+        "has_active": any(item["enabled"] for item in items),
+    }

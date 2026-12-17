@@ -1,0 +1,45 @@
+<dialog class="vx-bi-dialog" data-bi-customizer aria-label="Personalizar Painel">
+    <form>
+        <header class="vx-bi-bar">
+            <h3>Personalizar Painel</h3>
+            <button type="button" class="vtx-btn" data-bi-close>Fechar</button>
+        </header>
+        <div data-bi-list>
+            {% for widget in widgets %}
+                <fieldset data-bi-item="{{ widget.id }}">
+                    <legend><label>
+                        <input type="checkbox" name="enabled" {% if widget.enabled %}checked{% endif %}>
+                        {{ widget.title }}
+                    </label></legend>
+                    <label>Gráfico
+                        <select name="type">
+                            {% for key, name in charts.items %}
+                                <option value="{{ key }}" {% if key == widget.type %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Período
+                        <select name="days">
+                            {% for days in periods %}
+                                <option value="{{ days }}" {% if days == widget.days %}selected{% endif %}>{{ days }} dias</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Largura
+                        <select name="width">
+                            <option value="half" {% if widget.width == "half" %}selected{% endif %}>Metade</option>
+                            <option value="full" {% if widget.width == "full" %}selected{% endif %}>Inteira</option>
+                        </select>
+                    </label>
+                    <button type="button" class="vtx-btn" data-bi-move="up">Subir</button>
+                    <button type="button" class="vtx-btn" data-bi-move="down">Descer</button>
+                </fieldset>
+            {% empty %}<p>Nenhum gráfico disponível.</p>{% endfor %}
+        </div>
+        <p role="status"></p>
+        <footer class="vx-bi-bar">
+            <button type="button" class="vtx-btn vtx-btn-secondary" data-bi-reset>Restaurar padrão</button>
+            <button type="submit" class="vtx-btn vtx-btn-primary">Salvar preferências</button>
+        </footer>
+    </form>
+</dialog>

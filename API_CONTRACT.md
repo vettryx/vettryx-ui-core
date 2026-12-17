@@ -133,3 +133,31 @@ As rotas aceitam GET e HEAD e retornam 404 quando desativadas. O manifesto usa a
 O worker armazena apenas a página pública offline e os CSS e JS dela sob `/static/vettryx_ui/` na mesma origem. Sirva esses arquivos publicamente nesse caminho para manter apresentação e botão de nova tentativa sem rede. O fallback atende navegações GET quando a conexão falha. Respostas HTTP de erro são preservadas.
 
 Desativar o registro impede novas instalações do worker. Para retirar um worker já instalado, planeje o cancelamento do registro no mesmo escopo antes de remover o endpoint.
+
+## Painel BI (v1.5.0)
+
+Carregue Chart.js 3 ou 4 globalmente antes da inicialização de `bi-dashboard.js`.
+Sem a biblioteca, o botão **Ver dados** continua disponível.
+
+```django
+{% load vettryx_ui %}
+{% vettryx_bi_board "sales" metrics_url drilldown_url preferences_url reset_url widgets "Vendas" %}
+```
+
+Use URLs da mesma origem. O servidor deve autorizar cada consulta e alteração
+para o usuário atual. As URLs de leitura identificam o painel.
+
+- `widgets` é a lista ordenada do catálogo, incluindo os itens desativados.
+  Cada item tem `id` textual único, `title`, `enabled` (padrão verdadeiro),
+  `type` (`bar` por padrão, `horizontalBar`, `line`, `doughnut` ou `pie`),
+  `days` (7, 30 por padrão, 90 ou 365) e `width` (`half` por padrão ou `full`).
+- GET em `metrics_url` recebe `metric` e `days` por gráfico ativo e retorna
+  `{"labels":["Sul"],"values":[12]}` com listas de mesmo tamanho.
+- GET em `drilldown_url` recebe também `label`, vazio para todos os segmentos.
+  Retorne `{"columns":[{"key":"name","label":"Nome"}],"rows":[{"name":"Ana"}]}`.
+  A contagem e o CSV usam todos os registros recebidos.
+- POST JSON em `preferences_url` recebe `board_id` e `widgets` na ordem escolhida,
+  sem os títulos. POST JSON em `reset_url` recebe apenas `board_id`.
+  Forneça o cookie `csrftoken` ou a meta `csrf-token` para o cabeçalho
+  `X-CSRFToken`. Responda com sucesso 2xx sem redirecionamento.
+  O painel recarrega a página para obter as preferências persistidas.

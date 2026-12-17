@@ -1,0 +1,29 @@
+<section class="vx-bi" data-bi-board="{{ board_id }}" data-metrics-url="{{ metrics_url }}"
+         data-drilldown-url="{{ drilldown_url }}" data-preferences-url="{{ preferences_url }}" data-reset-url="{{ reset_url }}">
+    <header class="vx-bi-bar">
+        <h2>{{ title }}</h2>
+        <button type="button" class="vtx-btn vtx-btn-primary" data-bi-open>Personalizar Painel</button>
+    </header>
+    <div class="vx-bi-grid">
+        {% for widget in widgets %}
+            {% if widget.enabled %}
+                <article class="vtx-card vx-bi-{{ widget.width }}" data-bi-metric="{{ widget.id }}" data-days="{{ widget.days }}" data-chart="{{ widget.type }}">
+                    <header class="vx-bi-bar">
+                        <div>
+                            <h3>{{ widget.title }}</h3>
+                            <small>Últimos {{ widget.days }} dias</small>
+                        </div>
+                        <button type="button" class="vtx-btn vtx-btn-secondary" data-bi-view>Ver dados</button>
+                    </header>
+                    <p role="status">Carregando dados…</p>
+                    <div class="vx-bi-plot" hidden>
+                        <canvas role="img" aria-label="{{ widget.title }}"></canvas>
+                    </div>
+                </article>
+            {% endif %}
+        {% endfor %}
+        {% if not has_active %}<p>Personalize o painel para ativar gráficos.</p>{% endif %}
+    </div>
+    {% include "vettryx_ui/components/bi_customizer.html" %}
+    {% include "vettryx_ui/components/bi_drilldown.html" %}
+</section>

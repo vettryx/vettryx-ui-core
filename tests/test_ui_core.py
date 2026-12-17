@@ -1113,3 +1113,76 @@ class PwaTests(TestCase):
             self.assertIn("private", second["Cache-Control"])
             self.assertIn("no-cache", second["Cache-Control"])
             self.assertNotEqual(first["ETag"], second["ETag"])
+
+
+class BiBoardTests(SimpleTestCase):
+    def render_board(self, widgets):
+        from django.template import Context, Template
+
+        template = Template(
+            '{% load vettryx_ui %}{% vettryx_bi_board "sales" "/metrics/" "/details/" '
+            '"/save/" "/reset/" widgets "Vendas" %}'
+        )
+        return template.render(Context({"widgets": widgets}))
+
+    def test_board_and_customizer(self):
+        page = self.render_board(
+            [
+                {
+                    "id": "total",
+                    "title": "Vendas <br>",
+                    "type": "horizontalBar",
+                    "days": 90,
+                    "width": "full",
+                },
+                {"id": "extra", "enabled": False},
+            ]
+        )
+        for marker in (
+            'data-bi-board="sales"',
+            'data-metrics-url="/metrics/"',
+            'data-preferences-url="/save/"',
+            'data-reset-url="/reset/"',
+            'data-drilldown-url="/details/"',
+            "Vendas &lt;br&gt;",
+            "vx-bi-grid",
+            "vx-bi-full",
+            "Últimos 90 dias",
+            "Ver dados",
+            "Personalizar Painel",
+            "data-bi-customizer",
+            'data-bi-item="extra"',
+            "Salvar preferências",
+            "Restaurar padrão",
+            "Subir",
+            "Descer",
+            'value="horizontalBar" selected',
+            'value="90" selected',
+            'value="full" selected',
+        ):
+            self.assertIn(marker, page)
+        self.assertEqual(page.count("<canvas"), 1)
+        self.assertNotIn('data-bi-metric="extra"', page)
+        for option in ("bar", "line", "doughnut", "pie", "7", "30", "365", "half"):
+            self.assertIn(f'value="{option}"', page)
+
+    def test_drilldown(self):
+        page = self.render_board([{"id": "total"}])
+        for marker in (
+            "data-bi-drilldown",
+            "vx-datatable",
+            "Exportar CSV",
+            "<tbody>",
+            "data-bi-view",
+        ):
+            self.assertIn(marker, page)
+        self.assertIn('data-days="30"', page)
+        self.assertIn('data-chart="bar"', page)
+        self.assertIn("vx-bi-half", page)
+        self.assertIn("bi-dashboard.js", render_to_string("vettryx_ui/js_includes.html"))
+
+    def test_no_active_widgets(self):
+        page = self.render_board([{"id": "total", "enabled": False}])
+        self.assertNotIn("<canvas", page)
+        self.assertIn("Personalize o painel", page)
+        self.assertIn('data-bi-item="total"', page)
