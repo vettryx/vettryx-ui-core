@@ -5,6 +5,13 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-17
+
+### Adicionado
+
+- Filtros Django e funções Python `render_release_notes` e `render_release_inline` para notas de versão com HTML escapado e links HTTP e HTTPS.
+- Estilos `.ui-md-*` para os temas claro e escuro.
+
 ## [1.0.1] - 2026-12-16
 
 ### Corrigido
