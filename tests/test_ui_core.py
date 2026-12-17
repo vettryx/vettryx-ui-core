@@ -885,3 +885,57 @@ class PaletteRoleTests(TestCase):
             r'\[data-asset-card="logo_dark"\] .vtx-asset-preview \{\s*'
             r"background-color: #0A1014;",
         )
+
+
+class MobileLayoutTests(SimpleTestCase):
+    css = Path(color_engine.__file__).parent / "static/vettryx_ui/css"
+
+    def test_viewport_and_drawer_controls(self):
+        for name in ("base", "auth_base"):
+            page = render_to_string(f"vettryx_ui/{name}.html")
+            self.assertIn("width=device-width, initial-scale=1, viewport-fit=cover", page)
+            if name == "base":
+                self.assertIn('id="vtx-sidebar"', page)
+                self.assertRegex(
+                    page,
+                    r'<button[^>]*data-sidebar-toggle[^>]*aria-controls="vtx-sidebar"'
+                    r'[^>]*aria-expanded="false"',
+                )
+
+    def test_shell_and_auth_styles(self):
+        layout = (self.css / "layout.css").read_text(encoding="utf8")
+        auth = (self.css / "auth.css").read_text(encoding="utf8")
+        tokens = (self.css / "tokens.css").read_text(encoding="utf8")
+        for sheet in (layout, auth):
+            self.assertIn("100dvh", sheet)
+            self.assertIn("env(safe-area-inset-", sheet)
+            self.assertIn("@media (max-width: 480px)", sheet)
+        self.assertIn("prefers-reduced-motion: reduce", tokens)
+        self.assertRegex(layout, r"\.vtx-topbar-right\s*\{[^}]*flex-wrap: wrap")
+        self.assertRegex(layout, r"\.vtx-page-title\s*\{[^}]*text-overflow: ellipsis")
+        desktop = r"@media \(min-width: 961px\)\s*\{(?:[^{}]|\{[^{}]*\})*\}"
+        self.assertIn(".is-sidebar-collapsed .vtx-nav-label", layout)
+        self.assertNotIn(".is-sidebar-collapsed", re.sub(desktop, "", layout))
+
+    def test_component_styles(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+        self.assertRegex(css, r"\.vtx-modal-dialog\s*\{[^}]*max-height: 90dvh")
+        self.assertRegex(css, r"\.vtx-modal-body\s*\{[^}]*overflow-y: auto")
+        self.assertRegex(css, r"\.vtx-pagination-list\s*\{[^}]*flex-wrap: wrap")
+        self.assertIn("minmax(min(100%, 240px), 1fr)", css)
+        self.assertIn("env(safe-area-inset-", css)
+        mobile = css.split("@media (max-width: 768px), (pointer: coarse)")[1].split("@media")[0]
+        self.assertRegex(mobile, r"input:not\([^{]+\{[^}]*font-size: 16px")
+        self.assertRegex(mobile, r"\.vtx-btn,[^{]+\{[^}]*min-height: 44px")
+
+    def test_compact_pagination(self):
+        from django.core.paginator import Paginator
+
+        page = render_to_string(
+            "vettryx_ui/includes/pagination.html",
+            {"page_obj": Paginator(range(30), 10).page(2), "query_string": "q=abc"},
+        )
+        self.assertIn('class="vtx-pagination-current"', page)
+        self.assertIn("Página 2 de 3", page)
+        self.assertIn("?page=1&amp;q=abc", page)
+        self.assertIn("?page=3&amp;q=abc", page)
