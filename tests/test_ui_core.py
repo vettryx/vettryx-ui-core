@@ -778,3 +778,110 @@ class ReleaseMarkdownTests(SimpleTestCase):
                 result = render(value)
                 self.assertIsInstance(result, SafeString)
                 self.assertEqual(result, "")
+
+
+class PaletteRoleTests(TestCase):
+    colors = ["#03989E", "#0F2026", "#FFEB3B", "#F44336", "#4CAF50"]
+
+    def test_legacy_neutrals(self):
+        for palette in (self.colors, [{"hex": c, "role": "surface"} for c in self.colors]):
+            tokens = color_engine.build_theme_tokens(palette)
+            self.assertEqual(tokens["semantic"]["primary"], self.colors[0])
+            for mode, surface, muted in (
+                ("light_vars", "#F0F8FF", "#64748B"),
+                ("dark_vars", "#0A1014", "#94A3B8"),
+            ):
+                self.assertEqual(tokens[mode]["--brand-surface"], surface)
+                self.assertEqual(tokens[mode]["--brand-muted"], muted)
+
+    def test_mapping_roundtrip_and_removal(self):
+        items = color_engine.palette_items(self.colors)
+        items[2]["name"] = "Sol"
+        roles = {
+            "primary": {"color_id": items[2]["id"], "level": "base"},
+            "accent": {"color_id": items[0]["id"], "level": "700"},
+        }
+        theme = BrandTheme.objects.create(
+            name="Marca", palette=items, role_map=roles, is_active=True
+        )
+        theme.refresh_from_db()
+        shade = color_engine.generate_office_variations(self.colors[0])[-1]["hex"]
+        self.assertEqual(theme.primary_color, "#FFEB3B")
+        self.assertEqual(theme.accent_color, shade)
+        css = self.client.get(reverse("vettryx_ui:theme_css")).content.decode()
+        self.assertIn("--brand-primary: #FFEB3B;", css)
+        self.assertIn(f"--brand-accent: {shade};", css)
+        data = self.client.get(reverse("vettryx_ui:theme_api")).json()
+        self.assertEqual(data["role_map"], roles)
+        self.assertEqual(data["matrix"][2]["label"], "Sol")
+        self.assertEqual(data["semantic"]["accent"], shade)
+        self.assertFalse(data["wcag_audit"]["passed"])
+        self.assertIn("Primária sobre superfície", " ".join(data["wcag_audit"]["warnings"]))
+        theme.palette.pop(2)
+        theme.save(update_fields=["palette"])
+        theme.refresh_from_db()
+        self.assertEqual(theme.primary_color, "#023047")
+        self.assertEqual(theme.accent_color, shade)
+        theme.reset_to_defaults()
+        theme.refresh_from_db()
+        self.assertEqual(theme.role_map, {})
+        self.assertEqual(theme.get_palette(), color_engine.DEFAULT_VETTRYX_PALETTE)
+
+    def test_editor_post_and_invalid_mapping(self):
+        from vettryx_ui_core.forms import BrandThemeForm
+
+        items = color_engine.palette_items(self.colors)
+        data = {"name": "Marca", "default_mode": "light", "palette_json": json.dumps(items)}
+        ref = {"color_id": items[3]["id"], "level": "base"}
+        data["role_map_json"] = json.dumps({"surface": ref, "muted": ref})
+        form = BrandThemeForm(data)
+        self.assertTrue(form.is_valid(), form.errors)
+        theme = form.save()
+        self.assertEqual(theme.surface_color, self.colors[3])
+        self.assertEqual(theme.muted_color, self.colors[3])
+        for invalid in ([], {"unknown": "default"}, {"primary": {**ref, "level": "400"}}):
+            data["role_map_json"] = json.dumps(invalid)
+            self.assertIn("role_map_json", BrandThemeForm(data).errors)
+
+    def test_preset_roles(self):
+        for preset in color_engine.PRESET_PALETTES.values():
+            mapping = preset["role_map"]
+            audit = color_engine.audit_palette_wcag(preset["palette"], mapping)
+            self.assertTrue(audit["passed"], audit["warnings"])
+            self.assertEqual(mapping["surface"], "default")
+            self.assertEqual(mapping["muted"], "default")
+            tokens = color_engine.build_theme_tokens(preset["palette"], mapping)
+            self.assertEqual(tokens["semantic"]["primary"], preset["palette"][0])
+
+    def test_preview_api(self):
+        user = User.objects.create_user(username="editor", is_staff=True)
+        self.client.force_login(user)
+        items = color_engine.palette_items(self.colors)
+        roles = {"secondary": {"color_id": items[2]["id"]}}
+        preview = self.client.post(
+            reverse("vettryx_ui:theme_palette_api"),
+            data={"palette": items, "role_map": roles},
+            content_type="application/json",
+        ).json()
+        self.assertEqual(preview["light_vars"]["--brand-secondary"], "#FFEB3B")
+        self.assertIn("Link sobre superfície", " ".join(preview["wcag_audit"]["warnings"]))
+        page = self.client.get(reverse("vettryx_ui:theme_settings"))
+        self.assertContains(page, "data-ui-role=", count=5)
+        self.assertContains(page, "role_map_json")
+
+    def test_neutral_styles(self):
+        static = Path(color_engine.__file__).parent / "static/vettryx_ui"
+        css = (static / "css/components.css").read_text(encoding="utf8")
+        block = css.split(".ui-md-code,", 1)[1].split("}", 1)[0]
+        self.assertIn("var(--neutral-panel)", block)
+        self.assertNotIn("--brand-surface", block)
+        self.assertRegex(
+            css,
+            r'\[data-asset-card="favicon"\] .vtx-asset-preview \{\s*'
+            r"width: 64px;\s*height: 64px;",
+        )
+        self.assertRegex(
+            css,
+            r'\[data-asset-card="logo_dark"\] .vtx-asset-preview \{\s*'
+            r"background-color: #0A1014;",
+        )
