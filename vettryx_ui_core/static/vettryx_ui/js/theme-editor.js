@@ -6,7 +6,6 @@
 
     const MAX_COLORS = 20;
     const MIN_COLORS = 1;
-    const SLOT_LABELS = ["Primária", "Destaque", "Secundária", "Superfície", "Neutra / Muted"];
     const TONAL_MAP = { 1: "100", 2: "200", 3: "300", 4: "500", 5: "700" };
     const DEFAULT_PALETTE = ["#023047", "#39E74F", "#00C2FF", "#F0F8FF", "#64748B"];
 
@@ -49,7 +48,12 @@
     }
 
     function rgbToHex(r, g, b) {
-        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        // Mesmo arredondamento de empates para o par usado em Python.
+        const clamp = v => {
+            const low = Math.floor(v);
+            const rounded = v - low === 0.5 && low % 2 === 0 ? low : Math.round(v);
+            return Math.max(0, Math.min(255, rounded));
+        };
         return (
             "#" +
             [clamp(r), clamp(g), clamp(b)]
@@ -119,143 +123,6 @@
         });
     }
 
-    function applyLivePreviewCSS(colors) {
-        const list = colors && colors.length ? colors.map(normalizeHex) : DEFAULT_PALETTE;
-        const rootStyle = document.documentElement.style;
-
-        const primary = list[0];
-        const accent = list[1] || DEFAULT_PALETTE[1];
-        const secondary = list[2] || mixColors(primary, "#FFFFFF", 0.25);
-        const surface = list[3] || DEFAULT_PALETTE[3];
-        const muted = list[4] || DEFAULT_PALETTE[4];
-
-        const primaryFg = pickContrastingFg(primary);
-        const accentFg = pickContrastingFg(accent);
-        const secondaryFg = pickContrastingFg(secondary);
-        const surfaceFg = pickContrastingFg(surface);
-        const mutedFg = pickContrastingFg(muted);
-
-        rootStyle.setProperty("--brand-primary", primary);
-        rootStyle.setProperty("--brand-primary-fg", primaryFg);
-        rootStyle.setProperty("--brand-accent", accent);
-        rootStyle.setProperty("--brand-accent-fg", accentFg);
-        rootStyle.setProperty("--brand-secondary", secondary);
-        rootStyle.setProperty("--brand-secondary-fg", secondaryFg);
-        rootStyle.setProperty("--brand-surface", surface);
-        rootStyle.setProperty("--brand-surface-fg", surfaceFg);
-        rootStyle.setProperty("--brand-muted", muted);
-        rootStyle.setProperty("--brand-muted-fg", mutedFg);
-
-        rootStyle.setProperty("--cli-primary", primary);
-        rootStyle.setProperty("--cli-primary-hover", mixColors(primary, "#000000", 0.18));
-        rootStyle.setProperty("--cli-primary-contrast", primaryFg);
-        rootStyle.setProperty("--cli-accent", accent);
-        rootStyle.setProperty("--cli-accent-contrast", accentFg);
-        rootStyle.setProperty("--cli-secondary", secondary);
-        rootStyle.setProperty("--cli-secondary-contrast", secondaryFg);
-        rootStyle.setProperty("--cli-bg-sidebar", primary);
-        rootStyle.setProperty("--cli-sidebar-text", primaryFg);
-
-        const matrix = [];
-        list.forEach((baseHex, i) => {
-            const idx = i + 1;
-            const baseFg = pickContrastingFg(baseHex);
-            const variations = computeOfficeVariations(baseHex);
-
-            rootStyle.setProperty(`--brand-color-${idx}`, baseHex);
-            rootStyle.setProperty(`--brand-color-${idx}-fg`, baseFg);
-
-            variations.forEach((v) => {
-                const tonal = TONAL_MAP[v.level];
-                rootStyle.setProperty(`--brand-color-${idx}-${v.level}`, v.hex);
-                rootStyle.setProperty(`--brand-color-${idx}-${v.level}-fg`, v.contrast_text);
-                rootStyle.setProperty(`--brand-color-${idx}-${tonal}`, v.hex);
-                rootStyle.setProperty(`--brand-color-${idx}-${tonal}-fg`, v.contrast_text);
-            });
-
-            matrix.push({
-                index: idx,
-                label: SLOT_LABELS[i] || `Cor ${idx}`,
-                base: baseHex,
-                contrast_text: baseFg,
-                bg_class: `bg-brand-c${idx}`,
-                variations: variations.map((v) => ({
-                    ...v,
-                    bg_class: `bg-brand-c${idx}-v${v.level}`,
-                })),
-            });
-        });
-
-        return matrix;
-    }
-
-    function collectPalette(editorRoot) {
-        const colors = [];
-        editorRoot.querySelectorAll("[data-palette-color-input]").forEach((input) => {
-            if (input.value) {
-                colors.push(input.value.toUpperCase());
-            }
-        });
-        return colors;
-    }
-
-    function syncHiddenPalette(editorRoot) {
-        const hiddenInput = editorRoot.querySelector("[data-palette-json-input]");
-        const colors = collectPalette(editorRoot);
-        if (hiddenInput) {
-            hiddenInput.value = JSON.stringify(colors);
-        }
-        return colors;
-    }
-
-    function buildColorFieldElement(hex, index) {
-        const label = SLOT_LABELS[index] || `Cor ${index + 1}`;
-        const wrapper = document.createElement("div");
-        wrapper.className = "vtx-color-field";
-        wrapper.setAttribute("data-palette-item", "");
-
-        const input = document.createElement("input");
-        input.type = "color";
-        input.className = "vtx-color-input";
-        input.value = hex;
-        input.setAttribute("data-palette-color-input", "");
-        input.setAttribute("aria-label", `Cor ${index + 1} (${label})`);
-
-        const meta = document.createElement("div");
-        meta.className = "vtx-color-meta";
-
-        const titleSpan = document.createElement("span");
-        titleSpan.className = "vtx-label";
-        titleSpan.textContent = label;
-
-        const hexSpan = document.createElement("span");
-        hexSpan.className = "vtx-color-hex";
-        hexSpan.setAttribute("data-palette-hex-label", "");
-        hexSpan.textContent = hex.toUpperCase();
-
-        meta.appendChild(titleSpan);
-        meta.appendChild(hexSpan);
-
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "vtx-btn vtx-btn-ghost vtx-btn-icon";
-        removeBtn.setAttribute("data-palette-remove-color", "");
-        removeBtn.setAttribute("aria-label", `Remover cor ${index + 1}`);
-        removeBtn.textContent = "×";
-
-        wrapper.appendChild(input);
-        wrapper.appendChild(meta);
-        wrapper.appendChild(removeBtn);
-        return wrapper;
-    }
-
-    function renderInputs(inputsContainer, colors) {
-        inputsContainer.innerHTML = "";
-        colors.forEach((hex, idx) => {
-            inputsContainer.appendChild(buildColorFieldElement(hex, idx));
-        });
-    }
-
     function renderMatrix(matrixContainer, matrixData) {
         if (!matrixContainer || !Array.isArray(matrixData)) {
             return;
@@ -276,8 +143,6 @@
             baseBtn.className = `vtx-office-swatch ${col.bg_class || ""}`.trim();
             baseBtn.setAttribute("data-swatch-hex", col.base);
             baseBtn.setAttribute("title", `${col.label} — Base (${col.base})`);
-            baseBtn.style.backgroundColor = col.base;
-            baseBtn.style.color = col.contrast_text;
             baseBtn.textContent = col.base;
             colEl.appendChild(baseBtn);
 
@@ -287,8 +152,6 @@
                 btn.className = `vtx-office-swatch ${variation.bg_class || ""}`.trim();
                 btn.setAttribute("data-swatch-hex", variation.hex);
                 btn.setAttribute("title", `${col.label} — ${variation.label} (${variation.hex})`);
-                btn.style.backgroundColor = variation.hex;
-                btn.style.color = variation.contrast_text;
                 btn.textContent = variation.hex;
                 colEl.appendChild(btn);
             });
@@ -310,38 +173,132 @@
         let presetsCache = null;
         let debounceTimer = null;
 
-        function applyImmediatePreview() {
-            const palette = syncHiddenPalette(editorRoot);
-            const liveMatrix = applyLivePreviewCSS(palette);
-            renderMatrix(matrixContainer, liveMatrix);
-            return palette;
+        const paletteInput = editorRoot.querySelector("[data-palette-json-input]");
+        const mapInput = editorRoot.querySelector("[data-role-map]");
+        const controls = [...editorRoot.querySelectorAll("[data-ui-role]")];
+        const audit = editorRoot.querySelector("[data-audit]");
+        const template = inputsContainer.firstElementChild.cloneNode(true);
+        const sheet = new CSSStyleSheet();
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        const roles = controls.map(control => control.dataset.uiRole);
+        const levels = ["base", ...Object.values(TONAL_MAP)];
+        let palette, mapping;
+        try {
+            palette = JSON.parse(paletteInput.value);
+            mapping = JSON.parse(mapInput.value || "{}");
+            if (!Array.isArray(palette) || !palette.length || palette.length > MAX_COLORS ||
+                !palette.every(item => /^#[\da-f]{6}$/i.test(item?.hex) && item.id) ||
+                !mapping || typeof mapping !== "object" || Array.isArray(mapping)) return;
+        } catch {
+            return;
         }
 
-        async function refreshMatrixFromAPI() {
-            const palette = syncHiddenPalette(editorRoot);
-            if (!apiUrl) {
-                return;
-            }
-            try {
-                const response = await fetch(apiUrl, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": getCsrfToken(),
-                        Accept: "application/json",
-                    },
-                    body: JSON.stringify({ palette }),
+        function mapInitialColors() {
+            mapping = {};
+            roles.forEach((role, i) => {
+                mapping[role] = i < 3 && palette[i]
+                    ? { color_id: palette[i].id, level: "base" } : "default";
+            });
+        }
+
+        function drawFields() {
+            inputsContainer.replaceChildren();
+            palette.forEach((item, i) => {
+                const field = template.cloneNode(true);
+                field.dataset.index = i;
+                field.querySelector("[data-color-name]").value = item.name;
+                field.querySelector("[data-color-hex]").value = item.hex;
+                const picker = field.querySelector("[data-palette-color-input]");
+                picker.value = item.hex;
+                picker.setAttribute("aria-label", "Escolher cor " + (i + 1));
+                const remove = field.querySelector("[data-palette-remove-color]");
+                remove.disabled = palette.length === MIN_COLORS;
+                remove.setAttribute("aria-label", "Remover cor " + (i + 1));
+                inputsContainer.append(field);
+            });
+            editorRoot.querySelector("[data-palette-add-color]").disabled = palette.length >= MAX_COLORS;
+            preview();
+        }
+
+        function applySheet(light, dark, matrix) {
+            const declarations = vars => Object.entries(vars)
+                .map(([key, value]) => key + ":" + value + ";").join("");
+            const rules = [":root{" + declarations(light) + "}",
+                ':root[data-theme="dark"]{' + declarations(dark) + "}"];
+            matrix.forEach(col => {
+                [col, ...col.variations].forEach(v => {
+                    rules.push("." + v.bg_class + "{background-color:" + (v.hex || col.base)
+                        + ";color:" + v.contrast_text + "}");
                 });
-                if (!response.ok) {
-                    return;
+            });
+            sheet.replaceSync(rules.join("\n"));
+        }
+
+        let revision = 0;
+        function preview() {
+            const current = ++revision;
+            const matrix = palette.map((item, i) => ({
+                label: item.name || "Cor " + (i + 1),
+                base: item.hex,
+                contrast_text: pickContrastingFg(item.hex),
+                bg_class: "bg-brand-c" + (i + 1),
+                variations: computeOfficeVariations(item.hex).map(v => ({
+                    ...v, bg_class: "bg-brand-c" + (i + 1) + "-v" + v.level,
+                })),
+            }));
+            const light = {}, dark = {};
+            const legacy = !Object.keys(mapping).length;
+            controls.forEach((control, i) => {
+                const role = roles[i];
+                const ref = mapping[role];
+                const index = legacy && i < 3 && palette[i] ? i :
+                    palette.findIndex(item => item.id === ref?.color_id);
+                const tone = Math.max(0, levels.indexOf(ref?.level));
+                control.options.length = 1;
+                matrix.forEach((col, n) => levels.forEach((level, t) => {
+                    control.add(new Option(col.label + " · " + (t ? level : "Base"), n + "-" + t));
+                }));
+                control.value = index < 0 ? "default" : index + "-" + tone;
+                const color = index < 0 ? DEFAULT_PALETTE[i] :
+                    tone ? matrix[index].variations[tone - 1].hex : matrix[index].base;
+                const night = index < 0 && i >= 3 ? ["#0A1014", "#94A3B8"][i - 3] : color;
+                const alias = ["primary", "accent", "secondary", "bg-body", "text-muted"][i];
+                for (const [vars, hex, prefix] of [[light, color, "--cli-"], [dark, night, "--cli-dark-"]]) {
+                    vars["--brand-" + role] = vars[prefix + alias] = hex;
+                    vars["--brand-" + role + "-fg"] = vars[prefix + alias + "-contrast"] = pickContrastingFg(hex);
                 }
-                const data = await response.json();
-                if (data.ok && data.matrix) {
+            });
+            light["--cli-bg-sidebar"] = light["--brand-primary"];
+            light["--cli-sidebar-text"] = light["--brand-primary-fg"];
+            applySheet(light, dark, matrix);
+            renderMatrix(matrixContainer, matrix);
+            paletteInput.value = JSON.stringify(palette);
+            mapInput.value = JSON.stringify(mapping);
+            clearTimeout(debounceTimer);
+            audit.textContent = "WCAG 2.2 AA · Verificando contraste…";
+            audit.dataset.state = "pending";
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json", "X-CSRFToken": getCsrfToken()},
+                        body: JSON.stringify({palette, role_map: mapping}),
+                    });
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    if (current !== revision) return;
+                    applySheet(data.light_vars, data.dark_vars, data.matrix);
                     renderMatrix(matrixContainer, data.matrix);
+                    const result = data.wcag_audit;
+                    audit.dataset.state = result.passed ? "ok" : "warning";
+                    audit.textContent = result.passed ? "WCAG 2.2 AA · Contraste aprovado" :
+                        result.warnings.join("\n");
+                } catch {
+                    if (current !== revision) return;
+                    audit.dataset.state = "warning";
+                    audit.textContent = "Não foi possível verificar o contraste WCAG 2.2 AA.";
                 }
-            } catch (_err) {
-                // Preview local CSSOM já está aplicado em tempo real
-            }
+            }, 150);
         }
 
         async function loadPresets() {
@@ -360,65 +317,63 @@
             return presetsCache;
         }
 
-        editorRoot.addEventListener("input", (event) => {
-            const input = event.target.closest("[data-palette-color-input]");
-            if (!input) {
-                return;
+        controls.forEach(control => control.addEventListener("change", () => {
+            if (!Object.keys(mapping).length) mapInitialColors();
+            const [index, tone] = control.value.split("-");
+            mapping[control.dataset.uiRole] = control.value === "default" ? "default" :
+                {color_id: palette[index].id, level: levels[tone]};
+            preview();
+        }));
+
+        inputsContainer.addEventListener("input", ({target}) => {
+            const field = target.closest("[data-palette-item]");
+            const item = palette[field.dataset.index];
+            const hex = field.querySelector("[data-color-hex]");
+            const picker = field.querySelector("[data-palette-color-input]");
+            if (target.matches("[data-color-name]")) {
+                item.name = target.value;
+            } else {
+                if (target === hex && !/^#?[a-f\d]{6}$/i.test(hex.value)) {
+                    hex.setCustomValidity("Informe seis dígitos hexadecimais.");
+                    return;
+                }
+                hex.setCustomValidity("");
+                item.hex = normalizeHex(target.value);
+                hex.value = picker.value = item.hex;
             }
-            const item = input.closest("[data-palette-item]");
-            const hexLabel = item ? item.querySelector("[data-palette-hex-label]") : null;
-            if (hexLabel) {
-                hexLabel.textContent = input.value.toUpperCase();
-            }
-            applyImmediatePreview();
-            window.clearTimeout(debounceTimer);
-            debounceTimer = window.setTimeout(refreshMatrixFromAPI, 180);
+            preview();
+        });
+        paletteInput.form.addEventListener("submit", event => {
+            if (!paletteInput.form.reportValidity()) event.preventDefault();
         });
 
-        editorRoot.addEventListener("click", async (event) => {
-            const addBtn = event.target.closest("[data-palette-add-color]");
-            if (addBtn && inputsContainer) {
-                const current = collectPalette(editorRoot);
-                if (current.length >= MAX_COLORS) {
-                    notify(`O limite máximo é de ${MAX_COLORS} cores por paleta.`, "warning");
-                    return;
+        editorRoot.addEventListener("click", async event => {
+            const add = event.target.closest("[data-palette-add-color]");
+            const remove = event.target.closest("[data-palette-remove-color]");
+            if (add || remove) {
+                if (!Object.keys(mapping).length) mapInitialColors();
+                if (add && palette.length < MAX_COLORS) {
+                    const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
+                    palette.push({id, name: "Cor " + (palette.length + 1), hex: "#64748B"});
+                } else if (remove && palette.length > MIN_COLORS) {
+                    const [item] = palette.splice(remove.closest("[data-palette-item]").dataset.index, 1);
+                    roles.forEach(role => {
+                        if (mapping[role]?.color_id === item.id) mapping[role] = "default";
+                    });
                 }
-                current.push("#0284C7");
-                renderInputs(inputsContainer, current);
-                applyImmediatePreview();
-                await refreshMatrixFromAPI();
+                drawFields();
                 return;
             }
-
-            const removeBtn = event.target.closest("[data-palette-remove-color]");
-            if (removeBtn && inputsContainer) {
-                const current = collectPalette(editorRoot);
-                if (current.length <= MIN_COLORS) {
-                    notify("A paleta deve conter pelo menos 1 cor.", "warning");
-                    return;
-                }
-                const item = removeBtn.closest("[data-palette-item]");
-                if (item) {
-                    item.remove();
-                    renderInputs(inputsContainer, collectPalette(editorRoot));
-                    applyImmediatePreview();
-                    await refreshMatrixFromAPI();
-                }
-                return;
-            }
-
-            const presetBtn = event.target.closest("[data-preset-key]");
-            if (presetBtn && inputsContainer) {
-                const presetKey = presetBtn.getAttribute("data-preset-key");
-                const presets = await loadPresets();
-                const selected = presets && presets[presetKey];
-                if (!selected || !Array.isArray(selected.palette)) {
-                    return;
-                }
-                renderInputs(inputsContainer, selected.palette);
-                applyImmediatePreview();
-                await refreshMatrixFromAPI();
-                notify(`Preset "${selected.label}" aplicado na pré-visualização.`, "info");
+            const preset = event.target.closest("[data-preset-key]");
+            if (preset) {
+                const selected = (await loadPresets())?.[preset.dataset.presetKey];
+                if (!selected) return notify("Preset indisponível.", "warning");
+                palette = selected.palette.map((hex, i) => ({
+                    hex, id: "c-" + hex.slice(1), name: "Cor " + (i + 1),
+                }));
+                mapping = {...selected.role_map};
+                drawFields();
+                notify(selected.label + " aplicado na pré-visualização.", "info");
                 return;
             }
 
@@ -487,7 +442,7 @@
             }
         });
 
-        syncHiddenPalette(editorRoot);
+        drawFields();
     }
 
     if (document.readyState === "loading") {

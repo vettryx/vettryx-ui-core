@@ -13,6 +13,7 @@
     <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         {{ form.palette_json }}
+        {{ form.role_map_json }}
 
         <section class="vtx-card">
             <div class="vtx-card-header">
@@ -53,7 +54,7 @@
         <section class="vtx-card">
             <div class="vtx-card-header">
                 <div>
-                    <h2 class="vtx-card-title">{% trans "Paleta de Cores & Matriz Tonal estilo Office" %}</h2>
+                    <h2 class="vtx-card-title">{% trans "Paleta da Marca" %}</h2>
                     <p class="vtx-card-subtitle">{% trans "Configure de 1 a 20 cores base. As 5 variações tonais de cada cor são geradas automaticamente." %}</p>
                 </div>
                 <button type="button" class="vtx-btn vtx-btn-secondary vtx-btn-sm" data-palette-add-color>{% trans "+ Adicionar cor" %}</button>
@@ -82,8 +83,8 @@
                                 aria-label="{% blocktrans with idx=col.index label=col.label %}Cor {{ idx }} ({{ label }}){% endblocktrans %}"
                             >
                             <div class="vtx-color-meta">
-                                <span class="vtx-label">{{ col.label }}</span>
-                                <span class="vtx-color-hex" data-palette-hex-label>{{ col.base }}</span>
+                                <input data-color-name aria-label="Nome da cor" maxlength="80" value="{{ col.label }}">
+                                <input class="vtx-color-hex" data-color-hex aria-label="HEX" maxlength="7" value="{{ col.base }}">
                             </div>
                             <button
                                 type="button"
@@ -96,6 +97,7 @@
                 </div>
             </div>
             <div class="vtx-card-body">
+                <h3>{% trans "Matriz Tonal estilo Office" %}</h3>
                 <div class="vtx-office-matrix" data-vtx-office-matrix>
                     {% for col in office_matrix %}
                         <div class="vtx-office-column">
@@ -117,6 +119,29 @@
                         </div>
                     {% endfor %}
                 </div>
+            </div>
+        </section>
+
+        <section class="vtx-card">
+            <div class="vtx-card-header">
+                <h2 class="vtx-card-title">{% trans "Aplicação na Interface" %}</h2>
+            </div>
+            <div class="vtx-card-body">
+                {{ form.role_map_json.errors }}
+                <div class="vtx-role-grid">
+                    {% for key, label in roles.items %}
+                        <label class="vtx-role">
+                            {{ label }}
+                            <span class="vtx-role-controls">
+                                <span class="vtx-role-sample" data-sample="{{ key }}"></span>
+                                <select class="vtx-input" data-ui-role="{{ key }}">
+                                    <option value="default">{% trans "Padrão Neutro Seguro" %}</option>
+                                </select>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <div class="vtx-audit" role="status" data-audit>WCAG 2.2 AA</div>
             </div>
         </section>
 

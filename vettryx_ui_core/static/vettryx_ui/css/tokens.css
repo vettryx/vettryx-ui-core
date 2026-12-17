@@ -17,6 +17,9 @@
     --vtx-black: #121212;
 
     /* 2. Variáveis Funcionais (White-Label --brand-* / --cli-* com fallback VETTRYX) */
+    --neutral-panel: #F1F5F9;
+    --neutral-ink: #0F172A;
+    --neutral-edge: #CBD5E1;
     --brand-primary-fg: #F8FAFC;
     --brand-accent-fg: #023047;
     --brand-secondary-fg: #023047;
@@ -76,6 +79,9 @@
  * Overrides do Tema Escuro ([data-theme="dark"])
  * ============================================================================ */
 [data-theme="dark"] {
+    --neutral-panel: #15202B;
+    --neutral-ink: #F8FAFC;
+    --neutral-edge: #475569;
     --cor-brand-primary: var(--cli-dark-primary, var(--vtx-cyan));
     --cor-brand-primary-hover: var(--cli-secondary-400, #32CEFF);
     --cor-brand-primary-contrast: var(--cli-dark-primary-contrast, #0F172A);
