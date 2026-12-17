@@ -2,7 +2,13 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
-## v1.1.0 — Notas de versão (Atual)
+## v1.2.0 — Paleta e aplicação na interface (Atual)
+
+- [x] Cores nomeadas com identificadores estáveis e papéis configuráveis por tom
+- [x] Prévia com auditoria WCAG nos temas claro e escuro e presets com neutros seguros
+- [x] Contraste de código, foco de botões e prévias de logotipos e favicon
+
+## v1.1.0 — Notas de versão
 
 - [x] Renderização segura de Markdown em Python e nos filtros de `vettryx_ui`
 - [x] Estilos para notas de versão nos temas claro e escuro

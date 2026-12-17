@@ -5,6 +5,18 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-17
+
+### Adicionado
+
+- Paleta de até 20 cores nomeadas e mapeamento de papéis por ID e tom, com prévia e alertas WCAG 2.2 AA.
+- A API de tema inclui `role_map` e `wcag_audit`. Execute `python manage.py migrate` para aplicar `0002_palette_roles` antes de usar a nova versão.
+
+### Corrigido
+
+- O fundo e os textos secundários usam neutros por padrão, inclusive em paletas legadas com cores vibrantes nas posições quatro e cinco.
+- Código em Markdown, foco de botões e prévias de imagens usam cores neutras. Os cards do editor têm espaçamento uniforme.
+
 ## [1.1.0] - 2026-12-17
 
 ### Adicionado
