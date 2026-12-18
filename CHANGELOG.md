@@ -10,6 +10,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.6.0] - 2026-12-18
+
+- Ações comuns seguem a marca. Ações destrutivas e badges de estado usam cores fixas com contraste testado nos dois temas.
+- Novas variantes `.vx-btn--ghost` e `.vx-btn--danger` para Hub e Solutions.
+
 ## [1.5.1] - 2026-12-18
 
 - Abas com rolagem horizontal abaixo de 768 px e espaçamento uniforme nos formulários.

@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Cores de ações e estados — 1.6.0 concluída
+
+- Contrato de cores compartilhado por Hub e Solutions com testes de contraste em ambos os temas.
+
 ## UX compartilhada — 1.5.1 concluída
 
 - Abas responsivas, grades de formulário, controles de seleção e upload em português para Hub e Solutions.
@@ -11,7 +15,7 @@ Plano de evolução do pacote oficial de UI, Design System e White-Label da **VE
 - [x] Sincronizar a auditoria técnica do UI Core com a Hub pelo workflow de release.
 - [x] Notificação de releases, atualização direta na main e publicação automática de patches do Hub e do Solutions.
 
-## v1.5.0 — Painel BI (Atual)
+## v1.5.0 — Painel BI
 
 - [x] Grade responsiva, preferências por painel, detalhamento de gráficos e exportação CSV.
 
