@@ -41,6 +41,31 @@ Para cada índice `idx` de `1` até `N` (`1 <= N <= 20`):
 
 ---
 
+### 1.5 Cores de ações e estados (v1.6.0)
+
+Em `vettryx-solutions` e `vettryx-hub`, combine a classe base `.vx-btn` ou
+`.vx-badge` com uma variante. Mantenha o texto da ação ou do estado visível.
+
+As ações normais seguem a paleta do cliente ou a paleta padrão da VETTRYX.
+
+| Variante | Papel | Uso |
+| --- | --- | --- |
+| `.vx-btn--primary` | Ação principal | Editar, Filtrar, Salvar |
+| `.vx-btn--secondary` | Ação secundária | Detalhes, Cancelar, Voltar |
+| `.vx-btn--ghost` | Ação discreta | Limpar filtros |
+
+Ações destrutivas e estados usam cores fixas, independentes da marca.
+Os tons variam entre os temas claro e escuro para manter contraste de
+pelo menos 4,5:1 entre texto e fundo.
+
+| Variante | Cor | Uso |
+| --- | --- | --- |
+| `.vx-btn--danger` | Vermelho | Remover, Excluir e outras ações destrutivas |
+| `.vx-badge--ok` | Verde | Ativo, Sucesso, Aprovado |
+| `.vx-badge--warn` | Âmbar | Alerta, Atenção, Pendente |
+| `.vx-badge--danger` | Vermelho | Erro, Bloqueado, Crítico |
+| `.vx-badge--neutral` | Cinza | Inativo, Neutro |
+
 ## 2. Contratos Declarativos JavaScript (`data-*`)
 
 Todo comportamento interativo é ativado exclusivamente por atributos `data-*` (zero código inline em templates):

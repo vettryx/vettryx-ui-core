@@ -306,10 +306,7 @@ class AntiInlineTemplateAuditTests(TestCase):
     """Auditoria estática obrigatória: zero <style>, <script> inline ou atributos inline."""
 
     REPO_ROOT = Path(__file__).resolve().parent.parent
-    TEMPLATE_DIRS = (
-        REPO_ROOT / "vettryx_ui_core" / "templates",
-        REPO_ROOT / "vettryx_ui_showcase" / "templates",
-    )
+    TEMPLATE_DIRS = tuple(REPO_ROOT.glob("*/templates"))
 
     STYLE_TAG_RE = re.compile(r"<\s*style\b", re.IGNORECASE)
     INLINE_STYLE_ATTR_RE = re.compile(r"\bstyle\s*=", re.IGNORECASE)
@@ -325,6 +322,7 @@ class AntiInlineTemplateAuditTests(TestCase):
             for tpl_dir in self.TEMPLATE_DIRS
             for html_file in tpl_dir.rglob("*.html")
         )
+        self.assertEqual(set(html_files), set(self.REPO_ROOT.glob("vettryx_*/**/*.html")))
         self.assertGreater(len(html_files), 0, "Nenhum template HTML encontrado para auditoria.")
 
         for html_file in html_files:
@@ -916,6 +914,42 @@ class MobileLayoutTests(SimpleTestCase):
         desktop = r"@media \(min-width: 961px\)\s*\{(?:[^{}]|\{[^{}]*\})*\}"
         self.assertIn(".is-sidebar-collapsed .vtx-nav-label", layout)
         self.assertNotIn(".is-sidebar-collapsed", re.sub(desktop, "", layout))
+
+    def test_action_and_status_colors(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+
+        def rule(selector):
+            matches = re.findall(rf"^{re.escape(selector)}\s*\{{([^}}]*)\}}", css, re.M)
+            self.assertEqual(len(matches), 1, selector)
+            return dict(re.findall(r"([\w-]+):\s*([^;]+);", matches[0]))
+
+        def luminance(value):
+            self.assertRegex(value, r"^#[0-9a-fA-F]{6}$")
+            channels = [channel / 255 for channel in bytes.fromhex(value[1:])]
+            linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            weights = (0.2126, 0.7152, 0.0722)
+            return sum(c * weight for c, weight in zip(linear, weights, strict=True))
+
+        for variant in ("primary", "secondary"):
+            button = rule(f".vx-btn--{variant}")
+            self.assertEqual(button["background-color"], f"var(--cor-brand-{variant})")
+        self.assertEqual(rule(".vx-btn--ghost")["color"], "var(--cor-brand-primary)")
+
+        backgrounds = {
+            "btn--danger": ("#B91C1C", "#FCA5A5"),
+            "btn--danger:hover": ("#991B1B", "#FECACA"),
+            "badge--ok": ("#DCFCE7", "#14532D"),
+            "badge--warn": ("#FEF3C7", "#78350F"),
+            "badge--danger": ("#FEE2E2", "#7F1D1D"),
+            "badge--neutral": ("#F3F4F6", "#374151"),
+        }
+        for variant, colors in backgrounds.items():
+            for prefix, expected in zip(("", '[data-theme="dark"] '), colors, strict=True):
+                with self.subTest(variant=variant, theme=prefix):
+                    props = rule(f"{prefix}.vx-{variant}")
+                    self.assertEqual(props["background-color"], expected)
+                    low, high = sorted((luminance(expected), luminance(props["color"])))
+                    self.assertGreaterEqual((high + 0.05) / (low + 0.05), 4.5)
 
     def test_component_styles(self):
         css = (self.css / "components.css").read_text(encoding="utf8")
