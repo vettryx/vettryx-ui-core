@@ -9,6 +9,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.5.1] - 2026-12-18
+
+- Abas com rolagem horizontal abaixo de 768 px e espaçamento uniforme nos formulários.
+- Checkboxes e interruptores alinhados aos rótulos e seletor de arquivos em português.
+
 ## [1.5.0] - 2026-12-17
 
 - Painel BI personalizável com gráficos por período, consulta de registros por segmento e exportação CSV.

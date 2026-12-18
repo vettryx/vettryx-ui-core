@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## UX compartilhada — 1.5.1 concluída
+
+- Abas responsivas, grades de formulário, controles de seleção e upload em português para Hub e Solutions.
+
 ## Integração contínua
 
 - [x] Notificação de releases, atualização direta na main e publicação automática de patches do Hub e do Solutions.
