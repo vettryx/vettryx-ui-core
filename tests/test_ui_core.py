@@ -316,6 +316,19 @@ class AntiInlineTemplateAuditTests(TestCase):
         re.IGNORECASE | re.DOTALL,
     )
 
+    def test_sticky_bar_and_searchable_select(self) -> None:
+        core = self.REPO_ROOT / "vettryx_ui_core"
+        static = core / "static/vettryx_ui"
+        css = (static / "css/components.css").read_text(encoding="utf8")
+        for selector in (".vx-sticky-bar", ".vx-sticky-bar--bottom", ".vx-searchable-select"):
+            self.assertIn(selector + " {", css)
+        js = (static / "js/searchable-select.js").read_text(encoding="utf8")
+        for marker in ("data-searchable-select", ".vx-select--search", "initSearchableSelects"):
+            self.assertIn(marker, js)
+        includes = (core / "templates/vettryx_ui/js_includes.html").read_text(encoding="utf8")
+        self.assertEqual(includes.count("vettryx_ui/js/searchable-select.js"), 1)
+        self.assertRegex(includes, r'<script src="[^"]*searchable-select\.js[^"]*" defer></script>')
+
     def test_all_templates_have_zero_inline_code(self) -> None:
         html_files = sorted(
             html_file
@@ -342,6 +355,11 @@ class AntiInlineTemplateAuditTests(TestCase):
                 f"Atributo de evento inline (on*=) proibido encontrado em {rel}",
             )
 
+            self.assertEqual(
+                len(re.findall(r"<\s*script\b", content, re.IGNORECASE)),
+                len(self.SCRIPT_TAG_RE.findall(content)),
+                f"Tag script incompleta em {rel}",
+            )
             for match in self.SCRIPT_TAG_RE.finditer(content):
                 attrs, body = match.group(1), match.group(2)
                 self.assertIn(
@@ -619,8 +637,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.6.0")
-        self.assertEqual(vettryx_ui_core.__version__, "1.6.0")
+        self.assertEqual(__version__, "1.6.1")
+        self.assertEqual(vettryx_ui_core.__version__, "1.6.1")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))

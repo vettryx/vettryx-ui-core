@@ -1417,3 +1417,86 @@ input.vx-switch[type="checkbox"]:checked::before {
 .vx-file:has(:disabled) {
     opacity: 0.6;
 }
+
+.vx-sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--borda-suave);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.vx-sticky-bar--bottom {
+    top: auto;
+    bottom: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--borda-suave);
+    box-shadow: 0 -2px 6px color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.vx-searchable-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    pointer-events: none;
+}
+
+.vx-searchable-select {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+}
+
+.vx-searchable-select input {
+    width: 100%;
+    padding: .625rem .75rem;
+    font: inherit;
+    color: var(--text-primary);
+    background: var(--bg-input);
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-md);
+}
+
+.vx-searchable-select input:disabled {
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+}
+
+.vx-searchable-list {
+    position: absolute;
+    z-index: 50;
+    inset-inline: 0;
+    top: 100%;
+    max-height: min(16rem, 40vh);
+    overflow: auto;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-md);
+    box-shadow: var(--sombra-modal);
+}
+
+.vx-searchable-list > div {
+    padding: .5rem .75rem;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.vx-searchable-list [aria-selected="true"] {
+    font-weight: bold;
+}
+
+.vx-searchable-list > div:hover,
+.vx-searchable-list .is-active {
+    background: var(--bg-subtle);
+    box-shadow: inset 3px 0 var(--text-primary);
+}

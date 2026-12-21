@@ -10,6 +10,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.6.1] - 2026-12-21
+
+- Barras de ações e resumo com `.vx-sticky-bar` no topo e modificador `.vx-sticky-bar--bottom` na base.
+- Select com busca sem acentos e navegação por teclado via `data-searchable-select` ou `.vx-select--search`. Após inserir ou clonar linhas, chame `window.VettryxUI.initSearchableSelects(container)`.
+
 ## [1.6.0] - 2026-12-18
 
 - Ações comuns seguem a marca. Ações destrutivas e badges de estado usam cores fixas com contraste testado nos dois temas.

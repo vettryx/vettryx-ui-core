@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Ações e seleção de itens — 1.6.1 concluída
+
+- Barras sticky e seleção pesquisável reutilizáveis em formulários dinâmicos do Hub e do Solutions.
+
 ## Cores de ações e estados — 1.6.0 concluída
 
 - Contrato de cores compartilhado por Hub e Solutions com testes de contraste em ambos os temas.
