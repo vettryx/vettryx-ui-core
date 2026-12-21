@@ -637,8 +637,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.6.1")
-        self.assertEqual(vettryx_ui_core.__version__, "1.6.1")
+        self.assertEqual(__version__, "1.6.2")
+        self.assertEqual(vettryx_ui_core.__version__, "1.6.2")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -905,6 +905,39 @@ class PaletteRoleTests(TestCase):
 
 class MobileLayoutTests(SimpleTestCase):
     css = Path(color_engine.__file__).parent / "static/vettryx_ui/css"
+
+    def test_sticky_bar_below_topbar(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+        layout = (self.css / "layout.css").read_text(encoding="utf8")
+        bar = css.split(".vx-sticky-bar {", 1)[1].split("}", 1)[0]
+        topbar = layout.split(".vtx-topbar {", 1)[1].split("}", 1)[0]
+        self.assertIn("top: var(--vx-topbar-height, 64px);", bar)
+        self.assertIn("background: var(--bg-card);", bar)
+        self.assertLess(
+            int(re.search(r"z-index:\s*(\d+)", bar)[1]),
+            int(re.search(r"z-index:\s*(\d+)", topbar)[1]),
+        )
+        bottom = css.split(".vx-sticky-bar--bottom {", 1)[1].split("}", 1)[0]
+        self.assertIn("top: auto;", bottom)
+        self.assertIn("bottom: 0;", bottom)
+
+    def test_dark_button_contrast(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+        self.assertIn(
+            '[data-theme="dark"] .vx-btn--primary {\n    color: var(--cor-brand-primary-contrast);',
+            css,
+        )
+        tokens = (self.css / "tokens.css").read_text(encoding="utf8")
+        dark = tokens.split('[data-theme="dark"] {', 1)[1].split("}", 1)[0]
+        for name in ("primary", "secondary"):
+            bg = re.search(rf"--cor-brand-{name}: var\([^,]+, ([^)]+)", dark)[1]
+            if bg.startswith("var("):
+                bg = re.search(rf"{bg[4:]}: (#[0-9A-Fa-f]+)", tokens)[1]
+            if name == "primary":
+                fg = re.search(r"--cor-brand-primary-contrast: var\([^,]+, (#[\da-fA-F]+)", dark)[1]
+            else:
+                fg = re.search(r"--brand-secondary-fg: (#[\da-fA-F]+)", tokens)[1]
+            self.assertGreaterEqual(color_engine.contrast_ratio(bg, fg), 4.5)
 
     def test_viewport_and_drawer_controls(self):
         for name in ("base", "auth_base"):

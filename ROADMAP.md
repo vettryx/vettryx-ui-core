@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Correções de layout e contraste — 1.6.2 concluída
+
+- Barra de ações abaixo da topbar durante a rolagem e contraste do botão primário corrigido no modo escuro.
+
 ## Ações e seleção de itens — 1.6.1 concluída
 
 - Barras sticky e seleção pesquisável reutilizáveis em formulários dinâmicos do Hub e do Solutions.

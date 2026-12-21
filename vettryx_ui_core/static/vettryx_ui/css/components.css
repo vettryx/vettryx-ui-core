@@ -111,6 +111,11 @@
     color: var(--brand-secondary-fg, #023047);
 }
 
+[data-theme="dark"] .vtx-btn-primary,
+[data-theme="dark"] .vx-btn--primary {
+    color: var(--cor-brand-primary-contrast);
+}
+
 .vx-btn--ghost {
     background-color: transparent;
     color: var(--cor-brand-primary);
@@ -1420,8 +1425,8 @@ input.vx-switch[type="checkbox"]:checked::before {
 
 .vx-sticky-bar {
     position: sticky;
-    top: 0;
-    z-index: 40;
+    top: var(--vx-topbar-height, 64px);
+    z-index: 10;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
