@@ -637,8 +637,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.6.2")
-        self.assertEqual(vettryx_ui_core.__version__, "1.6.2")
+        self.assertEqual(__version__, "1.6.3")
+        self.assertEqual(vettryx_ui_core.__version__, "1.6.3")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -923,21 +923,34 @@ class MobileLayoutTests(SimpleTestCase):
 
     def test_dark_button_contrast(self):
         css = (self.css / "components.css").read_text(encoding="utf8")
-        self.assertIn(
-            '[data-theme="dark"] .vx-btn--primary {\n    color: var(--cor-brand-primary-contrast);',
-            css,
-        )
         tokens = (self.css / "tokens.css").read_text(encoding="utf8")
         dark = tokens.split('[data-theme="dark"] {', 1)[1].split("}", 1)[0]
-        for name in ("primary", "secondary"):
-            bg = re.search(rf"--cor-brand-{name}: var\([^,]+, ([^)]+)", dark)[1]
-            if bg.startswith("var("):
-                bg = re.search(rf"{bg[4:]}: (#[0-9A-Fa-f]+)", tokens)[1]
-            if name == "primary":
-                fg = re.search(r"--cor-brand-primary-contrast: var\([^,]+, (#[\da-fA-F]+)", dark)[1]
-            else:
-                fg = re.search(r"--brand-secondary-fg: (#[\da-fA-F]+)", tokens)[1]
-            self.assertGreaterEqual(color_engine.contrast_ratio(bg, fg), 4.5)
+        primary = css.split('[data-theme="dark"] .vx-btn--primary,', 1)[1].split("}", 1)[0]
+        self.assertIn("var(--cor-brand-primary) 30%, var(--vtx-deep-blue)", primary)
+        self.assertIn("color: #F8FAFC", primary)
+        # Limite de luminância do fundo mesmo com uma marca totalmente branca.
+        base = re.search(r"--vtx-deep-blue: #([0-9A-Fa-f]+)", tokens)[1]
+        rgb = bytes(round(c * 0.70 + 255 * 0.30) for c in bytes.fromhex(base))
+        self.assertGreaterEqual(color_engine.contrast_ratio("#" + rgb.hex(), "#F8FAFC"), 4.5)
+        secondary = css.split('[data-theme="dark"] .vx-btn--secondary {', 1)[1].split("}", 1)[0]
+        self.assertIn("var(--bg-subtle)", secondary)
+        self.assertIn("var(--text-primary)", secondary)
+        bg = re.search(r"--bg-subtle: (#[\da-fA-F]+)", dark)[1]
+        fg = re.search(r"--text-primary: var\([^,]+, (#[\da-fA-F]+)", dark)[1]
+        self.assertGreaterEqual(color_engine.contrast_ratio(bg, fg), 4.5)
+
+    def test_responsive_metadata_and_summary(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+        self.assertRegex(css, r"dl, dt, dd\s*\{\s*margin: 0;")
+        self.assertIn(".vx-meta-item dt", css)
+        self.assertIn(".vx-meta-item dd", css)
+        self.assertRegex(css, r"\.vx-summary-strip \{[^}]+repeat\(4, minmax\(0, 1fr\)\)")
+        self.assertIn(".vx-summary-strip > :last-child", css)
+        mobile = css.split("@media (width < 768px) {", 1)[1]
+        self.assertRegex(mobile, r"\.vx-meta-grid \{\s*grid-template-columns: minmax\(0, 1fr\)")
+        self.assertRegex(mobile, r"\.vx-summary-strip,[^{]+\{[^}]+repeat\(2, minmax\(0, 1fr\)\)")
+        self.assertIn("th:nth-child(n+3) { grid-row: 3;", mobile)
+        self.assertIn("td:nth-child(n+3) { grid-row: 4;", mobile)
 
     def test_viewport_and_drawer_controls(self):
         for name in ("base", "auth_base"):

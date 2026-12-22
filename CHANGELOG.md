@@ -10,6 +10,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.6.3] - 2026-12-22
+
+- Listas de descrição sem recuo padrão. Use `dl.vx-meta-grid` com pares `dt` e `dd` agrupados em `div.vx-meta-item`.
+- `.vx-summary-strip` organiza quatro itens de resumo e destaca o último. Abaixo de 768 px, a faixa e a tabela de quatro totais da barra sticky passam a duas colunas.
+- Botões com hierarquia visual no tema escuro e prioridade das variantes atuais sobre as legadas.
+
 ## [1.6.2] - 2026-12-21
 
 - A barra superior de ações respeita a altura da topbar (`--vx-topbar-height`, padrão de 64 px) e fica abaixo dela na ordem de empilhamento.

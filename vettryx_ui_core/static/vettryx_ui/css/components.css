@@ -54,6 +54,45 @@
     gap: 0.75rem;
 }
 
+dl, dt, dd {
+    margin: 0;
+}
+
+.vx-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+}
+
+@media (min-width: 1100px) {
+    .vx-meta-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.vx-meta-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vx-meta-item dt,
+.vx-summary-strip > * > :first-child {
+    display: block;
+    color: var(--text-secondary);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.vx-meta-item dd,
+.vx-summary-strip > * > :last-child {
+    display: block;
+    margin-top: .25rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
 /* Botões */
 .vtx-btn,
 .vx-btn {
@@ -70,6 +109,7 @@
     cursor: pointer;
     text-decoration: none;
     transition: background-color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+    font-family: inherit;
     line-height: 1.25;
 }
 
@@ -84,24 +124,24 @@
     cursor: not-allowed;
 }
 
-.vtx-btn-primary,
+.vtx-btn-primary:where(:not([class*="vx-btn--"])),
 .vx-btn--primary {
     background-color: var(--cor-brand-primary);
     color: var(--brand-primary-fg, var(--cor-brand-primary-contrast));
 }
 
-.vtx-btn-primary:hover,
+.vtx-btn-primary:where(:not([class*="vx-btn--"])):hover,
 .vx-btn--primary:hover {
     background-color: var(--cor-brand-primary-hover);
 }
 
-.vtx-btn-accent,
+.vtx-btn-accent:where(:not([class*="vx-btn--"])),
 .vx-btn--accent {
     background-color: var(--cor-accent);
     color: var(--brand-accent-fg, #023047);
 }
 
-.vtx-btn-accent:hover,
+.vtx-btn-accent:where(:not([class*="vx-btn--"])):hover,
 .vx-btn--accent:hover {
     opacity: 0.92;
 }
@@ -111,8 +151,7 @@
     color: var(--brand-secondary-fg, #023047);
 }
 
-[data-theme="dark"] .vtx-btn-primary,
-[data-theme="dark"] .vx-btn--primary {
+[data-theme="dark"] .vtx-btn-primary:where(:not([class*="vx-btn--"])) {
     color: var(--cor-brand-primary-contrast);
 }
 
@@ -146,32 +185,53 @@
     color: #450A0A;
 }
 
-.vtx-btn-secondary {
+.vtx-btn-secondary:where(:not([class*="vx-btn--"])) {
     background-color: var(--bg-subtle);
     color: var(--text-primary);
     border-color: var(--borda-suave);
 }
 
-.vtx-btn-secondary:hover {
+.vtx-btn-secondary:where(:not([class*="vx-btn--"])):hover {
     border-color: var(--cor-brand-primary);
 }
 
-.vtx-btn-danger {
+.vtx-btn-danger:where(:not([class*="vx-btn--"])) {
     background-color: var(--cor-status-danger);
     color: var(--text-inverse);
 }
 
-.vtx-btn-danger:hover {
+.vtx-btn-danger:where(:not([class*="vx-btn--"])):hover {
     opacity: 0.9;
 }
 
-.vtx-btn-ghost {
+.vtx-btn-ghost:where(:not([class*="vx-btn--"])) {
     background-color: transparent;
     color: var(--text-primary);
 }
 
-.vtx-btn-ghost:hover {
+.vtx-btn-ghost:where(:not([class*="vx-btn--"])):hover {
     background-color: var(--bg-subtle);
+}
+
+.vx-btn--secondary:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+}
+
+[data-theme="dark"] .vx-btn--primary,
+[data-theme="dark"] .vx-btn--primary:hover {
+    background-color: color-mix(in srgb, var(--cor-brand-primary) 30%, var(--vtx-deep-blue));
+    color: #F8FAFC;
+    border-color: var(--cor-brand-primary);
+}
+
+[data-theme="dark"] .vx-btn--primary:hover {
+    box-shadow: inset 0 0 0 1px var(--cor-brand-primary);
+}
+
+[data-theme="dark"] .vx-btn--secondary {
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    border-color: var(--borda-suave);
 }
 
 .vtx-btn-sm {
@@ -1445,6 +1505,112 @@ input.vx-switch[type="checkbox"]:checked::before {
     border-bottom: 0;
     border-top: 1px solid var(--borda-suave);
     box-shadow: 0 -2px 6px color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+/* A tabela de resumo tem quatro cabeçalhos e uma única linha de valores. */
+.vx-sticky-bar > *,
+.vx-sticky-bar .vtx-actions-row > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.vx-summary-strip {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--bg-subtle);
+    border-radius: var(--radius-md);
+}
+
+.vx-summary-strip > *,
+.vx-sticky-bar .vtx-table:has(tbody > tr:only-child > td:nth-child(4):last-child) :is(th, td) {
+    min-width: 0;
+    padding: .5rem .75rem;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.vx-summary-strip > :last-child,
+.vx-sticky-bar .vtx-table:has(tbody > tr:only-child > td:nth-child(4):last-child) :is(th, td):last-child {
+    background: color-mix(in srgb, var(--cor-brand-primary) 12%, var(--bg-card));
+    border-inline-start: 3px solid var(--cor-brand-primary);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.vx-summary-strip > :last-child > :last-child {
+    font-weight: 800;
+}
+
+@media (width < 768px) {
+    .vx-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vx-sticky-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .375rem;
+        padding: .5rem;
+    }
+
+    .vx-sticky-bar .vtx-actions-row {
+        gap: .25rem .5rem;
+        margin-bottom: .375rem;
+    }
+
+    .vx-sticky-bar .vtx-card-title {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .vx-sticky-bar .vx-datatable-controls {
+        gap: .25rem;
+    }
+
+    .vx-sticky-bar .vx-btn {
+        padding: .375rem .625rem;
+        font-size: .8125rem;
+    }
+
+    .vx-summary-strip,
+    .vx-sticky-bar .vtx-table:has(tbody > tr:only-child > td:nth-child(4):last-child) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        font-size: .875rem;
+    }
+
+    .vx-summary-strip > * {
+        padding: .375rem .5rem;
+    }
+
+    .vx-sticky-bar .vtx-table:has(tbody > tr:only-child > td:nth-child(4):last-child) {
+        & :is(thead, tbody, tr) {
+            display: contents;
+        }
+
+        & :is(th, td) {
+            padding: .25rem .5rem;
+            background-color: var(--bg-subtle);
+        }
+
+        & th {
+            grid-row: 1;
+            border-bottom: 0;
+            padding-bottom: 0;
+            font-size: .6875rem;
+        }
+
+        & td { grid-row: 2; }
+        & th:nth-child(n+3) { grid-row: 3; }
+        & td:nth-child(n+3) { grid-row: 4; }
+
+        & .vx-badge {
+            max-width: 100%;
+            white-space: normal;
+        }
+    }
 }
 
 .vx-searchable-native {
