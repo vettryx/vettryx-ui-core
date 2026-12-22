@@ -1,0 +1,11 @@
+<footer class="vx-pdf-footer">
+    <div>
+        {% block contacts %}
+            {{ brand_contacts|default:brand_theme.name }}
+            {% if brand_socials %}<br>{{ brand_socials }}{% endif %}
+        {% endblock %}
+    </div>
+    <div class="vx-pdf-pagination">
+        Página <span class="pageNumber"></span> de <span class="totalPages"></span>
+    </div>
+</footer>

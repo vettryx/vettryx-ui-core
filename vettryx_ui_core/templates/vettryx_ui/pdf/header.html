@@ -1,0 +1,5 @@
+<header class="vx-pdf-header">
+    {% if pdf_logo %}<img src="{{ pdf_logo }}" alt="">{% endif %}
+    <strong>{{ brand_theme.name }}</strong>
+    <div class="vx-pdf-title">{% block title %}{{ document_title }}{% endblock %}</div>
+</header>

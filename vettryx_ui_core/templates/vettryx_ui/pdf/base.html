@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}{{ document_title|default:brand_theme.name }}{% endblock %}</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="pdf.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;display=swap">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="vx-pdf">
+    {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,110 @@
+@page {
+    size: A4 portrait;
+    margin: 30mm 15mm 22mm;
+}
+
+.vx-pdf,
+.vx-pdf-header,
+.vx-pdf-footer {
+    box-sizing: border-box;
+    color: var(--text-primary);
+    font: 10pt/1.45 Arial, "Noto Sans", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
+.vx-pdf {
+    margin: 0;
+    background: var(--bg-card);
+}
+
+.vx-pdf :is(h1, h2, h3) {
+    color: var(--brand-primary);
+    line-height: 1.2;
+    break-after: avoid;
+}
+
+.vx-pdf img {
+    max-width: 100%;
+    height: auto;
+}
+
+.vx-pdf table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.vx-pdf :is(th, td) {
+    padding: 2mm;
+    text-align: start;
+    border-bottom: 1px solid var(--borda-suave);
+}
+
+.vx-pdf th {
+    background: var(--brand-secondary);
+    color: var(--brand-secondary-fg);
+}
+
+.vx-pdf :is(tr, figure, img),
+.vx-pdf-keep {
+    break-inside: avoid;
+}
+
+.vx-pdf-page {
+    break-before: page;
+}
+
+.vx-pdf-row,
+.vx-pdf-header,
+.vx-pdf-footer {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+}
+
+.vx-pdf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4mm;
+}
+
+.vx-pdf-header,
+.vx-pdf-footer {
+    width: 100%;
+    margin: 0 15mm;
+}
+
+.vx-pdf-header {
+    padding-bottom: 2mm;
+    border-bottom: 2pt solid var(--brand-accent);
+    color: var(--brand-primary);
+    font-size: 12pt;
+}
+
+.vx-pdf-header img {
+    max-width: 38mm;
+    max-height: 14mm;
+}
+
+.vx-pdf-footer {
+    padding-top: 2mm;
+    border-top: 1pt solid var(--borda-suave);
+    color: var(--text-secondary);
+    font-size: 8pt;
+}
+
+.vx-pdf-title,
+.vx-pdf-pagination {
+    margin-left: auto;
+    text-align: right;
+}
+
+.vx-pdf-pagination {
+    white-space: nowrap;
+}
+
+.vx-pdf .material-symbols-outlined {
+    vertical-align: middle;
+    font-size: 1.2em;
+}

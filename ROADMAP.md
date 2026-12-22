@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Base reutilizável de PDFs A4 — 1.8.0 concluída
+
+- Templates de impressão e serviço de conversão pelo Gotenberg disponíveis para os projetos consumidores.
+
 ## Abas nos temas claro e escuro — 1.7.1 concluída
 
 - Espaçamento entre abas, barra fixa e conteúdo, com rolagem horizontal preservada no celular.
