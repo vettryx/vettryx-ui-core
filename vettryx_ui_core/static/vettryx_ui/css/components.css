@@ -1346,8 +1346,41 @@ dl, dt, dd {
 
 .vx-tabs {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     min-width: 0;
+    gap: 0.5rem;
+    margin: 1.25rem 0 1rem;
+    border-bottom: 1px solid var(--borda-suave);
+    padding-bottom: 0.5rem;
+}
+
+.vx-sticky-bar + .vx-tabs {
+    margin-top: 1.25rem;
+}
+
+.vx-tab {
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--borda-suave);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+.vx-tab:hover {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.vx-tab.is-active,
+.vx-tab[aria-selected="true"] {
+    background: var(--brand-primary, var(--vtx-deep-blue));
+    border-color: var(--brand-primary, var(--vtx-deep-blue));
+    color: var(--brand-primary-fg);
 }
 
 @media (width < 768px) {

@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Abas nos temas claro e escuro — 1.7.1 concluída
+
+- Espaçamento entre abas, barra fixa e conteúdo, com rolagem horizontal preservada no celular.
+
 ## Datas e ações rápidas — 1.7.0 concluída
 
 - Calendário mensal e máscara DD/MM/AAAA para campos de texto.
