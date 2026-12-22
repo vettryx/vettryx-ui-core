@@ -2,6 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Datas e ações rápidas — 1.7.0 concluída
+
+- Calendário mensal e máscara DD/MM/AAAA para campos de texto.
+- Grupo responsivo para select pesquisável e botão de cadastro rápido.
+
 ## Alinhamento da barra sticky — 1.6.4 concluída
 
 - Cabeçalho e totais alinhados às extremidades da barra em telas largas e estreitas.

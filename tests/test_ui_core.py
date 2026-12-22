@@ -329,6 +329,20 @@ class AntiInlineTemplateAuditTests(TestCase):
         self.assertEqual(includes.count("vettryx_ui/js/searchable-select.js"), 1)
         self.assertRegex(includes, r'<script src="[^"]*searchable-select\.js[^"]*" defer></script>')
 
+    def test_date_picker_and_quick_add(self) -> None:
+        core = self.REPO_ROOT / "vettryx_ui_core"
+        static = core / "static/vettryx_ui"
+        css = (static / "css/components.css").read_text(encoding="utf8")
+        for selector in (".vx-select-with-action", ".vx-calendar", ".vx-calendar-trigger"):
+            self.assertIn(selector, css)
+        js = (static / "js/date-picker.js").read_text(encoding="utf8")
+        for marker in ("data-date-picker", 'data-mask="date"', "VettryxUI.initDatePickers"):
+            self.assertIn(marker, js)
+        includes = (core / "templates/vettryx_ui/js_includes.html").read_text(encoding="utf8")
+        self.assertEqual(includes.count("vettryx_ui/js/date-picker.js"), 1)
+        self.assertLess(includes.index("input-masks.js"), includes.index("date-picker.js"))
+        self.assertRegex(includes, r'<script src="[^"]*date-picker\.js[^"]*" defer></script>')
+
     def test_all_templates_have_zero_inline_code(self) -> None:
         html_files = sorted(
             html_file
@@ -637,8 +651,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.6.4")
-        self.assertEqual(vettryx_ui_core.__version__, "1.6.4")
+        self.assertEqual(__version__, "1.7.0")
+        self.assertEqual(vettryx_ui_core.__version__, "1.7.0")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))

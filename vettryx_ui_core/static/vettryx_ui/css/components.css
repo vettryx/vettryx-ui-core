@@ -1703,3 +1703,107 @@ input.vx-switch[type="checkbox"]:checked::before {
     background: var(--bg-subtle);
     box-shadow: inset 3px 0 var(--text-primary);
 }
+
+.vx-select-with-action,
+.vx-date-picker {
+    display: flex;
+    align-items: stretch;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.vx-select-with-action > .vx-searchable-select,
+.vx-select-with-action > select:not(.vx-searchable-native),
+.vx-date-picker > input {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.vx-select-with-action > button,
+.vx-select-with-action > a,
+.vx-date-picker > .vx-calendar-trigger {
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    min-width: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+}
+
+.vx-calendar-trigger,
+.vx-calendar {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--borda-suave);
+    border-radius: .5rem;
+}
+
+.vx-calendar-trigger {
+    cursor: pointer;
+}
+
+.vx-calendar-trigger::before {
+    content: "";
+    width: 1rem;
+    height: .875rem;
+    border: 2px solid currentColor;
+    border-radius: .2rem;
+    box-shadow: inset 0 .2rem currentColor;
+}
+
+.vx-date-picker > input:is(:disabled, :read-only) + .vx-calendar-trigger {
+    display: none;
+}
+
+.vx-calendar {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    box-sizing: border-box;
+    width: min(21rem, 100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    padding: .5rem;
+    font-size: .875rem;
+    text-align: center;
+}
+
+.vx-calendar > div {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: center;
+    gap: .125rem;
+}
+
+.vx-calendar > div:first-child {
+    grid-template-columns: 2rem 2rem 1fr 2rem 2rem;
+}
+
+.vx-calendar span {
+    color: var(--text-secondary);
+    padding-block: .375rem;
+}
+
+.vx-calendar button {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 0;
+    border-radius: .375rem;
+    font: inherit;
+    padding: 0;
+    min-height: 2.25rem;
+    cursor: pointer;
+}
+
+.vx-calendar [aria-current] {
+    box-shadow: inset 0 0 0 2px var(--brand-primary);
+    font-weight: bold;
+}
+
+.vx-calendar button:hover,
+.vx-calendar-trigger:hover,
+.vx-calendar [aria-pressed="true"] {
+    background: var(--brand-primary);
+    color: var(--brand-primary-fg);
+}
