@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Alinhamento da barra sticky — 1.6.4 concluída
+
+- Cabeçalho e totais alinhados às extremidades da barra em telas largas e estreitas.
+
 ## Resumos responsivos — 1.6.3 concluída
 
 - Grade de metadados, resumo financeiro em duas linhas no celular e ajustes de contraste nas ações.

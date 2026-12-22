@@ -637,8 +637,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.6.3")
-        self.assertEqual(vettryx_ui_core.__version__, "1.6.3")
+        self.assertEqual(__version__, "1.6.4")
+        self.assertEqual(vettryx_ui_core.__version__, "1.6.4")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -938,6 +938,22 @@ class MobileLayoutTests(SimpleTestCase):
         bg = re.search(r"--bg-subtle: (#[\da-fA-F]+)", dark)[1]
         fg = re.search(r"--text-primary: var\([^,]+, (#[\da-fA-F]+)", dark)[1]
         self.assertGreaterEqual(color_engine.contrast_ratio(bg, fg), 4.5)
+
+    def test_sticky_summary_uses_full_width(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+        wrapper = ".vx-sticky-bar > :has(> .vx-summary-strip, > .vtx-actions-row)"
+        header = ".vx-sticky-bar .vtx-actions-row"
+        strip = ".vx-sticky-bar .vx-summary-strip"
+        for selector in (wrapper, header, strip):
+            rule = css.split(selector + " {", 1)[1].split("}", 1)[0]
+            self.assertIn("width: 100%;", rule)
+            if selector == strip:
+                self.assertIn("flex: 1 1 100%;", rule)
+            else:
+                self.assertIn("display: flex;", rule)
+                self.assertIn("align-items: center;", rule)
+            if selector == header:
+                self.assertIn("justify-content: space-between;", rule)
 
     def test_responsive_metadata_and_summary(self):
         css = (self.css / "components.css").read_text(encoding="utf8")

@@ -10,6 +10,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.6.4] - 2026-12-22
+
+- A barra sticky ocupa toda a largura interna mesmo com um contêiner intermediário. As ações ficam à direita e o resumo distribui os totais em quatro colunas iguais ou duas no celular.
+
 ## [1.6.3] - 2026-12-22
 
 - Listas de descrição sem recuo padrão. Use `dl.vx-meta-grid` com pares `dt` e `dd` agrupados em `div.vx-meta-item`.
