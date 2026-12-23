@@ -2,6 +2,7 @@
 
 from base64 import b64encode
 from importlib.resources import files
+from io import BytesIO
 from mimetypes import guess_type
 from urllib.request import Request, urlopen
 from uuid import uuid4
@@ -10,6 +11,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.template.loader import render_to_string
 from django.utils.http import content_disposition_header
+from PIL import Image, UnidentifiedImageError
 
 from .models import BrandTheme, resolve_brand_theme
 
@@ -22,7 +24,19 @@ def _logo(theme: BrandTheme) -> str:
         return ""
     mime = guess_type(logo.name)[0] or "image/png"
     with logo.storage.open(logo.name, "rb") as image:
-        return f"data:{mime};base64,{b64encode(image.read()).decode('ascii')}"
+        content = image.read()
+    try:
+        with Image.open(BytesIO(content)) as source:
+            if source.width > 400:
+                height = max(1, round(source.height * 400 / source.width))
+                resized = source.convert("RGBA").resize((400, height), Image.Resampling.LANCZOS)
+                output = BytesIO()
+                resized.save(output, format="PNG")
+                content, mime = output.getvalue(), "image/png"
+    except UnidentifiedImageError:
+        # Preserva formatos vetoriais como SVG.
+        pass
+    return f"data:{mime};base64,{b64encode(content).decode('ascii')}"
 
 
 def _convert(assets: dict[str, str]) -> bytes:
@@ -92,7 +106,8 @@ class GotenbergPDFService:
         }
         # O Chromium isola as margens e não carrega links CSS nelas.
         # Empacota as folhas apenas no transporte, sem alterar os templates.
-        styles = "<style>" + "\n".join(assets.values()) + "</style>"
+        margins = "html, body { background: transparent !important; }"
+        styles = "<style>" + "\n".join([*assets.values(), margins]) + "</style>"
         assets["index.html"] = render_to_string(body_template, data, request=request)
         assets["header.html"] = styles + render_to_string(header_template, data, request=request)
         assets["footer.html"] = styles + render_to_string(footer_template, data, request=request)

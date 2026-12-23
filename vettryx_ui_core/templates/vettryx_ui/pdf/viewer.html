@@ -1,0 +1,19 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ document_title }}</title>
+    <link rel="stylesheet" href="{% static 'vettryx_ui/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'vettryx_ui/css/pdf-viewer.css' %}">
+</head>
+<body class="vx-pdf-viewer">
+    <header>
+        <a href="{{ back_url }}">← Voltar</a>
+        <h1>{{ document_title }}</h1>
+        <a href="{{ download_url }}" download>Baixar PDF</a>
+    </header>
+    <iframe src="{{ pdf_url }}" title="{{ document_title }}"></iframe>
+</body>
+</html>

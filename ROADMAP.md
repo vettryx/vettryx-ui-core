@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Visualizador de PDF — 1.8.1 concluída
+
+- Navegação e download no app/PWA, correções de fundo e otimização de fontes e logos.
+
 ## Base reutilizável de PDFs A4 — 1.8.0 concluída
 
 - Templates de impressão e serviço de conversão pelo Gotenberg disponíveis para os projetos consumidores.

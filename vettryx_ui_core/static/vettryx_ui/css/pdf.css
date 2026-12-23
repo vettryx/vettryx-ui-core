@@ -1,3 +1,8 @@
+html.vx-pdf-document,
+.vx-pdf-document body {
+    background: #ffffff !important;
+}
+
 @page {
     size: A4 portrait;
     margin: 30mm 15mm 22mm;
@@ -8,7 +13,7 @@
 .vx-pdf-footer {
     box-sizing: border-box;
     color: var(--text-primary);
-    font: 10pt/1.45 Arial, "Noto Sans", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+    font: 10pt/1.45 var(--font-pdf);
     overflow-wrap: anywhere;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -16,7 +21,6 @@
 
 .vx-pdf {
     margin: 0;
-    background: var(--bg-card);
 }
 
 .vx-pdf :is(h1, h2, h3) {

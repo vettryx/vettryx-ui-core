@@ -1,13 +1,18 @@
 """Contrato de transporte do PDF, sem dependência de um container na CI."""
 
+from base64 import b64decode
 from email import policy
 from email.parser import BytesParser
+from io import BytesIO
 from unittest.mock import patch
 
+from django.core.files.base import ContentFile
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, override_settings
+from PIL import Image
 
 from vettryx_ui_core.models import BrandTheme
-from vettryx_ui_core.pdf import GotenbergPDFService
+from vettryx_ui_core.pdf import GotenbergPDFService, _logo
 
 
 @override_settings(GOTENBERG_URL="http://gotenberg:3000/")
@@ -48,6 +53,10 @@ class PDFTests(SimpleTestCase):
         for name in ("tokens.css", "theme.css", "pdf.css"):
             self.assertIn(f'href="{name}"', assets["index.html"])
             self.assertTrue(assets[name])
+        self.assertNotIn("fonts.googleapis.com", request.data.decode())
+        self.assertIn("background: #ffffff !important", assets["pdf.css"])
+        for name in ("header.html", "footer.html"):
+            self.assertIn("background: transparent !important", assets[name])
         self.assertEqual(assets["theme.css"], theme.to_css())
         self.assertIn("Loja &amp; Cia", assets["header.html"])
         self.assertIn("Pedido 123", assets["header.html"])
@@ -61,3 +70,29 @@ class PDFTests(SimpleTestCase):
             GotenbergPDFService.render(
                 "vettryx_ui/pdf/base.html", context={"brand_theme": BrandTheme()}
             )
+
+    def test_logo(self):
+        buffer = BytesIO()
+        Image.new("RGBA", (800, 300), (0, 0, 0, 100)).save(buffer, "PNG")
+        theme = BrandTheme(logo_light="logo.png")
+        with patch.object(
+            theme.logo_light.storage, "open", return_value=ContentFile(buffer.getvalue())
+        ):
+            data = _logo(theme)
+        with Image.open(BytesIO(b64decode(data.split(",")[1]))) as logo:
+            self.assertEqual(logo.size, (400, 150))
+            self.assertEqual(logo.getpixel((0, 0))[3], 100)
+
+    def test_viewer(self):
+        html = render_to_string(
+            "vettryx_ui/pdf/viewer.html",
+            {
+                "document_title": "Pedido 123",
+                "back_url": "/pedidos/",
+                "download_url": "/baixar/",
+                "pdf_url": "/pdf/",
+            },
+        )
+        self.assertIn('<a href="/pedidos/">← Voltar</a>', html)
+        self.assertIn('<a href="/baixar/" download>Baixar PDF</a>', html)
+        self.assertIn('<iframe src="/pdf/" title="Pedido 123">', html)

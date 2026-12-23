@@ -10,6 +10,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.8.1] - 2026-12-23
+
+- PDFs com margens transparentes, papel branco, fontes locais e logos raster de até 400 px de largura.
+- Visualizador `vettryx_ui/pdf/viewer.html` com `back_url`, `document_title`, `download_url` e `pdf_url`.
+
 ## [1.8.0] - 2026-12-22
 
 - Base para PDFs A4 com tema da marca, cabeçalho, rodapé paginado e conversão pelo Gotenberg.
