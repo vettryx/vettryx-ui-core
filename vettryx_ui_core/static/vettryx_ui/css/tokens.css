@@ -59,6 +59,7 @@
     --sombra-modal: 0 20px 40px -12px rgba(2, 48, 71, 0.28);
 
     /* 5. Tipografia, Espaçamento e Raios */
+    --font-pdf: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
