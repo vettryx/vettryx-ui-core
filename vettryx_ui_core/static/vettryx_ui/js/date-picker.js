@@ -30,7 +30,7 @@
         initialized.add(input);
         input.dataset.mask = "date";
         input.inputMode = "numeric";
-        if (!input.placeholder) input.placeholder = "DD/MM/AAAA";
+        input.placeholder = "DD/MM/AAAA";
         input.value = window.VettryxMasks.date(input.value);
 
         // Reaproveita o contêiner de linhas clonadas em formsets.

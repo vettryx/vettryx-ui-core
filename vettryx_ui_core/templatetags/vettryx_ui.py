@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
 from django import template
@@ -12,6 +14,37 @@ from vettryx_ui_core.markdown import render_release_inline, render_release_notes
 register = template.Library()
 register.filter(render_release_inline)
 register.filter(render_release_notes)
+
+
+@register.filter
+def phone_br(value: Any) -> str:
+    raw = "" if value is None else str(value)
+    digits = re.sub(r"[()\s.-]", "", raw)
+    match = re.fullmatch(r"(?:\+?55)?([0-9]{2})([0-9]{4,5})([0-9]{4})", digits)
+    if not match:
+        return raw
+    area, prefix, suffix = match.groups()
+    return f"({area}) {prefix}-{suffix}"
+
+
+@register.filter
+def cep_br(value: Any) -> str:
+    raw = "" if value is None else str(value)
+    return re.sub(r"^([0-9]{5})([0-9]{3})$", r"\1-\2", raw)
+
+
+@register.filter
+def currency_br(value: Any) -> str:
+    raw = "" if value is None else str(value)
+    try:
+        number = Decimal(raw)
+        if not number.is_finite():
+            return ""
+        amount = number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    except InvalidOperation:
+        return raw
+    return "R$ " + f"{amount:,.2f}".translate(str.maketrans(",.", ".,"))
+
 
 VARIANT_ALIASES: dict[str, str] = {
     "ok": "ok",

@@ -7,6 +7,7 @@ from io import BytesIO
 from unittest.mock import patch
 
 from django.core.files.base import ContentFile
+from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, override_settings
 from PIL import Image
@@ -83,6 +84,20 @@ class PDFTests(SimpleTestCase):
             self.assertEqual(logo.size, (400, 150))
             self.assertEqual(logo.getpixel((0, 0))[3], 100)
 
+    def test_display_filters(self):
+        template = Template(
+            "{% load vettryx_ui %}{{ phone|phone_br }} {{ cep|cep_br }} {{ price|currency_br }}"
+        )
+        for phone, expected in [
+            ("+5531987457951", "(31) 98745-7951"),
+            ("+553132673080", "(31) 3267-3080"),
+            ("5532673080", "(55) 3267-3080"),
+        ]:
+            context = Context({"phone": phone, "cep": "30620250", "price": 1240.02})
+            self.assertEqual(template.render(context), f"{expected} 30620-250 R$ 1.240,02")
+        invalid = Context({"phone": "<b>", "cep": None, "price": "NaN"})
+        self.assertEqual(template.render(invalid), "&lt;b&gt;  ")
+
     def test_viewer(self):
         html = render_to_string(
             "vettryx_ui/pdf/viewer.html",
@@ -93,6 +108,9 @@ class PDFTests(SimpleTestCase):
                 "pdf_url": "/pdf/",
             },
         )
-        self.assertIn('<a href="/pedidos/">← Voltar</a>', html)
-        self.assertIn('<a href="/baixar/" download>Baixar PDF</a>', html)
+        self.assertIn('<a href="/pedidos/" class="vx-pdf-viewer__btn">', html)
+        self.assertIn('<a href="/baixar/" download class="vx-pdf-viewer__btn">', html)
+        self.assertEqual(html.count('<svg aria-hidden="true"'), 2)
+        self.assertIn("Voltar", html)
+        self.assertIn("Baixar PDF", html)
         self.assertIn('<iframe src="/pdf/" title="Pedido 123">', html)

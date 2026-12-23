@@ -2,6 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Acabamento e máscaras — 1.8.2 concluída
+
+- [x] Revisar barra fixa, resumo, botões, novidades, abas e visualizador de PDF.
+- [x] Padronizar datas, telefones, filtros brasileiros e bordas dos blocos de PDF.
+
 ## Visualizador de PDF — 1.8.1 concluída
 
 - Navegação e download no app/PWA, correções de fundo e otimização de fontes e logos.

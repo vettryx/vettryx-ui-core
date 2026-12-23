@@ -29,6 +29,12 @@ html.vx-pdf-document,
     break-after: avoid;
 }
 
+.vx-pdf .vx-pdf-note,
+.vx-pdf .proposal-note {
+    border: 1px solid var(--borda-suave);
+    border-radius: 6px;
+}
+
 .vx-pdf img {
     max-width: 100%;
     height: auto;

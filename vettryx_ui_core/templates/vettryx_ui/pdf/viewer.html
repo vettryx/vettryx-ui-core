@@ -7,12 +7,23 @@
     <title>{{ document_title }}</title>
     <link rel="stylesheet" href="{% static 'vettryx_ui/css/tokens.css' %}">
     <link rel="stylesheet" href="{% static 'vettryx_ui/css/pdf-viewer.css' %}">
+    <script src="{% static 'vettryx_ui/js/theme-switcher.js' %}" defer></script>
 </head>
 <body class="vx-pdf-viewer">
     <header>
-        <a href="{{ back_url }}">← Voltar</a>
+        <a href="{{ back_url }}" class="vx-pdf-viewer__btn">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 12H4m7-7-7 7 7 7"/>
+            </svg>
+            Voltar
+        </a>
         <h1>{{ document_title }}</h1>
-        <a href="{{ download_url }}" download>Baixar PDF</a>
+        <a href="{{ download_url }}" download class="vx-pdf-viewer__btn">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+            </svg>
+            Baixar PDF
+        </a>
     </header>
     <iframe src="{{ pdf_url }}" title="{{ document_title }}"></iframe>
 </body>

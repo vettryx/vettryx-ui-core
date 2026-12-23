@@ -10,6 +10,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.8.2] - 2026-12-23
+
+- O visualizador de PDF usa botões com ícones SVG e links sem sublinhado em todos os estados.
+- A barra fixa exibe subtotais em cartões e destaca o total geral na grade responsiva.
+- Botões alinham ícones e texto com anel de foco único.
+- O modal de novidades usa cartões e badges mais compactos.
+- Abas permanecem em uma linha com rolagem horizontal em todas as telas.
+- Máscaras reconhecem telefones com DDI 55 e exibem DD/MM/AAAA nos campos de data.
+- Os filtros phone_br, cep_br e currency_br formatam telefones, CEP e reais em telas e PDFs.
+- Blocos informativos do PDF recebem borda fina uniforme, mantendo corpo branco e margens transparentes.
+
 ## [1.8.1] - 2026-12-23
 
 - PDFs com margens transparentes, papel branco, fontes locais e logos raster de até 400 px de largura.
