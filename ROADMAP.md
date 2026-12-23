@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## PDF e filtros AJAX — 1.9.2 concluída
+
+- [x] Fixar o fundo branco do PDF, inicializar controles após atualizações AJAX e verificar as abas no tema escuro.
+
 ## Ajustes de interface — 1.9.1 concluída
 
 - [x] Compactar a paginação, alinhar os filtros AJAX e unificar as abas nos dois temas.

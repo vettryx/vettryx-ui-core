@@ -143,9 +143,20 @@
 
     window.VettryxUI = window.VettryxUI || {};
     window.VettryxUI.initDatePickers = initDatePickers;
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => initDatePickers());
-    } else {
+    function start() {
         initDatePickers();
+        new MutationObserver(records => {
+            for (const record of records) {
+                for (const node of record.addedNodes) {
+                    if (node.nodeType === 1 && node.isConnected) initDatePickers(node);
+                }
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+    } else {
+        start();
     }
 })();

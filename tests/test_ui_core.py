@@ -651,8 +651,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.9.1")
-        self.assertEqual(vettryx_ui_core.__version__, "1.9.1")
+        self.assertEqual(__version__, "1.9.2")
+        self.assertEqual(vettryx_ui_core.__version__, "1.9.2")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))

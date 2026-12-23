@@ -56,6 +56,8 @@ class PDFTests(SimpleTestCase):
             self.assertTrue(assets[name])
         self.assertNotIn("fonts.googleapis.com", request.data.decode())
         self.assertIn("background: #ffffff !important", assets["pdf.css"])
+        self.assertIn("background-color: #ffffff !important", assets["pdf.css"])
+        self.assertNotIn("background: transparent !important", assets["index.html"])
         for name in ("header.html", "footer.html"):
             self.assertIn("background: transparent !important", assets[name])
         self.assertEqual(assets["theme.css"], theme.to_css())

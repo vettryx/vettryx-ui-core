@@ -200,7 +200,13 @@
         applyFilters();
     }
 
+    function initControls(container) {
+        window.VettryxUI?.initDatePickers?.(container);
+        window.VettryxUI?.initSearchableSelects?.(container);
+    }
+
     function initAjax(root) {
+        initControls(root);
         const form = root.querySelector("form.vx-filter-bar, form.vx-datatable-toolbar");
         const results = root.querySelector("[data-datatable-results]");
         if (!results) return;
@@ -247,6 +253,7 @@
                 if (!updated) throw new Error("Listagem ausente");
                 if (signal.aborted) return;
                 results.replaceChildren(...updated.childNodes);
+                initControls(root);
                 showOrder(url);
                 if (push && url.href !== location.href) history.pushState(null, "", url);
             } catch (error) {

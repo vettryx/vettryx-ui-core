@@ -1,6 +1,6 @@
-html.vx-pdf-document,
-.vx-pdf-document body {
+html, body {
     background: #ffffff !important;
+    background-color: #ffffff !important;
 }
 
 @page {
