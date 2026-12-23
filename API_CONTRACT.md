@@ -186,3 +186,33 @@ para o usuário atual. As URLs de leitura identificam o painel.
   Forneça o cookie `csrftoken` ou a meta `csrf-token` para o cabeçalho
   `X-CSRFToken`. Responda com sucesso 2xx sem redirecionamento.
   O painel recarrega a página para obter as preferências persistidas.
+
+## Material Symbols Outlined na web e no PDF (1.9.0)
+
+Use a classe `.material-symbols-outlined` com a ligadura abaixo. Marque ícones decorativos com `aria-hidden="true"` e forneça um nome acessível ao botão. A fonte local é distribuída pelo pacote `material-symbols` 0.51.0 sob Apache 2.0.
+
+| Ação | Ligadura |
+| --- | --- |
+| Novo | `add` |
+| Editar | `edit` |
+| Remover/Excluir | `delete` |
+| Detalhes | `visibility` |
+| Voltar | `arrow_back` |
+| Salvar | `save` |
+| Limpar filtros | `filter_alt_off` |
+| Visualizar PDF | `picture_as_pdf` |
+| Baixar PDF | `download` |
+| Primeira página | `first_page` |
+| Página anterior | `chevron_left` |
+| Próxima página | `chevron_right` |
+| Última página | `last_page` |
+
+## Listagens AJAX (1.9.0)
+
+Adicione `data-datatable-ajax` ao contêiner com ID único. Mantenha o formulário GET `.vx-filter-bar` ou `.vx-datatable-toolbar` fora do bloco `data-datatable-results`, ambos dentro do contêiner. Use campos nomeados, um link `.vx-filter-clear` para a URL limpa e um botão de envio para navegação sem JavaScript.
+
+O formulário usa a URL atual. Texto e busca aguardam 500 ms. Seleções e datas completas disparam imediatamente. Datas nativas conservam o valor ISO. Para exibir DD/MM/AAAA, use `type="text"` e `data-mask="date"`.
+
+Retorne HTML completo ou o bloco `data-datatable-results` com tabela e paginação ao receber `X-Requested-With: XMLHttpRequest`. Inclua o bloco também para resultados vazios. Use `th a[data-sort]` com o nome do campo ou `th a.sort-link` com `order_by` no link. Forneça um href funcional e configure `allowed_ordering` no `VettryxDataTableMixin`. O prefixo `-` indica ordem decrescente.
+
+Inclua `vettryx_ui/includes/pagination.html` com `page_obj` e `request`. Se fornecer `query_string`, preserve os filtros, a ordenação e `records_per_page`, excluindo `page`. O mixin respeita `paginate_by` e aceita 10, 20, 50 ou 100 registros por página.

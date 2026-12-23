@@ -75,8 +75,8 @@
             return;
         }
         if (maskName === "date") {
-            input.placeholder = "DD/MM/AAAA";
             if (input.type === "date") return;
+            input.placeholder = "DD/MM/AAAA";
         }
         const formatted = formatter(input.value);
         if (input.value !== formatted) {
@@ -84,26 +84,7 @@
         }
     }
 
-    // O controle nativo ignora placeholder. Mantenha o tipo e o valor ISO no formulário.
-    function showDateHint(input) {
-        input.placeholder = "DD/MM/AAAA";
-        const hint = document.createElement("span");
-        hint.className = "vx-date-hint";
-        hint.setAttribute("aria-hidden", "true");
-        hint.textContent = input.placeholder;
-        const wrapper = document.createElement("span");
-        wrapper.className = "vx-native-date";
-        input.before(wrapper);
-        wrapper.append(input, hint);
-        const sync = () => { hint.hidden = Boolean(input.value); };
-        input.addEventListener("input", sync);
-        input.addEventListener("change", sync);
-        input.form?.addEventListener("reset", () => queueMicrotask(sync));
-        sync();
-    }
-
     function init() {
-        document.querySelectorAll('input[type="date"]').forEach(showDateHint);
         document.querySelectorAll("input[data-mask]").forEach(applyMask);
         document.addEventListener("input", (event) => {
             const target = event.target;

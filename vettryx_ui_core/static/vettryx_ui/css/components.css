@@ -1203,7 +1203,7 @@ dl, dt, dd {
 }
 
 .vtx-pagination-current {
-    display: none;
+    display: inline-flex;
 }
 
 @media (max-width: 768px), (pointer: coarse) {
@@ -1867,28 +1867,80 @@ input.vx-switch[type="checkbox"]:checked::before {
     color: var(--brand-primary-fg);
 }
 
-.vx-native-date {
-    display: grid;
+@font-face {
+    font-family: "Material Symbols Outlined";
+    src: url("../fonts/material-symbols-outlined.woff2") format("woff2");
+    font-weight: 100 700;
+}
+
+.material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-feature-settings: "liga";
+    text-transform: none !important;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.vx-filter-bar,
+.vx-datatable-toolbar,
+.vx-datatable-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.vx-filter-bar > *,
+.vx-datatable-controls > * {
     min-width: 0;
+    max-width: 100%;
 }
 
-.vx-native-date > * {
-    grid-area: 1 / 1;
+.vx-filter-clear,
+[data-datatable-reset] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    border: 1px solid var(--borda-suave);
+    border-radius: .5rem;
+    padding-inline: .875rem;
+    background: var(--bg-subtle);
+    color: inherit;
+    cursor: pointer;
+    text-decoration: none;
 }
 
-.vx-native-date > input:not(:focus):has(+ .vx-date-hint:not([hidden])) {
-    color: transparent;
+:is(.vx-filter-bar, .vx-datatable-controls) :is(input:not([type=checkbox], [type=radio]), select),
+.vx-filter-clear,
+[data-datatable-reset],
+.vtx-pagination select {
+    box-sizing: border-box;
+    height: 2.5rem;
 }
 
-.vx-native-date > input:focus + .vx-date-hint {
-    display: none;
+.vtx-pagination {
+    flex-wrap: wrap;
 }
 
-.vx-date-hint {
-    position: relative;
-    align-self: center;
-    padding-inline-start: .75rem;
-    pointer-events: none;
-    color: var(--text-secondary);
-    font-size: .875rem;
+th[aria-sort="ascending"] :is(a[data-sort], .sort-link)::after {
+    content: " ↑";
+}
+
+th[aria-sort="descending"] :is(a[data-sort], .sort-link)::after {
+    content: " ↓";
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    :is(.vx-filter-bar, .vx-datatable-controls) :is(input, select),
+    .vx-filter-clear,
+    [data-datatable-reset],
+    .vtx-pagination :is(select, .vtx-page-link) {
+        min-height: 44px;
+    }
+
+    .vx-datatable-toolbar > * {
+        width: 100%;
+    }
 }

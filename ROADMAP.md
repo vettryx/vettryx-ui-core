@@ -2,6 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Listagens e ícones — 1.9.0 concluída
+
+- [x] Material Symbols Outlined na web e no PDF, datas sem sobreposição e filtros responsivos.
+- [x] Listagens AJAX com histórico, ordenação e controle de registros por página.
+
 ## Acabamento e máscaras — 1.8.2 concluída
 
 - [x] Revisar barra fixa, resumo, botões, novidades, abas e visualizador de PDF.

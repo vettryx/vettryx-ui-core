@@ -23,6 +23,14 @@ class VettryxDataTableMixin:
     ordering_param: str = "order_by"
     export_param: str = "export"
 
+    def get_paginate_by(self, queryset: QuerySet) -> int | None:
+        """Aceita tamanhos conhecidos em listagens paginadas."""
+        default = super().get_paginate_by(queryset)
+        size = self.request.GET.get("records_per_page")
+        if default and size in {"10", "20", "50", "100"}:
+            return int(size)
+        return default
+
     def get_allowed_ordering(self) -> set[str]:
         """Retorna o conjunto de campos permitidos na whitelist de ordenação."""
         return {str(field).strip() for field in self.allowed_ordering if str(field).strip()}

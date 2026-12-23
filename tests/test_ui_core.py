@@ -651,8 +651,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.8.2")
-        self.assertEqual(vettryx_ui_core.__version__, "1.8.2")
+        self.assertEqual(__version__, "1.9.0")
+        self.assertEqual(vettryx_ui_core.__version__, "1.9.0")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -1056,6 +1056,24 @@ class MobileLayoutTests(SimpleTestCase):
         self.assertRegex(mobile, r"input:not\([^{]+\{[^}]*font-size: 16px")
         self.assertRegex(mobile, r"\.vtx-btn,[^{]+\{[^}]*min-height: 44px")
 
+    def test_datatable_page_sizes(self):
+        from django.test import RequestFactory
+        from django.views.generic import ListView
+
+        from vettryx_ui_core.datatables import VettryxDataTableMixin
+
+        class Listing(VettryxDataTableMixin, ListView):
+            paginate_by = 20
+
+        view = Listing()
+        for size in ("10", "20", "50", "100", "0", "999", "abc"):
+            view.request = RequestFactory().get("/", {"records_per_page": size})
+            expected = int(size) if size in {"10", "20", "50", "100"} else 20
+            self.assertEqual(view.get_paginate_by([]), expected)
+        view.paginate_by = None
+        view.request = RequestFactory().get("/", {"records_per_page": "50"})
+        self.assertIsNone(view.get_paginate_by([]))
+
     def test_compact_pagination(self):
         from django.core.paginator import Paginator
 
@@ -1065,6 +1083,10 @@ class MobileLayoutTests(SimpleTestCase):
         )
         self.assertIn('class="vtx-pagination-current"', page)
         self.assertIn("Página 2 de 3", page)
+        for icon in ("first_page", "chevron_left", "chevron_right", "last_page"):
+            self.assertIn(f">{icon}</span>", page)
+        self.assertIn('name="records_per_page"', page)
+        self.assertIn('<option value="10" selected>', page)
         self.assertIn("?page=1&amp;q=abc", page)
         self.assertIn("?page=3&amp;q=abc", page)
 

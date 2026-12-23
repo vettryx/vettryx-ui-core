@@ -26,6 +26,10 @@
     }
 
     function enhance(input) {
+        if (input.type === "date") {
+            input.removeAttribute("placeholder");
+            return;
+        }
         if (initialized.has(input) || input.type !== "text" || input.dataset.datePicker === "false") return;
         initialized.add(input);
         input.dataset.mask = "date";

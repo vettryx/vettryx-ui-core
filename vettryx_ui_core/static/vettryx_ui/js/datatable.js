@@ -200,8 +200,144 @@
         applyFilters();
     }
 
+    function initAjax(root) {
+        const form = root.querySelector("form.vx-filter-bar, form.vx-datatable-toolbar");
+        const results = root.querySelector("[data-datatable-results]");
+        if (!results) return;
+        let timer;
+        let pending;
+
+        function showOrder(url) {
+            const order = url.searchParams.get("order_by");
+            results.querySelectorAll("th a[data-sort], th a.sort-link").forEach(link => {
+                const key = link.dataset.sort || new URL(link.href).searchParams.get("order_by")?.replace(/^-/, "");
+                if (!key) return;
+                const header = link.closest("th");
+                if (order === key || order === "-" + key) {
+                    header.setAttribute("aria-sort", order === key ? "ascending" : "descending");
+                } else {
+                    header.removeAttribute("aria-sort");
+                }
+                const next = new URL(url);
+                next.searchParams.delete("page");
+                next.searchParams.set("order_by", order === key ? "-" + key : key);
+                link.href = next;
+            });
+        }
+
+        function cancel() {
+            clearTimeout(timer);
+            pending?.abort();
+            results.removeAttribute("aria-busy");
+        }
+
+        async function load(url, push = true) {
+            cancel();
+            pending = new AbortController();
+            const { signal } = pending;
+            results.setAttribute("aria-busy", "true");
+            try {
+                const response = await fetch(url, {
+                    signal, headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                if (!response.ok || response.redirected) throw new Error("Resposta inválida");
+                const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+                const section = root.id && doc.getElementById(root.id);
+                const updated = (section || doc).querySelector("[data-datatable-results]");
+                if (!updated) throw new Error("Listagem ausente");
+                if (signal.aborted) return;
+                results.replaceChildren(...updated.childNodes);
+                showOrder(url);
+                if (push && url.href !== location.href) history.pushState(null, "", url);
+            } catch (error) {
+                if (!signal.aborted) location.assign(url);
+            } finally {
+                if (!signal.aborted) results.removeAttribute("aria-busy");
+            }
+        }
+
+        function filterUrl() {
+            const url = new URL(location.href);
+            if (form) {
+                for (const field of form.elements) {
+                    if (field.name) url.searchParams.delete(field.name);
+                }
+                for (const [key, value] of new FormData(form)) {
+                    if (value) url.searchParams.append(key, value);
+                }
+            }
+            url.searchParams.delete("page");
+            return url;
+        }
+
+        form?.addEventListener("submit", event => {
+            event.preventDefault();
+            load(filterUrl());
+        });
+        form?.addEventListener("input", ({ target }) => {
+            if (!target.matches('input:not([type]), input[type="text"], input[type="search"]')) return;
+            cancel();
+            if (target.dataset.mask === "date") {
+                if (!target.value || target.value.length === 10) load(filterUrl());
+                return;
+            }
+            timer = setTimeout(() => load(filterUrl()), 500);
+        });
+        form?.addEventListener("change", ({ target }) => {
+            if (target.matches('select, input[type="date"]')) load(filterUrl());
+        });
+        root.addEventListener("click", event => {
+            const link = event.target.closest("th a[data-sort], th a.sort-link, .vtx-pagination a");
+            if (!link || !link.href || event.button || event.ctrlKey || event.metaKey ||
+                event.shiftKey || event.altKey || link.origin !== location.origin) return;
+            event.preventDefault();
+            const url = filterUrl();
+            const target = new URL(link.href);
+            if (link.closest(".vtx-pagination")) {
+                url.searchParams.set("page", target.searchParams.get("page") || "1");
+            } else if (target.searchParams.has("order_by")) {
+                url.searchParams.set("order_by", target.searchParams.get("order_by"));
+            } else {
+                return load(target);
+            }
+            load(url);
+        });
+        root.addEventListener("change", ({ target }) => {
+            if (!target.matches(".vtx-pagination select[name=records_per_page]")) return;
+            const url = filterUrl();
+            url.searchParams.set("records_per_page", target.value);
+            load(url);
+        });
+        window.addEventListener("popstate", () => {
+            const url = new URL(location.href);
+            for (const field of form?.elements || []) {
+                if (!field.name) continue;
+                const values = url.searchParams.getAll(field.name);
+                if (field.matches("select")) {
+                    for (const option of field.options) option.selected = values.includes(option.value);
+                    if (!values.length && !field.multiple) field.selectedIndex = 0;
+                } else if (field.matches("[type=checkbox], [type=radio]")) {
+                    field.checked = values.includes(field.value);
+                } else {
+                    field.value = values[0] || "";
+                }
+            }
+            load(url, false);
+        });
+        showOrder(new URL(location.href));
+    }
+
     function initAll() {
-        document.querySelectorAll("[data-datatable]").forEach(initDataTable);
+        document.querySelectorAll("[data-datatable]:not([data-datatable-ajax])").forEach(initDataTable);
+        document.querySelectorAll("[data-datatable-ajax]").forEach(initAjax);
+        document.addEventListener("change", ({ target }) => {
+            if (!target.matches(".vtx-pagination select[name=records_per_page]") ||
+                target.closest("[data-datatable-ajax]")) return;
+            const url = new URL(location.href);
+            url.searchParams.delete("page");
+            url.searchParams.set("records_per_page", target.value);
+            location.assign(url);
+        });
     }
 
     if (document.readyState === "loading") {

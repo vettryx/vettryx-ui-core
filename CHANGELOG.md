@@ -10,6 +10,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.9.0] - 2026-12-23
+
+- Adiciona Material Symbols Outlined local para web e PDF e padroniza a barra de filtros.
+- Remove o texto sobreposto nos campos de data nativos.
+- Adiciona listagens AJAX com filtros automáticos, ordenação, histórico e paginação com tamanho configurável.
+
 ## [1.8.2] - 2026-12-23
 
 - O visualizador de PDF usa botões com ícones SVG e links sem sublinhado em todos os estados.
