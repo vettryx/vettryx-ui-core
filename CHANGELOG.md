@@ -10,6 +10,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.9.1] - 2026-12-23
+
+### Corrigido
+
+- Seletor de registros por página compacto e alinhado ao rótulo.
+- Filtros AJAX alinhados com a ação de limpeza e botão de envio disponível sem JavaScript.
+- Abas com indicador ativo nos temas claro e escuro e rolagem horizontal sem barra visível.
+
 ## [1.9.0] - 2026-12-23
 
 - Adiciona Material Symbols Outlined local para web e PDF e padroniza a barra de filtros.

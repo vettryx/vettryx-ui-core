@@ -7,7 +7,7 @@
                 {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
             {% endif %}
         {% endfor %}
-        <label>{% trans "Registros por página" %}
+        <label class="vx-page-size-label">{% trans "Registros por página" %}
             <select name="records_per_page" class="vtx-select">
                 <option value="10"{% if page_obj.paginator.per_page == 10 %} selected{% endif %}>10</option>
                 <option value="20"{% if page_obj.paginator.per_page == 20 %} selected{% endif %}>20</option>

@@ -286,6 +286,7 @@
         form?.addEventListener("change", ({ target }) => {
             if (target.matches('select, input[type="date"]')) load(filterUrl());
         });
+        form?.classList.add("is-ajax-ready");
         root.addEventListener("click", event => {
             const link = event.target.closest("th a[data-sort], th a.sort-link, .vtx-pagination a");
             if (!link || !link.href || event.button || event.ctrlKey || event.metaKey ||
