@@ -79,7 +79,7 @@ def build_pwa_manifest(request, theme):
                 "purpose": "maskable" if maskable else "any",
             }
         )
-    return {
+    manifest = {
         "id": config["app_id"],
         "name": theme.name,
         "short_name": config["short_name"],
@@ -92,6 +92,15 @@ def build_pwa_manifest(request, theme):
         "lang": getattr(request, "LANGUAGE_CODE", None) or get_language() or settings.LANGUAGE_CODE,
         "icons": icons,
     }
+
+
+    shortcuts = getattr(settings, "VETTRYX_UI_PWA_SHORTCUTS", None)
+    target = getattr(settings, "VETTRYX_UI_PWA_SHARE_TARGET", None)
+    if shortcuts:
+        manifest["shortcuts"] = shortcuts
+    if target:
+        manifest["share_target"] = target
+    return manifest
 
 
 def render_pwa_icon_png(theme, size, maskable=False):

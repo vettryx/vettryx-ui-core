@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from vettryx_ui_core import push
 from vettryx_ui_core.views import (
     BrandThemeAssetDeleteAPIView,
     BrandThemeResetView,
@@ -17,6 +18,9 @@ from vettryx_ui_core.views import (
 app_name = "vettryx_ui"
 
 urlpatterns = [
+    path("pwa/push/public-key/", push.public_key, name="push_public_key"),
+    path("pwa/push/subscribe/", push.subscription, name="push_subscribe"),
+    path("pwa/push/unsubscribe/", push.subscription, {"remove": True}, name="push_unsubscribe"),
     path("manifest.webmanifest", pwa_manifest, name="pwa_manifest"),
     path("pwa/icons/<int:size>.png", pwa_icon, name="pwa_icon"),
     path(

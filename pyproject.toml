@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "vettryx-ui-core"
-version = "1.9.2"
+version = "1.10.0"
 description = "Pacote oficial de UI, Design System e White-Label da VETTRYX Tech para aplicações Django."
 readme = "README.md"
 license = { text = "MIT" }
@@ -28,6 +28,9 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: User Interfaces",
 ]
+
+[project.optional-dependencies]
+push = ['pywebpush>=2,<3']
 
 [tool.poetry]
 packages = [

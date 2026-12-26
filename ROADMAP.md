@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## PWA — 1.10.0 concluída
+
+- [x] Atalhos, compartilhamento, Web Push, indicadores, câmera, localização e fila offline.
+
 ## PDF e filtros AJAX — 1.9.2 concluída
 
 - [x] Fixar o fundo branco do PDF, inicializar controles após atualizações AJAX e verificar as abas no tema escuro.

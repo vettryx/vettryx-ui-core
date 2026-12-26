@@ -10,6 +10,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.0] - 2026-12-26
+
+- O manifesto aceita atalhos e destino de compartilhamento.
+- Web Push opcional com VAPID, indicadores e inscrição por usuário. Aplique a migração 0003.
+- Controles de câmera, localização, compartilhamento e fila de formulários offline.
+  Consulte o [contrato de integração](API_CONTRACT.md) antes de habilitar o reenvio.
+
 ## [1.9.2] - 2026-12-23
 
 ### Corrigido

@@ -50,6 +50,28 @@ if (config && self.registration.scope === new URL(config.scope, self.location.or
         })());
     });
 
+    self.addEventListener("push", event => {
+        const data = event.data?.json() || {};
+        const tasks = [self.registration.showNotification(data.title || "Notificação", {
+            body: data.body, data: { url: data.url || "/" },
+        })];
+        if (Number.isSafeInteger(data.badge_count) && data.badge_count >= 0) {
+            tasks.push(self.navigator.setAppBadge?.(data.badge_count));
+        }
+        event.waitUntil(Promise.all(tasks));
+    });
+
+    self.addEventListener("notificationclick", event => {
+        event.notification.close();
+        event.waitUntil((async () => {
+            const target = new URL(event.notification.data?.url || "/", self.location.origin);
+            if (target.origin !== self.location.origin || target.protocol !== self.location.protocol) return;
+            const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+            const existing = windows.find(client => client.url === target.href);
+            return existing ? existing.focus() : self.clients.openWindow(target.href);
+        })());
+    });
+
     async function cached(url) {
         const cache = await caches.open(cacheName);
         return cache.match(url);

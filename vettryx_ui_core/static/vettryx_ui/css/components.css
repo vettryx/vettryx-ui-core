@@ -1970,3 +1970,13 @@ th[aria-sort="descending"] :is(a[data-sort], .sort-link)::after {
         width: 100%;
     }
 }
+
+.vx-offline-banner {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: .5rem;
+    text-align: center;
+    background: var(--surface, Canvas);
+    color: var(--text, CanvasText);
+}

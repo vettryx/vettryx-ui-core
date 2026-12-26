@@ -12,3 +12,9 @@
 {% if pwa_config.enabled and pwa_config.offline_enabled %}
 <script src="{% static 'vettryx_ui/js/pwa-register.js' %}" data-sw-url="{{ pwa_config.sw_url }}" data-sw-scope="{{ pwa_config.scope }}" defer></script>
 {% endif %}
+{% url 'vettryx_ui:push_public_key' as key_url %}
+{% url 'vettryx_ui:push_subscribe' as subscribe_url %}
+{% url 'vettryx_ui:push_unsubscribe' as unsubscribe_url %}
+<script src="{% static 'vettryx_ui/js/pwa-features.js' %}" data-key="{{ key_url }}" data-subscribe="{{ subscribe_url }}" data-unsubscribe="{{ unsubscribe_url }}" defer></script>
+<script src="{% static 'vettryx_ui/js/hardware-capture.js' %}" defer></script>
+<script src="{% static 'vettryx_ui/js/offline-queue.js' %}" data-key="{{ key_url }}" data-user="{{ request.user.pk|default:'' }}" defer></script>

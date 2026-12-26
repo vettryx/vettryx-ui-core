@@ -216,3 +216,37 @@ O formulário usa a URL atual. Texto e busca aguardam 500 ms. Seleções e datas
 Retorne HTML completo ou o bloco `data-datatable-results` com tabela e paginação ao receber `X-Requested-With: XMLHttpRequest`. Inclua o bloco também para resultados vazios. Use `th a[data-sort]` com o nome do campo ou `th a.sort-link` com `order_by` no link. Forneça um href funcional e configure `allowed_ordering` no `VettryxDataTableMixin`. O prefixo `-` indica ordem decrescente.
 
 Inclua `vettryx_ui/includes/pagination.html` com `page_obj` e `request`. Se fornecer `query_string`, preserve os filtros, a ordenação e `records_per_page`, excluindo `page`. O mixin respeita `paginate_by` e aceita 10, 20, 50 ou 100 registros por página.
+
+## Recursos PWA da versão 1.10.0
+
+O manifesto aceita VETTRYX_UI_PWA_SHORTCUTS (lista de objetos com name, short_name,
+description, url e icons opcional) e VETTRYX_UI_PWA_SHARE_TARGET (objeto com action,
+method, enctype e params). O consumidor implementa a rota de destino.
+
+Para push, instale vettryx-ui-core[push], execute migrate e habilite
+VETTRYX_UI_PWA_ENABLED e VETTRYX_UI_PWA_OFFLINE_ENABLED em HTTPS.
+Defina VETTRYX_PWA_VAPID_PUBLIC_KEY (base64url), VETTRYX_PWA_VAPID_PRIVATE_KEY
+(privada no servidor) e VETTRYX_PWA_VAPID_SUBJECT (mailto de contato).
+Use um botão data-vx-push-toggle e chame
+send_push_to_user(user, title, body, url="/", badge_count=None) de vettryx_ui_core.push.
+O envio aceita FCM, Mozilla, Apple e Windows. O clique aceita apenas URLs da origem.
+A API autenticada usa GET em /pwa/push/public-key/ para chave e CSRF e POST JSON com
+CSRF em /pwa/push/subscribe/ e /pwa/push/unsubscribe/ para inscrição e cancelamento.
+Em dispositivos compartilhados, cancele a inscrição antes de sair da conta.
+
+window.VettryxPWA expõe setBadge(count), clearBadge() e
+shareOrWhatsApp({ title, text, fileUrl, fileName, phone, fallbackUrl }).
+Use um link compartilhável no fallback. A chamada deve partir de uma ação do usuário.
+Em botões, data-vx-geolocate usa seletores CSS data-lat-target e data-lng-target.
+data-vx-camera usa data-preview-target para uma imagem e data-file-name para o nome
+do campo de arquivo (photo por padrão). Coloque o botão dentro do formulário.
+
+Marque formulários POST locais com data-vx-offline-form. Ao enviar sem conexão,
+o navegador armazena campos e arquivos em IndexedDB por usuário autenticado.
+Evite dados sensíveis em dispositivos compartilhados. O armazenamento local persiste
+após logout. A fila requer o contexto request e uma página com formulário marcado.
+Ao reconectar, a fila verifica a conta e renova o CSRF antes de cada POST multipart.
+Implemente deduplicação por Idempotency-Key e responda HTTP 204 ou 2xx com JSON
+{"ok": true}. Redirecionamentos, HTML ou erros mantêm o item para nova tentativa
+e interrompem o lote. O cache do Service Worker continua limitado à página offline
+pública e aos estáticos autorizados.
