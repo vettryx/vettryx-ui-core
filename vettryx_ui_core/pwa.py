@@ -41,6 +41,8 @@ def pwa_settings():
     digest = hashlib.sha256(f"{app_id}|{scope}".encode()).hexdigest()[:16]
     return {
         "enabled": enabled,
+        "push_enabled": enabled
+        and bool((getattr(settings, "VETTRYX_PWA_VAPID_PUBLIC_KEY", "") or "").strip()),
         "offline_enabled": enabled and _setting("OFFLINE_ENABLED", False) is True,
         "app_id": app_id,
         "start_url": _local_path("START_URL"),

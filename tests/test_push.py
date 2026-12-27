@@ -3,7 +3,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase, override_settings
+from django.template.loader import render_to_string
+from django.test import Client, RequestFactory, TestCase, override_settings
 
 from vettryx_ui_core.models import PushSubscription
 from vettryx_ui_core.push import send_push_to_user
@@ -18,6 +19,22 @@ class PushTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="ana")
         self.data = {"endpoint": self.endpoint, "keys": {"auth": "a" * 22, "p256dh": "B" * 87}}
+
+    @override_settings(VETTRYX_UI_PWA_OFFLINE_ENABLED=False)
+    def test_push_banner_and_worker_without_offline_cache(self):
+        request = RequestFactory().get("/")
+        request.user = self.user
+        template = "vettryx_ui/js_includes.html"
+        with self.settings(VETTRYX_PWA_VAPID_PUBLIC_KEY=" "):
+            self.assertNotIn("data-vx-push-banner", render_to_string(template, request=request))
+            self.assertEqual(self.client.get("/sw.js").status_code, 404)
+        with self.settings(VETTRYX_PWA_VAPID_PUBLIC_KEY="configured"):
+            page = render_to_string(template, request=request)
+            self.assertIn("data-vx-push-banner hidden", page)
+            self.assertIn('data-sw-url="/sw.js"', page)
+            self.assertContains(self.client.get("/sw.js"), '"offlineEnabled": false')
+            request.user = SimpleNamespace(is_authenticated=False)
+            self.assertNotIn("data-vx-push-banner", render_to_string(template, request=request))
 
     def test_manifest(self):
         url = "/manifest.webmanifest"

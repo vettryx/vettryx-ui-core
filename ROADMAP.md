@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Notificações PWA — 1.10.1 concluída
+
+- [x] Oferecer ativação no primeiro acesso, indicar o estado da inscrição e diagnosticar falhas de Web Push.
+
 ## PWA — 1.10.0 concluída
 
 - [x] Atalhos, compartilhamento, Web Push, indicadores, câmera, localização e fila offline.

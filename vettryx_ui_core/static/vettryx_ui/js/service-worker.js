@@ -33,7 +33,7 @@ if (config && self.registration.scope === new URL(config.scope, self.location.or
         await cache.put(url, response);
     }
 
-    self.addEventListener("install", event => {
+    if (config.offlineEnabled) self.addEventListener("install", event => {
         event.waitUntil((async () => {
             const cache = await caches.open(cacheName);
             await preload(cache, offline.href, true);
@@ -77,7 +77,7 @@ if (config && self.registration.scope === new URL(config.scope, self.location.or
         return cache.match(url);
     }
 
-    self.addEventListener("fetch", event => {
+    if (config.offlineEnabled) self.addEventListener("fetch", event => {
         const request = event.request;
         if (request.method !== "GET") return;
         const url = new URL(request.url);

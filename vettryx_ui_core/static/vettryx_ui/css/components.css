@@ -1980,3 +1980,22 @@ th[aria-sort="descending"] :is(a[data-sort], .sort-link)::after {
     background: var(--surface, Canvas);
     color: var(--text, CanvasText);
 }
+
+.vx-push-banner:not([hidden]) {
+    position: fixed;
+    z-index: 1050;
+    inset-inline: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    margin-inline: auto;
+    max-width: 34rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    box-shadow: 0 4px 24px rgb(0 0 0 / 20%);
+}

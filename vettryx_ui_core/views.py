@@ -329,7 +329,7 @@ def pwa_icon(request, size, maskable=False):
 @require_safe
 def pwa_service_worker(request):
     config = pwa_settings()
-    if not config["offline_enabled"]:
+    if not config["offline_enabled"] and not config["push_enabled"]:
         raise Http404
     worker = (STATIC_ROOT / "js/service-worker.js").read_text(encoding="utf8")
     assets = [
@@ -338,6 +338,7 @@ def pwa_service_worker(request):
     ]
     options = json.dumps(
         {
+            "offlineEnabled": config["offline_enabled"],
             "prefix": config["cache_prefix"],
             "scope": config["scope"],
             "offline": reverse("vettryx_ui:pwa_offline"),
