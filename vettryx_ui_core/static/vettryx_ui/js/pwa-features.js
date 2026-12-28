@@ -74,7 +74,15 @@
     async function api(url, options) {
         const response = await fetch(url, { mode: "same-origin", redirect: "error", ...options });
         if (!response.ok) {
-            throw Object.assign(new Error("Erro HTTP " + response.status + " no servidor de notificações."), {
+            let message = "Erro HTTP " + response.status + " no servidor de notificações.";
+            if (response.status >= 400 && response.status < 500) {
+                const body = await response.json().catch(() => null);
+                const reason = [body?.detail, body?.error].find(
+                    value => typeof value === "string" && value.trim()
+                );
+                if (reason) message = reason;
+            }
+            throw Object.assign(new Error(message), {
                 status: response.status,
             });
         }

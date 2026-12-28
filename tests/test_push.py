@@ -1,4 +1,5 @@
 import json
+from base64 import urlsafe_b64encode
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -64,6 +65,42 @@ class PushTests(TestCase):
             )
             self.assertEqual(result.status_code, 200)
         self.assertEqual(PushSubscription.objects.get().user, self.user)
+
+    def test_mobile_subscription(self):
+        self.client.force_login(self.user)
+        endpoint = self.endpoint + "aZ_9-" * 500
+        keys = {
+            "p256dh": urlsafe_b64encode(b"\x04" + b"\xfb\xff" * 32).decode(),
+            "auth": urlsafe_b64encode(b"\xff\xfb" * 8).decode(),
+        }
+        for suffix in ("padded", "unpadded"):
+            agent = f"Mozilla/5.0 (Linux; Android 14) {suffix} " + "Mobile Safari " * 60
+            if suffix == "unpadded":
+                keys = {name: value.rstrip("=") for name, value in keys.items()}
+            response = self.client.post(
+                self.route,
+                {"endpoint": endpoint, "keys": keys, "expirationTime": None},
+                content_type="application/json",
+                HTTP_USER_AGENT=agent,
+            )
+            self.assertEqual(response.status_code, 200)
+            sub = PushSubscription.objects.get()
+            self.assertEqual(sub.endpoint, endpoint)
+            self.assertEqual(sub.user_agent, agent[:512])
+            self.assertEqual((sub.p256dh, sub.auth), (keys["p256dh"], keys["auth"]))
+
+    def test_invalid_mobile_fields(self):
+        self.client.force_login(self.user)
+        for field in ("p256dh", "auth", "endpoint"):
+            data = self.data.copy()
+            if field == "endpoint":
+                data[field] = self.endpoint + "a" * 4096
+            else:
+                data["keys"] = {**self.data["keys"], field: "!"}
+            response = self.client.post(self.route, data, content_type="application/json")
+            self.assertEqual(response.status_code, 400)
+            self.assertIn(field, response.json()["error"].lower())
+        self.assertFalse(PushSubscription.objects.exists())
 
     def test_ownership_and_provider(self):
         self.client.force_login(self.user)

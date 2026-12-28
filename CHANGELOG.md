@@ -10,6 +10,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.2] - 2026-12-27
+
+### Corrigido
+
+- Web Push aceita endpoints de até 4.096 caracteres e informa o motivo de erros 4xx. Aplique a migração '0004' ao atualizar.
+- O menu móvel alinha as ações à esquerda, mantém a versão compacta e melhora o contraste no tema escuro.
+
 ## [1.10.1] - 2026-12-27
 
 - Web Push aguarda a ativação do Service Worker, valida a chave VAPID e informa falhas de permissão, registro e API.

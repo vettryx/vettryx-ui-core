@@ -251,7 +251,7 @@ class PushSubscription(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE
     )
-    endpoint = models.URLField(unique=True, max_length=2048)
+    endpoint = models.TextField(unique=True, max_length=4096)
     p256dh = models.CharField(max_length=128)
     auth = models.CharField(max_length=64)
     user_agent = models.TextField(blank=True)

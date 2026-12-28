@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Web Push e menu móvel — 1.10.2 concluída
+
+- [x] Aceitar endpoints FCM longos, detalhar erros de inscrição e alinhar as ações do menu móvel.
+
 ## Notificações PWA — 1.10.1 concluída
 
 - [x] Oferecer ativação no primeiro acesso, indicar o estado da inscrição e diagnosticar falhas de Web Push.

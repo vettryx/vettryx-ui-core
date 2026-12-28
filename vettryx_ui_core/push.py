@@ -22,7 +22,7 @@ def valid_endpoint(url):
         parts = urlsplit(url)
         host = parts.netloc
         return (
-            len(url) <= 2048
+            len(url) <= PushSubscription._meta.get_field("endpoint").max_length
             and parts.scheme == "https"
             and parts.path.startswith("/")
             and not parts.fragment
@@ -75,18 +75,18 @@ def subscription(request, *, remove=False):
         )
     else:
         keys = data.get("keys")
-        if not isinstance(keys, dict) or not all(
-            isinstance(keys.get(key), str) and re.fullmatch(pattern, keys[key])
-            for key, pattern in (("p256dh", r"[\w-]{87}=?"), ("auth", r"[\w-]{22}={0,2}"))
-        ):
-            return JsonResponse({"error": "Chaves inválidas."}, status=400)
+        for key, pattern in (("p256dh", r"[\w-]{87}=?"), ("auth", r"[\w-]{22}={0,2}")):
+            value = keys.get(key) if isinstance(keys, dict) else None
+            if not isinstance(value, str) or not re.fullmatch(pattern, value, re.ASCII):
+                return JsonResponse({"error": f"Chave {key} inválida."}, status=400)
+        user_agent = request.headers.get("User-Agent", "")[:512]
         existing, created = PushSubscription.objects.get_or_create(
             endpoint=endpoint,
             defaults={
                 "user": request.user,
                 "p256dh": keys["p256dh"],
                 "auth": keys["auth"],
-                "user_agent": request.headers.get("User-Agent", "")[:512],
+                "user_agent": user_agent,
                 "is_active": True,
             },
         )
@@ -94,8 +94,9 @@ def subscription(request, *, remove=False):
             return JsonResponse({"error": "Inscrição indisponível."}, status=409)
         if not created:
             existing.p256dh, existing.auth = keys["p256dh"], keys["auth"]
+            existing.user_agent = user_agent
             existing.is_active = True
-            existing.save(update_fields=["p256dh", "auth", "is_active"])
+            existing.save(update_fields=["p256dh", "auth", "user_agent", "is_active"])
     return JsonResponse({"ok": True})
 
 
