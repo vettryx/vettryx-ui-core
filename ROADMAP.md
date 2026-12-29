@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Marca na barra lateral — 1.10.3 concluída
+
+- [x] Alternar as logos por tema e centralizar a marca reduzida na barra recolhida.
+
 ## Web Push e menu móvel — 1.10.2 concluída
 
 - [x] Aceitar endpoints FCM longos, detalhar erros de inscrição e alinhar as ações do menu móvel.

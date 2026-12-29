@@ -281,6 +281,21 @@ class ViewsAndTemplatesTests(TestCase):
         self.assertEqual(reset_resp.status_code, 200)
         self.assertEqual(reset_resp.json()["palette"], color_engine.DEFAULT_VETTRYX_PALETTE)
 
+    def test_sidebar_dark_logo_with_and_without_light_variant(self) -> None:
+        theme = BrandTheme.get_active()
+        theme.logo_dark = "dark.png"
+        theme.logo_light = ""
+        context = {"brand_theme": theme, "ui_navigation": []}
+        html = render_to_string("vettryx_ui/base.html", context)
+        self.assertEqual(html.count(theme.logo_dark.url), 1)
+        self.assertNotIn("vtx-brand-logo-dark", html)
+
+        theme.logo_light = "light.png"
+        html = render_to_string("vettryx_ui/base.html", context)
+        for variant in ("light", "dark"):
+            self.assertEqual(html.count(f"vtx-brand-logo-{variant}"), 1)
+            self.assertEqual(html.count(getattr(theme, f"logo_{variant}").url), 1)
+
     def test_custom_logo_does_not_duplicate_brand_name_in_sidebar_or_auth(self) -> None:
         theme = BrandTheme.get_active()
         theme.name = "Marca Exclusiva"
@@ -291,7 +306,7 @@ class ViewsAndTemplatesTests(TestCase):
             "vettryx_ui/base.html",
             {"brand_theme": theme, "brand_default_mode": "light", "ui_navigation": []},
         )
-        self.assertIn(theme.logo_light.url, base_html)
+        self.assertEqual(base_html.count(theme.logo_light.url), 1)
         self.assertNotIn("vtx-brand-name", base_html)
 
         auth_html = render_to_string(
@@ -651,8 +666,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.10.2")
-        self.assertEqual(vettryx_ui_core.__version__, "1.10.2")
+        self.assertEqual(__version__, "1.10.3")
+        self.assertEqual(vettryx_ui_core.__version__, "1.10.3")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))

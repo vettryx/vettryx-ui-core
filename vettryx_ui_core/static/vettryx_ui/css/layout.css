@@ -58,23 +58,18 @@
     opacity: 0.92;
 }
 
-.vtx-brand-logo {
-    height: 30px;
+.vtx-sidebar-header .vtx-brand-logo {
+    height: 48px;
+    max-height: 48px;
     width: auto;
-    flex-shrink: 0;
+    max-width: 210px;
     object-fit: contain;
-}
-
-.vtx-brand-logo-dark {
-    display: none;
-}
-
-[data-theme="dark"] .vtx-brand-logo-light {
-    display: none;
-}
-
-[data-theme="dark"] .vtx-brand-logo-dark {
     display: block;
+}
+
+html:not([data-theme="dark"]) .vtx-sidebar-header .vtx-brand-logo-dark,
+html[data-theme="dark"] .vtx-sidebar-header .vtx-brand-logo-light {
+    display: none !important;
 }
 
 .vtx-brand-name {
@@ -84,6 +79,17 @@
 }
 
 @media (min-width: 961px) {
+    .vtx-shell.is-sidebar-collapsed .vtx-sidebar-header {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .vtx-shell.is-sidebar-collapsed .vtx-brand-logo {
+        height: 32px;
+        max-height: 32px;
+        max-width: 44px;
+    }
+
     .vtx-shell.is-sidebar-collapsed .vtx-brand-name,
     .vtx-shell.is-sidebar-collapsed .vtx-nav-label,
     .vtx-shell.is-sidebar-collapsed .vtx-nav-badge,
