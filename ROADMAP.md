@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Novidades e atalhos — 1.10.11 concluída
+
+- [x] Alinhar badges e títulos em Novidades e uniformizar os cards de atalhos por módulo.
+
 ## Grades e ações de tabela — 1.10.10 concluída
 
 - [x] Ajustar KPIs, filtros e botões de ação com suporte às classes legadas do Hub.

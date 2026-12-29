@@ -669,8 +669,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.10.10")
-        self.assertEqual(vettryx_ui_core.__version__, "1.10.10")
+        self.assertEqual(__version__, "1.10.11")
+        self.assertEqual(vettryx_ui_core.__version__, "1.10.11")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -1387,6 +1387,8 @@ class ChangelogTests(SimpleTestCase):
             "ack_url": "/ack/", "history_url": "/changelog/", "csrf_token": "token",
         })
         self.assertEqual(history.count("vx-changelog-current"), 1)
+        self.assertEqual(history.count("vx-changelog-group"), history.count("<article") + 1)
+        self.assertNotIn("vx-changelog-group", modal)
         self.assertIn('data-modal-open="vx-release-notes-modal"', history)
         for html in (history, modal):
             self.assertIn("vx-badge--warn", html)

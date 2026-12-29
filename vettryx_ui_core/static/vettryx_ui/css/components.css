@@ -17,6 +17,20 @@
     margin-top: 1.25rem;
 }
 
+/* Atalhos */
+.vtx-grid-3:has(> article.vtx-card > .vtx-card-footer) {
+    align-items: stretch;
+}
+
+.vtx-grid-3 > article.vtx-card:has(> .vtx-card-footer) {
+    margin-top: 0;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
 .vtx-card-header {
     flex-wrap: wrap;
     padding: 1rem 1.25rem;
@@ -775,6 +789,27 @@ button:where([data-expand-cores], [data-core-toggle]) {
 .vx-module-card--core,
 .vx-changelog-current {
     border-inline-start: 4px solid var(--cor-brand-primary);
+}
+
+.vx-changelog-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.vx-changelog .vtx-actions-row > :is(button, time) {
+    margin-inline-start: auto;
+}
+
+.vx-changelog h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.vx-changelog h2 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 1.125rem;
 }
 
 .vx-changelog-current {

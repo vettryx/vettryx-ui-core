@@ -38,10 +38,12 @@
         </div>
     {% endif %}
 {% else %}
-    <div class="vtx-grid">
+    <div class="vtx-grid vx-changelog">
         <header class="vtx-actions-row">
-            <h1>Novidades</h1>
-            <span class="vx-badge vx-badge--ok">v{{ current_version }}</span>
+            <div class="vx-changelog-group">
+                <h1>Novidades</h1>
+                <span class="vx-badge vx-badge--ok">v{{ current_version }}</span>
+            </div>
             {% if show_trigger %}
                 <button type="button" class="vx-btn vx-btn--secondary" data-modal-open="vx-release-notes-modal">Ver novidades da versão atual</button>
             {% endif %}
@@ -49,9 +51,11 @@
         {% for release in releases %}
             <article class="vtx-card vtx-card-body{% if release.version == current_version %} vx-changelog-current{% endif %}"{% if release.version == current_version %} aria-current="true"{% endif %}>
                 <header class="vtx-actions-row">
-                    <span class="vx-badge vx-badge--{% if release.version == current_version %}ok{% else %}neutral{% endif %}">v{{ release.version }}</span>
-                    {% if release.version == current_version %}<span class="vx-badge vx-badge--info">Atual</span>{% endif %}
-                    {% if release.channel == "pre-release" %}<span class="vx-badge vx-badge--warn">Pré-lançamento</span>{% endif %}
+                    <div class="vx-changelog-group">
+                        <span class="vx-badge vx-badge--{% if release.version == current_version %}ok{% else %}neutral{% endif %}">v{{ release.version }}</span>
+                        {% if release.version == current_version %}<span class="vx-badge vx-badge--info">Atual</span>{% endif %}
+                        {% if release.channel == "pre-release" %}<span class="vx-badge vx-badge--warn">Pré-lançamento</span>{% endif %}
+                    </div>
                     {% if release.released_at %}<time>{{ release.released_at }}</time>{% endif %}
                 </header>
                 <h2>{{ release.title }}</h2>
