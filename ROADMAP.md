@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Estados visuais compartilhados — 1.10.6 concluída
+
+- [x] Indicar novidades, hierarquia de módulos, remoção, sincronização e versão atual.
+
 ## Barra superior e ações — 1.10.5 concluída
 
 - [x] Padronizar a foto e as iniciais na barra superior.

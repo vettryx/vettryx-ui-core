@@ -712,6 +712,75 @@ dl, dt, dd {
  * Field (.vx-field) e DataTable (.vx-datatable)
  * ============================================================================ */
 
+.vx-pulse-dot {
+    display: inline-block;
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    flex: none;
+    border-radius: 50%;
+    color: var(--cor-brand-primary);
+    background-color: currentColor;
+    animation: vx-pulse 1.8s ease-out infinite;
+}
+
+@keyframes vx-pulse {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+    to { box-shadow: 0 0 0 0.45rem transparent; }
+}
+
+.vx-badge--core {
+    background-color: var(--cor-brand-primary);
+    color: var(--brand-primary-fg, var(--cor-brand-primary-contrast));
+}
+
+.vx-badge--dependent {
+    color: var(--text-primary);
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.vx-module-card--dependent {
+    border-inline-start: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.vx-module-card--core,
+.vx-changelog-current {
+    border-inline-start: 4px solid var(--cor-brand-primary);
+}
+
+.vx-changelog-current {
+    padding-inline-start: 0.75rem;
+    background-color: color-mix(in srgb, var(--cor-brand-primary) 10%, transparent);
+}
+
+.vx-field--synced {
+    background-color: color-mix(in srgb, var(--cor-brand-primary) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-brand-primary) 30%, transparent);
+}
+
+.vx-item-removing {
+    overflow: hidden;
+    pointer-events: none;
+    interpolate-size: allow-keywords;
+    animation: vx-item-remove 240ms ease-in forwards;
+}
+
+@keyframes vx-item-remove {
+    from { height: auto; }
+    to {
+        opacity: 0;
+        height: 0;
+        min-height: 0;
+        padding-block: 0;
+        margin-block: 0;
+        border-block-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vx-pulse-dot { animation: none; }
+    .vx-item-removing { animation-duration: 1ms; }
+}
+
 /* Badges Semânticos (.vx-badge) */
 .vx-badge {
     display: inline-flex;

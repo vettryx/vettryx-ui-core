@@ -10,6 +10,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.6] - 2026-12-29
+
+### Adicionado
+
+- `.vx-pulse-dot` indica novidades e `.vx-changelog-current` destaca a versão atual.
+- Badges e cartões de módulos aceitam `.vx-badge--core` e `.vx-module-card--core`
+  ou as variantes `--dependent` para dependentes.
+- `.vx-field--synced` sinaliza campos sincronizados automaticamente.
+- `.vx-item-removing` anima a saída do item. Remova o elemento ao fim da
+  animação ou imediatamente quando o usuário preferir movimento reduzido.
+
 ## [1.10.5] - 2026-12-29
 
 ### Corrigido
