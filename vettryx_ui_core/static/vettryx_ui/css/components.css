@@ -94,6 +94,8 @@ dl, dt, dd {
 }
 
 /* Botões */
+:where(.vx-table, .vtx-table, .vx-actions, .vx-toolbar, .vx-table-actions) button:where(:not([class]), [class=""], .vtx-help-text, .vtx-error-text),
+button:where([data-expand-cores], [data-core-toggle]),
 .vtx-btn,
 .vx-btn {
     display: inline-flex;
@@ -117,6 +119,34 @@ dl, dt, dd {
 .vx-btn:where(:not(.vx-btn--block)) {
     width: auto;
     justify-self: start;
+}
+
+.vx-table-actions,
+.vtx-table td:last-child:has(> form > button),
+div:has(> button[data-expand-cores]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+:where(.vx-table, .vtx-table, .vx-actions, .vx-toolbar, .vx-table-actions) button:where(:not([class]), [class=""], .vtx-help-text, .vtx-error-text),
+button:where([data-expand-cores], [data-core-toggle]) {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: var(--borda-suave);
+
+    &:hover {
+        background-color: var(--bg-subtle);
+        border-color: currentColor;
+    }
+}
+
+.vx-btn--sm,
+:where(.vx-table, .vtx-table, .vx-actions, .vx-toolbar, .vx-table-actions) button:where(:not([class]), [class=""], .vtx-help-text, .vtx-error-text),
+button:where([data-expand-cores], [data-core-toggle]) {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8125rem;
 }
 
 .vx-btn--block {
@@ -845,7 +875,7 @@ dl, dt, dd {
 
 .vx-kpi-grid {
     display: grid;
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
 .vx-kpi-grid,
@@ -2038,6 +2068,18 @@ input.vx-switch[type="checkbox"]:checked::before {
 }
 
 .vx-filter-bar,
+form.vtx-card[method="get" i]:has(> .vtx-input) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+form.vtx-card[method="get" i] > .vtx-actions-row > select.vtx-input {
+    flex: 1 1 100px;
+    min-width: 0;
+}
+
 .vx-datatable-toolbar,
 .vx-datatable-controls {
     display: flex;
