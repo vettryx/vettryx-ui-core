@@ -23,13 +23,10 @@
             <div class="vtx-sidebar-header">
                 {% block sidebar_brand %}
                     <a href="{% block brand_url %}/{% endblock %}" class="vtx-brand-link">
-                        {% if brand_theme.logo_light and brand_theme.logo_dark %}
-                            <img src="{{ brand_theme.logo_light.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-light vx-logo-light">
+                        {% if brand_theme.logo_dark %}
                             <img src="{{ brand_theme.logo_dark.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-dark vx-logo-dark">
-                        {% elif brand_theme.logo_light or brand_theme.logo_dark %}
-                            {% with logo=brand_theme.logo_light|default:brand_theme.logo_dark %}
-                                <img src="{{ logo.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo">
-                            {% endwith %}
+                        {% elif brand_theme.logo_light %}
+                            <img src="{{ brand_theme.logo_light.url }}" alt="{{ brand_theme.name }}" class="vtx-brand-logo vtx-brand-logo-light vx-logo-light">
                         {% else %}
                             <img src="{% static 'vettryx_ui/img/vettryx-logo.svg' %}" alt="{{ brand_theme.name|default:'VETTRYX Tech' }}" class="vtx-brand-logo">
                             <span class="vtx-brand-name">{{ brand_theme.name|default:"VETTRYX Tech" }}</span>

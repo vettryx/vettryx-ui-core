@@ -283,18 +283,21 @@ class ViewsAndTemplatesTests(TestCase):
 
     def test_sidebar_dark_logo_with_and_without_light_variant(self) -> None:
         theme = BrandTheme.get_active()
-        theme.logo_dark = "dark.png"
-        theme.logo_light = ""
-        context = {"brand_theme": theme, "ui_navigation": []}
-        html = render_to_string("vettryx_ui/base.html", context)
-        self.assertEqual(html.count(theme.logo_dark.url), 1)
-        self.assertNotIn("vtx-brand-logo-dark", html)
-
-        theme.logo_light = "light.png"
-        html = render_to_string("vettryx_ui/base.html", context)
-        for variant in ("light", "dark"):
-            self.assertEqual(html.count(f"vtx-brand-logo-{variant}"), 1)
-            self.assertEqual(html.count(getattr(theme, f"logo_{variant}").url), 1)
+        for mode in ("light", "dark"):
+            for light, dark in (("light.png", "dark.png"), ("", "dark.png"), ("light.png", "")):
+                with self.subTest(mode=mode, light=light, dark=dark):
+                    theme.logo_light, theme.logo_dark = light, dark
+                    context = {
+                        "brand_theme": theme,
+                        "brand_default_mode": mode,
+                        "ui_navigation": [],
+                    }
+                    html = render_to_string("vettryx_ui/base.html", context)
+                    self.assertEqual(html.count("vx-logo-"), 1)
+                    self.assertIn("vx-logo-dark" if dark else "vx-logo-light", html)
+                    self.assertEqual(html.count((theme.logo_dark or theme.logo_light).url), 1)
+                    if dark and light:
+                        self.assertNotIn(theme.logo_light.url, html)
 
     def test_custom_logo_does_not_duplicate_brand_name_in_sidebar_or_auth(self) -> None:
         theme = BrandTheme.get_active()
@@ -666,8 +669,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.10.3")
-        self.assertEqual(vettryx_ui_core.__version__, "1.10.3")
+        self.assertEqual(__version__, "1.10.4")
+        self.assertEqual(vettryx_ui_core.__version__, "1.10.4")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))

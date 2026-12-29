@@ -10,6 +10,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.4] - 2026-12-29
+
+### Corrigido
+
+- A barra lateral usa a logo escura nos dois temas e recorre à clara quando falta a escura.
+  A marca ocupa até 220 × 60 px na barra expandida e 44 × 36 px na recolhida.
+- Meu Perfil ganha estilos compartilhados para avatar, cabeçalho, senha atual, status e eventos.
+  Botões de ação usam largura automática por padrão.
+
 ## [1.10.3] - 2026-12-29
 
 ### Corrigido

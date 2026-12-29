@@ -2,6 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Marca e Meu Perfil — 1.10.4 concluída
+
+- [x] Priorizar a logo escura nos dois temas e ampliar a marca na barra lateral.
+- [x] Padronizar o perfil, os indicadores de segurança, os eventos e os botões de ação.
+
 ## Marca na barra lateral — 1.10.3 concluída
 
 - [x] Alternar as logos por tema e centralizar a marca reduzida na barra recolhida.
