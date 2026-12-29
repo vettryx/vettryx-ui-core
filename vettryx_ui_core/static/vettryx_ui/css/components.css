@@ -802,7 +802,11 @@ button:where([data-expand-cores], [data-core-toggle]) {
     margin-inline-start: auto;
 }
 
-.vx-changelog h1 {
+.vx-changelog > article > .vtx-actions-row > .vx-changelog-group {
+    gap: 0.5rem;
+}
+
+.vx-changelog > .vtx-actions-row > .vx-changelog-group > h1 {
     margin: 0;
     font-size: 1.5rem;
 }

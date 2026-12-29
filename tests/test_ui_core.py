@@ -669,8 +669,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.10.11")
-        self.assertEqual(vettryx_ui_core.__version__, "1.10.11")
+        self.assertEqual(__version__, "1.10.12")
+        self.assertEqual(vettryx_ui_core.__version__, "1.10.12")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -1378,7 +1378,7 @@ class ChangelogTests(SimpleTestCase):
 
     def test_history_and_modal_share_notes(self):
         history = render_to_string(self.template, {
-            "releases": [self.release, {"version": "1.0.0"}],
+            "releases": [{**self.release, "released_at": "2026-12-29"}, {"version": "1.0.0"}],
             "current_version": self.release["version"],
             "show_trigger": True,
         })
@@ -1388,6 +1388,13 @@ class ChangelogTests(SimpleTestCase):
         })
         self.assertEqual(history.count("vx-changelog-current"), 1)
         self.assertEqual(history.count("vx-changelog-group"), history.count("<article") + 1)
+        self.assertRegex(
+            history,
+            r'<div class="vx-changelog-group">\s*<h1>Novidades</h1>\s*<span class="vx-badge',
+        )
+        self.assertRegex(history, r'</span>\s*</div>\s*<button[^>]+data-modal-open=')
+        self.assertRegex(history, r'>Atual</span>\s*</div>\s*<time>2026-12-29</time>')
+        self.assertEqual(history.count("<time>"), 1)
         self.assertNotIn("vx-changelog-group", modal)
         self.assertIn('data-modal-open="vx-release-notes-modal"', history)
         for html in (history, modal):

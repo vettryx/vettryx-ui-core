@@ -10,6 +10,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.12] - 2026-12-29
+
+### Corrigido
+
+- Mantém o título de Novidades em 1,5 rem e ajusta o espaço entre os badges de cada versão para 0,5 rem.
+
 ## [1.10.11] - 2026-12-29
 
 ### Corrigido
