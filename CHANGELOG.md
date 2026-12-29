@@ -10,6 +10,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.7] - 2026-12-29
+
+### Corrigido
+
+- O modal de novidades alinha o botão de fechar no canto superior direito,
+  cada badge com sua nota e as ações nas extremidades do rodapé.
+- Links `.vx-kpi` mantêm o texto sem sublinhado ao passar o mouse, receber foco e após a visita.
+
 ## [1.10.6] - 2026-12-29
 
 ### Adicionado

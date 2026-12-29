@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Modal de novidades e indicadores — 1.10.7 concluída
+
+- [x] Alinhar cabeçalho, notas e rodapé do modal e remover o sublinhado dos links de KPI.
+
 ## Estados visuais compartilhados — 1.10.6 concluída
 
 - [x] Indicar novidades, hierarquia de módulos, remoção, sincronização e versão atual.

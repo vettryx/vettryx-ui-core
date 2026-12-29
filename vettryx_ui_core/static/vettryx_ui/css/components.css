@@ -855,6 +855,13 @@ dl, dt, dd {
     gap: 0.45rem;
 }
 
+a.vx-kpi,
+a.vx-kpi:hover,
+a.vx-kpi:focus,
+a.vx-kpi:visited {
+    text-decoration: none;
+}
+
 .vx-kpi-header {
     flex-wrap: wrap;
     display: flex;
@@ -1200,6 +1207,43 @@ dl, dt, dd {
     outline: 2px solid var(--cor-brand-primary);
     outline-offset: 2px;
     box-shadow: none;
+}
+
+/* Novidades da atualização, incluindo a marcação do Hub. */
+:is(.vx-release-dialog, [aria-labelledby="whats-new-modal-title"] .vtx-modal-dialog) {
+    & > :is(header, div:first-child) {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    & > :is(header, div:first-child) > button {
+        flex: none;
+        margin-left: auto;
+    }
+
+    & > .vtx-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    & li:has(> .vx-badge) {
+        display: flex;
+        align-items: baseline;
+        gap: 0.625rem;
+        overflow-wrap: anywhere;
+    }
+
+    & li > .vx-badge {
+        flex: none;
+    }
+
+    & > :is(form, footer, div:last-child) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
 }
 
 #vx-release-notes-modal .vtx-modal-body > ul {
