@@ -10,6 +10,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.5] - 2026-12-29
+
+### Corrigido
+
+- Avatar circular de 28 px na barra superior, com recorte proporcional da foto e iniciais centralizadas.
+- Botão secundário com fundo transparente, borda sutil e texto de alto contraste nos dois temas.
+
 ## [1.10.4] - 2026-12-29
 
 ### Corrigido

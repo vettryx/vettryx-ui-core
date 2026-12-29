@@ -2,6 +2,11 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Barra superior e ações — 1.10.5 concluída
+
+- [x] Padronizar a foto e as iniciais na barra superior.
+- [x] Diferenciar os botões secundários dos primários nos temas claro e escuro.
+
 ## Marca e Meu Perfil — 1.10.4 concluída
 
 - [x] Priorizar a logo escura nos dois temas e ampliar a marca na barra lateral.

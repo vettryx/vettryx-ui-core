@@ -157,8 +157,9 @@ dl, dt, dd {
 }
 
 .vx-btn--secondary {
-    background-color: var(--cor-brand-secondary);
-    color: var(--brand-secondary-fg, #023047);
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--borda-suave);
 }
 
 [data-theme="dark"] .vtx-btn-primary:where(:not([class*="vx-btn--"])) {
@@ -224,7 +225,8 @@ dl, dt, dd {
 }
 
 .vx-btn--secondary:hover {
-    box-shadow: inset 0 0 0 2px currentColor;
+    background-color: var(--bg-subtle);
+    border-color: currentColor;
 }
 
 [data-theme="dark"] .vx-btn--primary,
@@ -236,12 +238,6 @@ dl, dt, dd {
 
 [data-theme="dark"] .vx-btn--primary:hover {
     box-shadow: inset 0 0 0 1px var(--cor-brand-primary);
-}
-
-[data-theme="dark"] .vx-btn--secondary {
-    background-color: var(--bg-subtle);
-    color: var(--text-primary);
-    border-color: var(--borda-suave);
 }
 
 .vtx-btn-sm {
@@ -2022,6 +2018,27 @@ th[aria-sort="descending"] :is(a[data-sort], .sort-link)::after {
 .vx-profile-header {
     padding-bottom: 1.5rem;
     border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.vx-topbar-avatar,
+.vx-avatar-initials {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.vx-topbar-avatar {
+    object-fit: cover;
+}
+
+.vx-avatar-initials {
+    display: inline-grid;
+    place-items: center;
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
 .vx-profile-avatar {

@@ -669,8 +669,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.10.4")
-        self.assertEqual(vettryx_ui_core.__version__, "1.10.4")
+        self.assertEqual(__version__, "1.10.5")
+        self.assertEqual(vettryx_ui_core.__version__, "1.10.5")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -953,6 +953,16 @@ class MobileLayoutTests(SimpleTestCase):
         self.assertIn("top: auto;", bottom)
         self.assertIn("bottom: 0;", bottom)
 
+    def test_topbar_avatar(self):
+        css = (self.css / "components.css").read_text(encoding="utf8")
+        shared = css.split(".vx-topbar-avatar,\n.vx-avatar-initials {", 1)[1].split("}", 1)[0]
+        for prop in ("width: 28px", "height: 28px", "border-radius: 999px", "flex-shrink: 0"):
+            self.assertIn(prop, shared)
+        self.assertIn("object-fit: cover", css.split(".vx-topbar-avatar {", 1)[1].split("}", 1)[0])
+        self.assertIn(
+            "place-items: center", css.rsplit(".vx-avatar-initials {", 1)[1].split("}", 1)[0]
+        )
+
     def test_dark_button_contrast(self):
         css = (self.css / "components.css").read_text(encoding="utf8")
         tokens = (self.css / "tokens.css").read_text(encoding="utf8")
@@ -964,9 +974,9 @@ class MobileLayoutTests(SimpleTestCase):
         base = re.search(r"--vtx-deep-blue: #([0-9A-Fa-f]+)", tokens)[1]
         rgb = bytes(round(c * 0.70 + 255 * 0.30) for c in bytes.fromhex(base))
         self.assertGreaterEqual(color_engine.contrast_ratio("#" + rgb.hex(), "#F8FAFC"), 4.5)
-        secondary = css.split('[data-theme="dark"] .vx-btn--secondary {', 1)[1].split("}", 1)[0]
-        self.assertIn("var(--bg-subtle)", secondary)
-        self.assertIn("var(--text-primary)", secondary)
+        self.assertNotIn('[data-theme="dark"] .vx-btn--secondary {', css)
+        hover = css.split(".vx-btn--secondary:hover {", 1)[1].split("}", 1)[0]
+        self.assertIn("background-color: var(--bg-subtle)", hover)
         bg = re.search(r"--bg-subtle: (#[\da-fA-F]+)", dark)[1]
         fg = re.search(r"--text-primary: var\([^,]+, (#[\da-fA-F]+)", dark)[1]
         self.assertGreaterEqual(color_engine.contrast_ratio(bg, fg), 4.5)
@@ -1042,9 +1052,11 @@ class MobileLayoutTests(SimpleTestCase):
             weights = (0.2126, 0.7152, 0.0722)
             return sum(c * weight for c, weight in zip(linear, weights, strict=True))
 
-        for variant in ("primary", "secondary"):
-            button = rule(f".vx-btn--{variant}")
-            self.assertEqual(button["background-color"], f"var(--cor-brand-{variant})")
+        self.assertEqual(rule(".vx-btn--primary")["background-color"], "var(--cor-brand-primary)")
+        secondary = rule(".vx-btn--secondary")
+        self.assertEqual(secondary["background-color"], "transparent")
+        self.assertEqual(secondary["border"], "1px solid var(--borda-suave)")
+        self.assertEqual(secondary["color"], "var(--text-primary)")
         self.assertEqual(rule(".vx-btn--ghost")["color"], "var(--cor-brand-primary)")
 
         backgrounds = {
