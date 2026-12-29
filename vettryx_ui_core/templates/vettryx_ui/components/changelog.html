@@ -1,0 +1,64 @@
+{% load vettryx_ui %}
+{% if mode == "notes" %}
+    {% if release.summary %}<p class="vtx-help-text">{{ release.summary|render_release_inline }}</p>{% endif %}
+    <h3 class="vtx-card-subtitle">O que mudou nesta versão</h3>
+    <ul class="vx-release-notes" role="list">
+        {% for note in release.notes %}
+            <li>
+                <span class="vx-badge vx-badge--{% if note.category == 'Novidade' %}ok{% elif note.category == 'Melhoria' %}info{% elif note.category == 'Correção' %}warn{% else %}neutral{% endif %}">{{ note.category }}</span>
+                <span>{{ note.text|render_release_inline }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% elif mode == "modal" %}
+    {% if release and ack_url and history_url %}
+        <div id="vx-release-notes-modal" class="vtx-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="vx-release-notes-title"{% if unread %} data-release-unread{% endif %}>
+            <div class="vtx-modal-dialog vx-release-dialog">
+                <header class="vtx-modal-header">
+                    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                    <div>
+                        <div class="vtx-actions-row">
+                            <span class="vx-badge vx-badge--ok">v{{ release.version }}</span>
+                            <span class="vx-badge vx-badge--info">Novidades da atualização</span>
+                        </div>
+                        <h2 id="vx-release-notes-title" class="vtx-modal-title">{{ release.title }}</h2>
+                    </div>
+                    <button type="submit" form="vx-release-ack" class="vx-btn vx-btn--ghost" aria-label="Fechar novidades">×</button>
+                </header>
+                <section class="vtx-modal-body">
+                    {% include "vettryx_ui/components/changelog.html" with mode="notes" release=release only %}
+                </section>
+                <form id="vx-release-ack" class="vtx-modal-footer" method="post" action="{{ ack_url }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="version" value="{{ release.version }}">
+                    <a class="vx-btn vx-btn--secondary" href="{{ history_url }}">Histórico completo</a>
+                    <button class="vx-btn vx-btn--primary" type="submit">Entendi</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="vtx-grid">
+        <header class="vtx-actions-row">
+            <h1>Novidades</h1>
+            <span class="vx-badge vx-badge--ok">v{{ current_version }}</span>
+            {% if show_trigger %}
+                <button type="button" class="vx-btn vx-btn--secondary" data-modal-open="vx-release-notes-modal">Ver novidades da versão atual</button>
+            {% endif %}
+        </header>
+        {% for release in releases %}
+            <article class="vtx-card vtx-card-body{% if release.version == current_version %} vx-changelog-current{% endif %}"{% if release.version == current_version %} aria-current="true"{% endif %}>
+                <header class="vtx-actions-row">
+                    <span class="vx-badge vx-badge--{% if release.version == current_version %}ok{% else %}neutral{% endif %}">v{{ release.version }}</span>
+                    {% if release.version == current_version %}<span class="vx-badge vx-badge--info">Atual</span>{% endif %}
+                    {% if release.channel == "pre-release" %}<span class="vx-badge vx-badge--warn">Pré-lançamento</span>{% endif %}
+                    {% if release.released_at %}<time>{{ release.released_at }}</time>{% endif %}
+                </header>
+                <h2>{{ release.title }}</h2>
+                {% include "vettryx_ui/components/changelog.html" with mode="notes" release=release only %}
+            </article>
+        {% empty %}
+            <p>Histórico indisponível no momento.</p>
+        {% endfor %}
+    </div>
+{% endif %}

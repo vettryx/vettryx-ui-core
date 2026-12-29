@@ -669,8 +669,8 @@ class V1ContractFreezeTests(TestCase):
             resolve_brand_theme,
         )
 
-        self.assertEqual(__version__, "1.10.8")
-        self.assertEqual(vettryx_ui_core.__version__, "1.10.8")
+        self.assertEqual(__version__, "1.10.9")
+        self.assertEqual(vettryx_ui_core.__version__, "1.10.9")
         self.assertIs(PublicBrandTheme, BrandTheme)
         self.assertTrue(callable(resolve_brand_theme))
         self.assertTrue(callable(audit_palette_wcag))
@@ -1366,3 +1366,39 @@ class BiBoardTests(SimpleTestCase):
         self.assertNotIn("<canvas", page)
         self.assertIn("Personalize o painel", page)
         self.assertIn('data-bi-item="total"', page)
+
+
+class ChangelogTests(SimpleTestCase):
+    template = "vettryx_ui/components/changelog.html"
+    release = {
+        "version": "1.2.3",
+        "title": "Atualização",
+        "notes": [{"category": "Correção", "text": "Texto <script>"}],
+    }
+
+    def test_history_and_modal_share_notes(self):
+        history = render_to_string(self.template, {
+            "releases": [self.release, {"version": "1.0.0"}],
+            "current_version": self.release["version"],
+            "show_trigger": True,
+        })
+        modal = render_to_string(self.template, {
+            "mode": "modal", "release": self.release, "unread": True,
+            "ack_url": "/ack/", "history_url": "/changelog/", "csrf_token": "token",
+        })
+        self.assertEqual(history.count("vx-changelog-current"), 1)
+        self.assertIn('data-modal-open="vx-release-notes-modal"', history)
+        for html in (history, modal):
+            self.assertIn("vx-badge--warn", html)
+            self.assertIn("Texto", html)
+            self.assertNotIn("<script>", html)
+        self.assertIn("data-release-unread", modal)
+        self.assertIn('method="post" action="/ack/"', modal)
+        self.assertIn('name="csrfmiddlewaretoken"', modal)
+        self.assertIn('form="vx-release-ack"', modal)
+        self.assertIn('name="version" value="1.2.3"', modal)
+        self.assertIn('href="/changelog/"', modal)
+
+    def test_modal_requires_release_and_urls(self):
+        html = render_to_string(self.template, {"mode": "modal", "release": self.release})
+        self.assertFalse(html.strip())

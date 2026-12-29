@@ -224,6 +224,8 @@
     function init() {
         initModals();
         initServerToasts();
+        const release = document.querySelector("#vx-release-notes-modal[data-release-unread]");
+        if (release) openModal(release.id);
     }
 
     if (document.readyState === "loading") {

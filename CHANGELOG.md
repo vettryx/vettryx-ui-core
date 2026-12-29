@@ -10,6 +10,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - A CI envia versão, stack e dependências instaladas à Hub em tags `v*` e execuções manuais.
 - Releases notificam Hub e Solutions por GitHub Actions. O template valida o SHA e os testes, gera um patch na main e publica o ZIP na Central de Releases.
 
+## [1.10.9] - 2026-12-29
+
+### Corrigido
+
+- Centralizados o histórico e o modal em `vettryx_ui/components/changelog.html`, com notas compartilhadas e confirmação por POST.
+- A classe `.vx-kpi-grid` aplica a grade responsiva diretamente, preservando as grades existentes.
+
 ## [1.10.8] - 2026-12-29
 
 ### Corrigido

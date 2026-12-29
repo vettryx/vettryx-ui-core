@@ -252,3 +252,22 @@ assert report["passed"] is True
 - [AGENTS.md](AGENTS.md) — Governança arquitetural e regra zero-inline
 - [ROADMAP.md](ROADMAP.md) — Marcos de evolução do projeto
 - [CHANGELOG.md](CHANGELOG.md) — Histórico detalhado de versões
+
+## Histórico e modal de novidades
+
+Use o mesmo componente na página de histórico e uma vez no layout autenticado.
+Passe `show_trigger=True` somente quando o modal estiver disponível.
+
+```django
+{% include "vettryx_ui/components/changelog.html" with releases=releases current_version=current_version show_trigger=True %}
+```
+
+```django
+{% include "vettryx_ui/components/changelog.html" with mode="modal" release=current_release unread=show_release_notes_modal ack_url=ack_url history_url=history_url %}
+```
+
+Cada versão fornece `version`, `title` e `notes` com `category` e `text`.
+Os campos `summary`, `released_at` e `channel` são opcionais.
+Resolva as URLs no consumidor e preserve o contexto CSRF.
+O Core abre o modal quando `unread` é verdadeiro. Tanto × quanto **Entendi**
+enviam `version` por POST para `ack_url`, que deve redirecionar após a leitura.

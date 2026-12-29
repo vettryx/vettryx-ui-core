@@ -2,6 +2,10 @@
 
 Plano de evolução do pacote oficial de UI, Design System e White-Label da **VETTRYX Tech** para aplicações Django.
 
+## Novidades e indicadores — 1.10.9 concluída
+
+- [x] Disponibilizar um único include para histórico e modal e padronizar a grade de KPIs.
+
 ## Grade de KPIs — 1.10.8 concluída
 
 - [x] Ajustar as colunas dos indicadores à largura disponível no dashboard.

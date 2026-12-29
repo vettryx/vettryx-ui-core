@@ -843,6 +843,12 @@ dl, dt, dd {
     color: #E5E7EB;
 }
 
+.vx-kpi-grid {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.vx-kpi-grid,
 .vtx-grid:has(> .vx-kpi):not(:has(> :not(.vx-kpi))) {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
@@ -1250,6 +1256,23 @@ a.vx-kpi:visited {
     }
 }
 
+.vx-release-dialog .vtx-modal-header > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vx-release-notes > li {
+    display: flex;
+    align-items: baseline;
+    gap: .625rem;
+    overflow-wrap: anywhere;
+}
+
+.vx-release-notes > li > .vx-badge {
+    flex: none;
+}
+
+.vx-release-notes,
 #vx-release-notes-modal .vtx-modal-body > ul {
     display: grid;
     gap: .5rem;
