@@ -843,6 +843,10 @@ dl, dt, dd {
     color: #E5E7EB;
 }
 
+.vtx-grid:has(> .vx-kpi):not(:has(> :not(.vx-kpi))) {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
 /* KPI Card (.vx-kpi) */
 .vx-kpi {
     background-color: var(--bg-card);

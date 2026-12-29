@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__version__ = "1.10.7"
+__version__ = "1.10.8"
 
 __all__ = [
     "__version__",
